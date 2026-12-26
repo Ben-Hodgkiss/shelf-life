@@ -9,11 +9,14 @@ A private household recipe finder, run as a Claude artifact. `README.md` explain
 
 `main` in this repo is the main copy of the code. The live app is not connected to it and has to be updated by hand.
 
-1. Make the change on a branch and open a PR. Never push to `main`.
-2. Ben reviews and merges it.
-3. When Ben says it is merged, update the live app from `main`.
+For every change, ask Ben which he wants before pushing anything:
 
-The one exception is a bug that stops the app being used. Fix the live app first, then open the PR straight away.
+- **Review:** put it on a branch and open a PR. Ben merges it. Update the live app from `main` once he says it is merged.
+- **Straight to `main`:** commit it to `main`, then update the live app.
+
+Say in a sentence what the change does and how risky it is, so he can choose. His answer covers that change only, so ask again for the next one. If he has not answered, do not push to `main`.
+
+If a bug stops the app being used, the live app can be fixed first. Still ask how he wants the same fix to go into the repo.
 
 ### Updating the live app
 
