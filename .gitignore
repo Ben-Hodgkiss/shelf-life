@@ -1,0 +1,13 @@
+# Recipes and scans never belong in this repo
+*backup*.json
+seed/
+originals/
+fixtures/real/
+*.mov
+*.mp4
+*.webm
+*.heic
+*.jpg
+*.jpeg
+.DS_Store
+node_modules/
