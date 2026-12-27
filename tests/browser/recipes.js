@@ -23,7 +23,7 @@ export const library = () => ({
       book: 'pond',
       added: 1,
       recipes: [
-        recipe('r1pond01', 'Lighthouse feta pie', '12', ['feta', 'courgette'], ['Pie']),
+        recipe('r1pond01', 'Lighthouse feta pie', '12', ['feta', 'courgette'], ['Pie or pastry']),
         recipe('r1pond02', 'Tuesday lentil pot', '20', ['lentils', 'carrot'], ['Stew']),
         recipe('r1pond03', 'Postman’s cheddar toast', '31', ['cheddar', 'bread']),
       ],
@@ -47,7 +47,7 @@ export const library = () => ({
       book: 'cards',
       added: 1,
       recipes: [
-        recipe('r4cards1', 'Grandad’s puddle cake', '', ['egg'], ['Cake'], {
+        recipe('r4cards1', 'Grandad’s puddle cake', '', ['egg'], ['Pudding or cake'], {
           full: { ing: ['3 eggs'], steps: ['Stir', 'Bake'], by: 'Grandad', tip: 'Eat warm' },
         }),
       ],

@@ -42,6 +42,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - **Neighbouring index pages** share many recipes. That does not make them duplicates.
 - **iPhone video** is unreliable, so `filmPages()` tries several ways to open a file. Keep them all.
 - **Text from scans, the database or Claude** is never markup. Escape it with `esc()`.
+- **Leaving Manage books** is held back while pictures are being read, because a hidden video stops playing.
 - **`claude.hot`** keeps an unsaved review when the page reloads. Add any new review state to it.
 
 ## Testing
@@ -50,7 +51,8 @@ Run `npm test` before pushing. It covers search, scanning, review, save, edit, a
 
 ## Decisions
 
-- Redesign order: new home page with adding books moved to its own page, then favourites, "not for us" and our own tags, then "use up the rest" and in season.
-- Search and filters matter equally on the home page. Favourites are one shared list. Tapping a recipe opens a card.
+- Redesign order after the new home page: favourites, "not for us" and our own tags, then "use up the rest" and in season.
+- Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list. Tapping a recipe opens a card.
+- Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.
 - Plain UK English in the app.

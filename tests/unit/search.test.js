@@ -5,7 +5,7 @@ import { state } from '../../js/lib/state.js';
 import { loadFoods } from '../../js/lib/foods.js';
 import { buildRecipes } from '../../js/lib/library.js';
 import { findRecipes, matchScore, searchable } from '../../js/lib/search.js';
-import { NEEDS_LOOK } from '../../js/lib/flags.js';
+import { quickPicks, tagCounts, tagGroups } from '../../js/lib/tags.js';
 import { library } from '../browser/recipes.js';
 
 loadFoods(JSON.parse(readFileSync(new URL('../../words.json', import.meta.url))));
@@ -23,7 +23,8 @@ const load = () => {
     books: list(books),
     batches: list(batches),
     chips: [],
-    filter: 'Anything',
+    choices: [],
+    pickedBook: '',
   });
   buildRecipes();
 };
@@ -62,12 +63,47 @@ test('recipes using the most of what you have come first', () => {
   assert.deepEqual(titles(), ['Lighthouse feta pie', 'Rocket-shaped courgettes']);
 });
 
-test('filters narrow the list', () => {
+test('choices of the same kind widen the list, and of different kinds narrow it', () => {
   load();
-  state.filter = 'Air fryer';
+  state.choices = ['Dish:Pie or pastry'];
+  assert.deepEqual(titles(), ['Lighthouse feta pie']);
+  state.choices = ['Dish:Pie or pastry', 'Dish:Soup'];
+  assert.deepEqual(titles(), ['Lighthouse feta pie', 'Button soup']);
+  state.choices = ['Dish:Pie or pastry', 'Cuisine:Thai'];
+  assert.deepEqual(titles(), []);
+});
+
+test('a book type counts as a tag', () => {
+  load();
+  state.choices = ['Cooked in:Air fryer'];
   assert.deepEqual(titles(), ['Rocket-shaped courgettes']);
-  state.filter = NEEDS_LOOK;
-  assert.deepEqual(titles(), ['Button soup']);
+});
+
+test('ingredients, choices and a book all apply together', () => {
+  load();
+  state.chips = ['courgette'];
+  state.pickedBook = 'wobbly';
+  assert.deepEqual(titles(), ['Rocket-shaped courgettes']);
+  state.choices = ['Dish:Soup'];
+  assert.deepEqual(titles(), []);
+});
+
+test('each tag says how many recipes choosing it would give', () => {
+  load();
+  const dish = (choices) => {
+    const { tags } = tagCounts(state.recipes, choices).find((g) => g.group === 'Dish');
+    return Object.fromEntries(tags.map((t) => [t.tag, t.n]));
+  };
+  assert.deepEqual(dish([]), { 'Pie or pastry': 1, Soup: 1, Stew: 1, 'Pudding or cake': 1 });
+  assert.equal(dish(['Cuisine:Thai']).Soup, 0);
+  assert.equal(dish(['Dish:Stew']).Soup, 1);
+});
+
+test('the quick choices are all real tags', () => {
+  for (const c of quickPicks) {
+    const [group, tag] = c.split(':');
+    assert.ok(tagGroups[group].includes(tag), c);
+  }
 });
 
 test('a sauce is shown with the dish on the same page', () => {

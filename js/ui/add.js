@@ -8,7 +8,7 @@ import { checkPicture } from '../scan/frames.js';
 import { filmPages } from '../scan/video.js';
 import { missingPages, savedIndexPages } from '../scan/index-pages.js';
 import { $ } from './dom.js';
-import { drawHome } from './home.js';
+import { draw } from './views.js';
 
 export function drawBookStatus() {
   const b = bookById($('bk').value);
@@ -52,9 +52,9 @@ export function drawBookOptions() {
   $('bk').hidden = $('xb').hidden = none;
   $('bn').textContent =
     none && state.books.length
-      ? 'Every book is finished. To add more to one, tap it on the shelf at the top.'
+      ? 'Every book is finished. To add more to one, open it under Your books.'
       : n
-        ? `${n} finished ${n === 1 ? 'book is' : 'books are'} hidden. To add more to one, tap it on the shelf at the top.`
+        ? `${n} finished ${n === 1 ? 'book is' : 'books are'} hidden. To add more to one, open it under Your books.`
         : '';
   if (
     !state.busy &&
@@ -85,10 +85,10 @@ $('fin').onclick = async () => {
     await state.db.doc('books/' + b.id).update({ done: !was });
     state.reopenedBook = '';
     drawBookOptions();
-    drawHome();
+    draw();
     $('st').textContent = was
       ? `${b.full} is back in the list.`
-      : `${b.full} is finished. Tap it on the shelf to add or change anything.`;
+      : `${b.full} is finished. Open it under Your books to add or change anything.`;
   } catch (x) {
     $('st').textContent = saveError(x);
   }

@@ -1,0 +1,97 @@
+// The results: what was asked for along the top, and the recipes that fit below.
+import { state } from '../lib/state.js';
+import { esc } from '../lib/text.js';
+import { bookById, pageText } from '../lib/library.js';
+import { findRecipes } from '../lib/search.js';
+import { tagOf } from '../lib/tags.js';
+import { $ } from './dom.js';
+import { openRecipe } from './recipe-card.js';
+import { draw, searching, show } from './views.js';
+
+function recipeRow({ r, h, near, with: sides }) {
+  const b = bookById(r.book),
+    uses = h.filter((c) => !near.includes(c));
+  return `<button class="r" data-r="${esc(r.k)}"><i style="background:${esc(b.color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft sm">${esc(b.full)}</span>${uses.length ? `<span class="sm uses">Uses ${esc(uses.join(', '))}</span>` : ''}${near.length ? `<span class="soft sm">Close match for ${esc(near.join(', '))}</span>` : ''}${sides ? `<span class="soft sm">With ${esc(sides.join(', ').toLowerCase())}</span>` : ''}</span><span class="pg">${r.p ? `<small>p.</small>${esc(pageText(r))}` : r.full ? '<small>Saved in full</small>' : '<small>No page</small>'}</span></button>`;
+}
+
+// "2 use leeks and feta", "9 use one of them"
+function heading(n, uses, chips) {
+  const verb = n === 1 ? 'uses' : 'use';
+  if (uses === chips.length)
+    return chips.length < 3 ? `${n} ${verb} ${chips.join(' and ')}` : `${n} ${verb} all ${uses}`;
+  return `${n} ${verb} ${uses === 1 ? 'one' : uses} of them`;
+}
+
+export function drawResults() {
+  const chip = (attr, text, kind) =>
+    `<button ${attr} class="${kind}" aria-label="Remove ${esc(text)}">${esc(text)} ×</button>`;
+  $('chips').innerHTML =
+    state.chips.map((c, i) => chip(`data-c="${i}"`, c, '')).join('') +
+    state.choices.map((c, i) => chip(`data-t="${i}"`, tagOf(c), 'tag')).join('') +
+    (state.pickedBook && bookById(state.pickedBook)
+      ? chip('data-book', bookById(state.pickedBook).short, 'book')
+      : '') +
+    '<button data-view="choose" class="more">Filters</button>';
+  if (!state.loaded) return;
+  const all = findRecipes(),
+    { chips } = state;
+  $('ideas').hidden = !state.sample || !all.length || !(chips.length || state.choices.length);
+  $('more').hidden = all.length <= state.limit;
+  $('none').hidden = !!all.length;
+  $('head').textContent = !all.length
+    ? 'Nothing matches yet'
+    : chips.length
+      ? ''
+      : `${all.length.toLocaleString('en-GB')} ${all.length === 1 ? 'recipe' : 'recipes'}`;
+  $('head').hidden = !$('head').textContent;
+  let last = 0,
+    html = '';
+  for (const x of all.slice(0, state.limit)) {
+    if (chips.length && x.h.length !== last) {
+      last = x.h.length;
+      const n = all.filter((y) => y.h.length === last).length;
+      html += `<h2>${esc(heading(n, last, chips))}</h2>`;
+    }
+    html += recipeRow(x);
+  }
+  $('res').innerHTML = html;
+}
+
+export function addIngredients(text) {
+  for (const c of String(text)
+    .split(/,|\band\b/)
+    .map((x) => x.trim().toLowerCase())
+    .filter(Boolean))
+    if (!state.chips.includes(c)) state.chips.push(c);
+  state.limit = 40;
+  $('out').textContent = '';
+  if (state.chips.length) show('results');
+}
+
+$('find2').onsubmit = (e) => {
+  e.preventDefault();
+  addIngredients($('q2').value);
+  $('q2').value = '';
+};
+
+$('chips').onclick = (e) => {
+  const d = e.target.closest('button')?.dataset;
+  if (!d || d.view) return;
+  if (d.c) state.chips.splice(+d.c, 1);
+  if (d.t) state.choices = state.choices.filter((_, i) => i !== +d.t);
+  if ('book' in d) state.pickedBook = '';
+  state.limit = 40;
+  $('out').textContent = '';
+  if (searching()) draw();
+  else show('home');
+};
+
+$('more').onclick = () => {
+  state.limit += 40;
+  draw();
+};
+
+$('res').onclick = (e) => {
+  const k = e.target.closest('[data-r]')?.dataset.r;
+  if (k) openRecipe(state.recipes.find((r) => r.k === k));
+};

@@ -6,7 +6,7 @@
     <link rel="artifact-thumbnail" href="thumb.png" />
     <meta
       name="claude:search"
-      content="Shelf Life is a household recipe finder for a shelf of cookbooks. Its logo is a carrot standing between book spines. Type the ingredients that need using up and it shows which recipes use them, with the book and page number, on a drawn shelf of coloured book spines. People add new books, and add recipes by filming or photographing index pages or whole recipe cards, open saved recipes in full, and can ask Claude for meal ideas. Also called a cookbook index, leftovers finder or fridge search."
+      content="Shelf Life is a household recipe finder for a shelf of cookbooks. The home page has a drawn shelf of coloured book spines, a yellow box for typing what needs using up, and a pink box for choosing a cuisine or dish. Results show each recipe with its book and a large page number, and tapping one opens a card. A Manage books page adds books and reads recipes from filmed or photographed index pages and recipe cards. Also called a cookbook index, leftovers finder or fridge search."
     />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link
@@ -16,191 +16,305 @@
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
-    <header id="top">
-      <div class="w">
-        <div id="brand">
-          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-            <path d="M5 17h11v37H5z" fill="#e0447f" />
-            <path d="M5 22h11v3H5zM5 46h11v3H5z" fill="#fff" opacity=".55" />
-            <path d="M17 11h11v43H17z" fill="#ffcb2e" />
-            <path d="M20 17h5v20h-5z" fill="#0b4d4d" />
-            <path
-              d="M38 21C36 13 32 10 30 9c1 4 3 9 6 12zM39 20c-1-8 0-13 2-17 3 5 3 11 0 17zM41 21c2-6 6-9 10-10-1 5-4 9-8 11z"
-              fill="#8fd16a"
-            />
-            <path d="M31 24c0-4 4-5 9-5s9 1 9 5c0 9-5 23-9 30-4-7-9-21-9-30z" fill="#ff8a2b" />
-            <path d="M40 19c5 0 9 1 9 5 0 9-5 23-9 30 2-10 3-24 0-35z" fill="#e96f14" />
-            <path
-              d="M32 29h6M43 35h4M35 41h4"
-              stroke="#b9500a"
-              stroke-width="1.6"
-              stroke-linecap="round"
-            />
-            <path d="m50.500 19.500 8.700 1.800-6.900 32.700h-8.800z" fill="#cfe9e4" />
-            <path d="m49.700 25 8.600 1.800-.6 2.900-8.600-1.800z" fill="#0b4d4d" opacity=".6" />
-            <path d="M1 54h62v6H1z" fill="#a96a35" />
-            <path d="M1 54h62v2H1z" fill="#d59a5e" /></svg
-          ><b>Shelf Life</b
-          ><span id="stamp" aria-hidden="true">Best before<strong id="sd8"></strong></span>
-        </div>
-        <h1>What needs using up?</h1>
-        <form id="find">
-          <input
-            id="q"
-            autocomplete="off"
-            enterkeyhint="search"
-            aria-label="Ingredient"
-            placeholder="Courgette, feta, half a tin of coconut milk"
-          /><button class="go">Add</button>
-        </form>
-        <div id="chips"></div>
-        <div id="quick"></div>
-        <div id="shelf" aria-label="Your recipe books"></div>
-      </div>
-      <div id="plank"></div>
-    </header>
-    <main class="w">
-      <div id="meth" role="group" aria-label="Type of book"></div>
-      <h2 id="head">Loading your books</h2>
-      <p id="sub" class="soft"></p>
-      <div id="bb" hidden></div>
-      <section id="ideas" hidden>
-        <h3>Not sure what to pick?</h3>
-        <p class="soft sm">
-          Claude chooses from the matches below, and can suggest something off-book.
-        </p>
-        <form id="ask">
-          <input
-            id="mood"
-            aria-label="Anything else to know"
-            placeholder="Something quick, no oven, feeds two"
-          /><button class="go" id="askb">Get ideas</button>
-        </form>
-        <div id="out" aria-live="polite"></div>
-      </section>
-      <div id="res"></div>
-      <button id="more" hidden>Show more</button>
-    </main>
-    <section id="add">
-      <div class="w g">
-        <div>
-          <h2>Add recipes from a book</h2>
-          <div class="seg" role="group" aria-label="What you are adding">
-            <button id="mi" aria-pressed="true">Index pages</button
-            ><button id="mw" aria-pressed="false">Whole recipes</button>
-          </div>
-          <div id="hi">
-            <p>Film the index in one go with your phone camera, then choose the video here.</p>
-            <ol>
-              <li>
-                Turn your phone sideways to film two facing pages at once, or film one page at a
-                time.
-              </li>
-              <li>Keep a little table showing above and below, so no lines are cut off.</li>
-              <li>Hold still for two or three seconds before each turn.</li>
-              <li>If a page is missed, add a photo of it in any order, even after saving.</li>
-            </ol>
-          </div>
-          <div id="hw" hidden>
-            <p>
-              For Gousto cards and family recipes. Claude copies out the ingredients and method, so
-              the recipe opens here in full.
-            </p>
-            <ol>
-              <li>Film or photograph the cards in order.</li>
-              <li>Say if each recipe has one side or two.</li>
-              <li>If a side is missed, tap + on the picture before it to add a photo there.</li>
-              <li>Check handwriting closely. Unclear words show as [?].</li>
-            </ol>
-          </div>
-          <div class="bar"><i id="pb" style="width: 0"></i></div>
-          <p id="pt" class="sm"></p>
-        </div>
-        <div>
-          <label for="bk" style="margin-top: 0">Book</label
-          ><select id="bk"></select>
-          <p id="bn" class="sm" style="margin-top: 6px"></p>
-          <p>
-            <button class="pl" id="nb">Add a new book</button>
-            <button class="pl" id="xb">Edit this book</button>
-          </p>
-          <div id="ph">
-            <div id="sd" hidden>
-              <label for="per">Pictures per recipe</label
-              ><select id="per">
-                <option value="1">1 - a single page or side</option>
-                <option value="2">2 - front and back</option>
-              </select>
+    <div id="notice" class="w" role="status">
+      <p id="notice-head">Loading your books</p>
+      <p id="notice-more" class="soft"></p>
+    </div>
+    <div id="home">
+      <header class="wall">
+        <div class="w">
+          <div class="nav">
+            <div id="brand">
+              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+                <path d="M5 17h11v37H5z" fill="#e0447f" />
+                <path d="M5 22h11v3H5zM5 46h11v3H5z" fill="#fff" opacity=".55" />
+                <path d="M17 11h11v43H17z" fill="#ffcb2e" />
+                <path d="M20 17h5v20h-5z" fill="#0b4d4d" />
+                <path
+                  d="M38 21C36 13 32 10 30 9c1 4 3 9 6 12zM39 20c-1-8 0-13 2-17 3 5 3 11 0 17zM41 21c2-6 6-9 10-10-1 5-4 9-8 11z"
+                  fill="#8fd16a"
+                />
+                <path d="M31 24c0-4 4-5 9-5s9 1 9 5c0 9-5 23-9 30-4-7-9-21-9-30z" fill="#ff8a2b" />
+                <path d="M40 19c5 0 9 1 9 5 0 9-5 23-9 30 2-10 3-24 0-35z" fill="#e96f14" />
+                <path
+                  d="M32 29h6M43 35h4M35 41h4"
+                  stroke="#b9500a"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+                <path d="m50.500 19.500 8.700 1.800-6.900 32.700h-8.800z" fill="#cfe9e4" />
+                <path
+                  d="m49.700 25 8.600 1.800-.6 2.900-8.600-1.800z"
+                  fill="#0b4d4d"
+                  opacity=".6"
+                />
+                <path d="M1 54h62v6H1z" fill="#a96a35" />
+                <path d="M1 54h62v2H1z" fill="#d59a5e" /></svg
+              ><b>Shelf Life</b>
             </div>
-            <label for="files">Video or photos</label
-            ><input id="files" type="file" accept="video/*,image/*" multiple />
-            <div id="vh" hidden></div>
-            <p id="tw" class="sm" style="margin-top: 10px; font-weight: 700" hidden></p>
-            <div id="tray"></div>
+            <button class="link" data-view="manage">Manage books</button>
           </div>
-          <p id="gp" class="sm" style="margin-top: 12px; font-weight: 700" hidden></p>
-          <p id="st" aria-live="polite" style="margin: 12px 0"></p>
-          <button id="read" hidden></button> <button id="retry" hidden>Try that video again</button>
-          <button id="stop" hidden>Stop</button>
-          <button class="pl" id="one">Type one in instead</button>
-          <button class="pl" id="fin"></button>
+          <p id="count" class="sm"></p>
+          <div id="shelf" role="group" aria-label="Your recipe books"></div>
         </div>
+        <div id="plank"></div>
+      </header>
+      <main class="w ways">
+        <section id="use">
+          <h1 tabindex="-1">Use something up</h1>
+          <form id="find" class="ask-row">
+            <input
+              id="q"
+              autocomplete="off"
+              enterkeyhint="search"
+              aria-label="Something to use up"
+              placeholder="Leeks, half a feta"
+            /><button>Find</button>
+          </form>
+          <div id="try" role="group" aria-label="Often used"></div>
+        </section>
+        <section id="fancy">
+          <h2>I really fancy…</h2>
+          <div id="quick"></div>
+          <button class="link" data-view="choose">See everything</button>
+        </section>
+      </main>
+    </div>
+    <div id="choose" hidden>
+      <header class="fancy-top">
+        <div class="w">
+          <div class="nav">
+            <button class="link back" id="choose-back">
+              <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true">
+                <path
+                  d="M10 2 2 10l8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Back</button
+            ><button class="link" data-view="manage">Manage books</button>
+          </div>
+          <h1 tabindex="-1">I really fancy…</h1>
+          <p>Tap as many as you like. <span id="with" hidden></span></p>
+        </div>
+      </header>
+      <main class="w" id="groups"></main>
+      <div id="show-bar">
+        <div class="w"><button id="show"></button></div>
       </div>
-      <div class="w" id="rev" hidden>
-        <h2 style="margin: 24px 0 10px" id="rh"></h2>
-        <div id="pgs" class="pb" hidden></div>
-        <div id="rows"></div>
-        <p style="margin-top: 14px">
-          <button id="save">Save these recipes</button> <button class="pl" id="bin">Discard</button>
-        </p>
+    </div>
+    <div id="results" hidden>
+      <header class="wall">
+        <div class="w">
+          <div class="nav">
+            <button class="link back" data-view="home">
+              <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true">
+                <path
+                  d="M10 2 2 10l8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Start again</button
+            ><button class="link" data-view="manage">Manage books</button>
+          </div>
+          <form id="find2" class="ask-row">
+            <input
+              id="q2"
+              autocomplete="off"
+              enterkeyhint="search"
+              aria-label="Something else to use up"
+              placeholder="Something else to use up"
+            /><button class="go">Add</button>
+          </form>
+          <div id="chips"></div>
+        </div>
+      </header>
+      <main class="w">
+        <h2 id="head" tabindex="-1"></h2>
+        <p id="none" class="soft" hidden>Take something off above, or try a simpler word.</p>
+        <details id="ideas" hidden>
+          <summary>Not sure? Ask Claude to pick</summary>
+          <p class="soft sm">
+            Claude chooses from the matches below, and can suggest something off-book.
+          </p>
+          <form id="ask">
+            <input
+              id="mood"
+              aria-label="Anything else to know"
+              placeholder="Something quick, no oven, feeds two"
+            /><button class="go" id="askb">Get ideas</button>
+          </form>
+          <div id="out" aria-live="polite"></div>
+        </details>
+        <div id="res"></div>
+        <button id="more" hidden>Show more</button>
+      </main>
+    </div>
+    <div id="manage" hidden>
+      <header class="wall">
+        <div class="w">
+          <div class="nav">
+            <button class="link back" data-view="home">
+              <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true">
+                <path
+                  d="M10 2 2 10l8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Find a recipe
+            </button>
+          </div>
+          <h1 tabindex="-1">Manage books</h1>
+        </div>
+      </header>
+      <div class="w acts">
+        <button id="scan" class="go">
+          <b>Scan pages or cards</b
+          ><span>Film or photograph an index, a card or a whole recipe</span>
+        </button>
+        <button id="nb">Add a book</button>
+        <button id="one">Type a recipe in</button>
       </div>
-    </section>
-    <section id="wl" class="w">
-      <details>
-        <summary>Check what a search covers</summary>
-        <form id="wf">
-          <input id="wq" aria-label="Word to check" placeholder="cheese" /><button class="go">
-            Check
-          </button>
-        </form>
-        <p id="wo" aria-live="polite"></p>
-        <h3 style="margin-top: 24px">Added for home cooking</h3>
-        <p class="soft sm" style="margin-top: 6px">
-          These fill gaps in the open list. Searching the word in bold also finds the rest.
-        </p>
-        <div id="mt"></div>
-        <p class="soft sm" style="margin-top: 18px">
-          Food groupings use data from
-          <a href="https://world.openfoodfacts.org">Open Food Facts</a>, adapted and available under
-          the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
-        </p>
-      </details>
-      <div
-        id="bu"
-        hidden
-        style="margin-top: 22px; border-top: 1px solid var(--line); padding-top: 20px"
-      >
-        <h2 style="font-size: 20px">Backup</h2>
-        <p class="soft sm" style="margin: 6px 0 12px">
-          Saves every book and recipe to a file. Restoring adds back anything missing and leaves
-          everything else alone.
-        </p>
-        <button id="dl" hidden>Download a backup</button>
-        <button id="rs">Restore from a backup</button
-        ><input
-          id="rf"
-          type="file"
-          accept=".json,application/json"
-          hidden
-          aria-label="Backup file"
-        />
-        <p id="bo" class="sm" aria-live="polite" style="margin-top: 10px"></p>
-        <p class="soft sm" style="margin-top: 14px">
-          Each scan also saves a short log to help fix problems later: how many pictures were found,
-          removed and read, page numbers, and any errors. It never includes pictures.
-        </p>
+      <div class="w">
+        <section id="look" hidden>
+          <div class="look-top"><b id="look-count"></b><button id="look-open"></button></div>
+          <p id="look-note" class="sm" role="alert"></p>
+          <div id="fixes" hidden></div>
+        </section>
       </div>
-    </section>
+      <section id="add" hidden>
+        <div class="w g">
+          <div>
+            <h2>Add recipes from a book</h2>
+            <div class="seg" role="group" aria-label="What you are adding">
+              <button id="mi" aria-pressed="true">Index pages</button
+              ><button id="mw" aria-pressed="false">Whole recipes</button>
+            </div>
+            <div id="hi">
+              <p>Film the index in one go with your phone camera, then choose the video here.</p>
+              <ol>
+                <li>
+                  Turn your phone sideways to film two facing pages at once, or film one page at a
+                  time.
+                </li>
+                <li>Keep a little table showing above and below, so no lines are cut off.</li>
+                <li>Hold still for two or three seconds before each turn.</li>
+                <li>If a page is missed, add a photo of it in any order, even after saving.</li>
+              </ol>
+            </div>
+            <div id="hw" hidden>
+              <p>
+                For Gousto cards and family recipes. Claude copies out the ingredients and method,
+                so the recipe opens here in full.
+              </p>
+              <ol>
+                <li>Film or photograph the cards in order.</li>
+                <li>Say if each recipe has one side or two.</li>
+                <li>If a side is missed, tap + on the picture before it to add a photo there.</li>
+                <li>Check handwriting closely. Unclear words show as [?].</li>
+              </ol>
+            </div>
+          </div>
+          <div>
+            <label for="bk" style="margin-top: 0">Book</label
+            ><select id="bk"></select>
+            <p id="bn" class="sm" style="margin-top: 6px"></p>
+            <p>
+              <button class="pl" id="xb">Edit this book</button>
+            </p>
+            <div id="ph">
+              <div id="sd" hidden>
+                <label for="per">Pictures per recipe</label
+                ><select id="per">
+                  <option value="1">1 - a single page or side</option>
+                  <option value="2">2 - front and back</option>
+                </select>
+              </div>
+              <label for="files">Video or photos</label
+              ><input id="files" type="file" accept="video/*,image/*" multiple />
+              <div id="vh" hidden></div>
+              <p id="tw" class="sm" style="margin-top: 10px; font-weight: 700" hidden></p>
+              <div id="tray"></div>
+            </div>
+            <p id="gp" class="sm" style="margin-top: 12px; font-weight: 700" hidden></p>
+            <p id="st" aria-live="polite" style="margin: 12px 0"></p>
+            <button id="read" hidden></button>
+            <button id="retry" hidden>Try that video again</button>
+            <button id="stop" hidden>Stop</button>
+            <button class="pl" id="fin"></button>
+          </div>
+        </div>
+        <div class="w" id="rev" hidden>
+          <h2 style="margin: 24px 0 10px" id="rh"></h2>
+          <div id="pgs" class="pb" hidden></div>
+          <div id="rows"></div>
+          <p style="margin-top: 14px">
+            <button id="save">Save these recipes</button>
+            <button class="pl" id="bin">Discard</button>
+          </p>
+        </div>
+      </section>
+
+      <section class="w" id="your-books">
+        <h2>Your books</h2>
+        <div class="bar"><i id="pb" style="width: 0"></i></div>
+        <p id="pt" class="sm"></p>
+        <div id="books"></div>
+        <button class="link" id="all-books" hidden></button>
+      </section>
+      <section id="wl" class="w">
+        <div id="bu" hidden>
+          <h2 style="font-size: 20px">Backup</h2>
+          <p class="soft sm" style="margin: 6px 0 12px">
+            Saves every book and recipe to a file. Restoring adds back anything missing and leaves
+            everything else alone.
+          </p>
+          <button id="dl" hidden>Download a backup</button>
+          <button id="rs">Restore from a backup</button
+          ><input
+            id="rf"
+            type="file"
+            accept=".json,application/json"
+            hidden
+            aria-label="Backup file"
+          />
+          <p id="bo" class="sm" aria-live="polite" style="margin-top: 10px"></p>
+          <p class="soft sm" style="margin-top: 14px">
+            Each scan also saves a short log to help fix problems later: how many pictures were
+            found, removed and read, page numbers, and any errors. It never includes pictures.
+          </p>
+        </div>
+        <details>
+          <summary>Check what a search covers</summary>
+          <form id="wf">
+            <input id="wq" aria-label="Word to check" placeholder="cheese" /><button class="go">
+              Check
+            </button>
+          </form>
+          <p id="wo" aria-live="polite"></p>
+          <h3 style="margin-top: 24px">Added for home cooking</h3>
+          <p class="soft sm" style="margin-top: 6px">
+            These fill gaps in the open list. Searching the word in bold also finds the rest.
+          </p>
+          <div id="mt"></div>
+          <p class="soft sm" style="margin-top: 18px">
+            Food groupings use data from
+            <a href="https://world.openfoodfacts.org">Open Food Facts</a>, adapted and available
+            under the
+            <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
+          </p>
+        </details>
+      </section>
+    </div>
     <dialog id="dlg">
       <form id="ef" method="dialog">
         <h2 id="eh">Edit recipe</h2>
@@ -268,16 +382,26 @@
         </div>
       </form>
     </dialog>
-    <dialog id="vd">
-      <h2 id="vt"></h2>
-      <p id="vm" class="soft" style="margin-top: 6px"></p>
-      <p id="vn" class="nb" hidden></p>
-      <h3 style="margin-top: 18px">Ingredients</h3>
-      <ul id="vi"></ul>
-      <h3>Method</h3>
-      <ol id="vs"></ol>
-      <p id="vp"></p>
-      <div class="b"><button id="vc" class="go">Close</button></div>
+    <dialog id="vd" aria-labelledby="card-title">
+      <div id="card-top">
+        <div class="nav">
+          <button class="link back" id="card-back">
+            <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true">
+              <path
+                d="M10 2 2 10l8 8"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              /></svg
+            >Back</button
+          ><button class="link" id="card-edit">Edit</button>
+        </div>
+        <h2 id="card-title"></h2>
+        <div class="where"><span id="card-book"></span><span id="card-page"></span></div>
+      </div>
+      <div id="card-body"></div>
     </dialog>
     <script type="module" src="js/main.js"></script>
   </body>

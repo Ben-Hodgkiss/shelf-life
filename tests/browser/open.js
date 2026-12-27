@@ -24,14 +24,32 @@ export const test = base.extend({
           path: fileURLToPath(new URL('fake-claude.js', import.meta.url)),
         });
         await page.goto('/');
-        await expect(page.locator('#head')).not.toHaveText(/Opening|^$/);
-        await expect(page.locator('#shelf button').first()).toBeVisible();
+        await expect(page.locator('#notice')).toBeHidden();
       },
-      async search(...ingredients) {
-        for (const i of ingredients) {
-          await page.fill('#q', i);
-          await page.press('#q', 'Enter');
-        }
+      // Look for ingredients from the home page, starting afresh
+      async search(ingredients) {
+        await app.home();
+        await page.fill('#q', ingredients);
+        await page.press('#q', 'Enter');
+        await expect(page.locator('#results')).toBeVisible();
+      },
+      async home() {
+        const back = page.locator('.back[data-view="home"]:visible');
+        if (await back.count()) await back.click();
+        await expect(page.locator('#home')).toBeVisible();
+      },
+      async manage() {
+        await page.click('[data-view="manage"]:visible');
+        await expect(page.locator('#manage')).toBeVisible();
+      },
+      async scan(book) {
+        await app.manage();
+        await page.click('#scan');
+        await page.selectOption('#bk', book);
+      },
+      async edit(title) {
+        await page.click(`#res .r:has-text("${title}")`);
+        await page.click('#card-edit');
       },
       titles: () => page.locator('#res .r strong').allTextContents(),
       // Claude's replies, one for each picture in turn
