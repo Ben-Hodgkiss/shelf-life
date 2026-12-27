@@ -54,7 +54,7 @@ Not here. Recipes live in the artifact's database and must never be committed, b
 | `batches` | Recipes, one document per scan or edit. Each recipe has an ID that never changes, and tags |
 | `marks` | What the household says about a recipe, by its ID: favourite, not for us, tags added or taken off. Saves who by as an ID, never a name |
 | `ideas` | What we would like the app to do: the idea, which list it is on, and who wants it |
-| `settings` | Odds and ends, such as birthdays for the stamp. Birthdays stay out of this repo |
+| `settings` | Odds and ends, such as birthdays for the stamp and the hint in the search box. Birthdays stay out of this repo |
 | `originals` | Copies of scans from before they were corrected by hand |
 | `scans` | A log of each scan: counts, page numbers and errors, never pictures |
 

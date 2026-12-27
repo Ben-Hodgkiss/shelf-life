@@ -1292,3 +1292,8 @@ dialog .b {
 #wl a {
   color: inherit;
 }
+
+/* A little smaller, so the longest hint fits on a small phone */
+#q::placeholder {
+  font-size: 16px;
+}

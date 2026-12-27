@@ -227,6 +227,7 @@ test('the stamp shows the date, tells a joke when tapped, then goes back', async
   await opened;
   const stamp = app.page.locator('#stamp');
   await expect(stamp).toHaveText('Best before10 Feb');
+  await expect(app.page.locator('#q')).toHaveAttribute('placeholder', /\w/);
   await stamp.click();
   await expect(stamp).not.toContainText('Feb');
   await app.page.clock.runFor(3000);

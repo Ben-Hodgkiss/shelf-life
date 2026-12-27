@@ -4,12 +4,14 @@ import { esc } from '../lib/text.js';
 import { visibleRecipes } from '../lib/library.js';
 import { quickPicks, suits, tagOf } from '../lib/tags.js';
 import { $ } from './dom.js';
+import { hintFor } from '../lib/hints.js';
 import { shelfFrom } from '../lib/stamp.js';
 import { drawStamp } from './stamp.js';
 import { addIngredients, recipeRow } from './results.js';
 import { show } from './views.js';
 
 const fewFavourites = 5;
+const turn = Math.floor(Math.random() * 1000);
 
 // The books drop onto the shelf once, when the app opens
 const dropTime = 2600;
@@ -37,6 +39,7 @@ export function drawHome() {
       ? `${count(recipes.length)} recipes in ${state.books.length} books`
       : 'Your shelf is empty. Tap Manage books to add your first book.';
   drawStamp();
+  $('q').placeholder = hintFor(new Date(), state.settings.birthdays?.list, turn);
   const left = $('shelf').scrollLeft;
   if (state.loaded && state.books.length) dropped ||= Date.now();
   const falling = Date.now() - dropped < dropTime;

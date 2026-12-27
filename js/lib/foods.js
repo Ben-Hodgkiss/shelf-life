@@ -42,7 +42,7 @@ export const homeCooking = {
 const ukSense = { pepper: 'bell pepper', peppers: 'bell pepper' }; // UK sense
 
 export const fillerWords = new Set(
-  'a an of the half some leftover fresh frozen tin tinned can pack bag bit few old spare jar bunch cooked roast roasted'
+  'three last lonely sad bendy wrinkly squashy burnt birthday rudolph innards that those for so too much many a an of the half some leftover fresh frozen tin tinned can pack bag bit few old spare jar bunch cooked roast roasted'
     .split(' ')
     .map(stem),
 );
