@@ -107,6 +107,14 @@ $('ef').onsubmit = async (e) => {
     $('em').textContent = 'Sign in to Claude to save.';
     return;
   }
+  // Two recipes in a book cannot share a title, as they would be shown as one
+  const editing = state.editing,
+    same = state.recipes.find((x) => x.k === recipeKey($('eb').value, r.t));
+  if (editing && same && same.k !== editing.k && !(same.id && same.id === editing.id)) {
+    $('em').textContent =
+      `${bookById(same.book).full} already has "${same.t}"${same.p ? ' on page ' + pageText(same) : ''}. Give this one a different title, or cancel and delete the one you don't need.`;
+    return;
+  }
   $('es').disabled = true;
   try {
     const old = state.editing && state.editing.k,
@@ -118,7 +126,6 @@ $('ef').onsubmit = async (e) => {
     else savedCopyId = (await state.db.collection('batches').add(d)).id;
     try {
       if (old) await removeRecipe(old, savedCopyId);
-      if (nk !== old && state.editing) await removeRecipe(nk, savedCopyId);
     } catch {
       $('em').textContent =
         'Your change is saved, but the old version is still there too. Tap Save again to remove it.';

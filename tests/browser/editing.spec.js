@@ -20,6 +20,34 @@ test('an edited recipe keeps its ID and tags, even with a new title and book', a
   expect((await app.stored()).some((r) => r.t === 'Lighthouse feta pie')).toBe(false);
 });
 
+test('a recipe cannot take the title of another one in the book', async ({ app }) => {
+  await app.open();
+  await app.search('feta');
+  await edit(app, 'Lighthouse feta pie');
+  await app.page.fill('#et', 'Tuesday lentil pots');
+  await app.page.click('#es');
+  await expect(app.page.locator('#em')).toContainText(
+    'already has "Tuesday lentil pot" on page 20',
+  );
+  expect(await find(app, 'r1pond01')).toMatchObject([{ t: 'Lighthouse feta pie' }]);
+  expect(await find(app, 'r1pond02')).toMatchObject([{ t: 'Tuesday lentil pot', tags: ['Stew'] }]);
+  await app.page.selectOption('#eb', 'attic');
+  await app.page.click('#es');
+  await expect(app.page.locator('#dlg')).toBeHidden();
+  expect(await find(app, 'r1pond01')).toMatchObject([{ book: 'attic', tags: ['Pie'] }]);
+  expect(await find(app, 'r1pond02')).toHaveLength(1);
+});
+
+test('a title can still be changed between singular and plural', async ({ app }) => {
+  await app.open();
+  await app.search('feta');
+  await edit(app, 'Lighthouse feta pie');
+  await app.page.fill('#et', 'Lighthouse feta pies');
+  await app.page.click('#es');
+  await expect(app.page.locator('#dlg')).toBeHidden();
+  expect(await find(app, 'r1pond01')).toMatchObject([{ t: 'Lighthouse feta pies' }]);
+});
+
 test('if the save fails, nothing is lost', async ({ app }) => {
   await app.open();
   await app.search('feta');
