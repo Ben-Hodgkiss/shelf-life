@@ -192,6 +192,28 @@ h2:focus {
   font-size: 24px;
   line-height: 1;
 }
+.under {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#stamp {
+  flex: none;
+  text-align: center;
+  border: 2px solid var(--yel);
+  color: var(--yel);
+  border-radius: 8px;
+  padding: 4px 10px 3px;
+  margin: 2px 4px 4px 0;
+  font-size: 12px;
+  line-height: 1.15;
+  transform: rotate(-5deg);
+}
+#stamp strong {
+  display: block;
+  font-size: 17px;
+}
 #count:empty {
   display: none;
 }

@@ -30,6 +30,11 @@ export function drawHome() {
     : recipes.length
       ? `${count(recipes.length)} recipes in ${state.books.length} books`
       : 'Your shelf is empty. Tap Manage books to add your first book.';
+  // Just for fun: today's date, stamped like a yoghurt pot
+  $('stamp-date').textContent = new Date().toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+  });
   const left = $('shelf').scrollLeft;
   $('shelf').innerHTML = state.books
     .map(

@@ -8,6 +8,7 @@ test('the home page offers both ways in, and the shelf', async ({ app }) => {
   await expect(app.page.locator('#count')).toHaveText('7 recipes in 4 books');
   await expect(app.page.locator('#quick button')).toHaveText(['Thai', 'Pie or pastry', 'Soup']);
   await expect(app.page.locator('#shelf button')).toHaveCount(4);
+  await expect(app.page.locator('#stamp')).toHaveText(/^Best before\d{1,2} [A-Z][a-z]+$/);
 });
 
 test('searching shows recipes with the book and page', async ({ app }) => {
