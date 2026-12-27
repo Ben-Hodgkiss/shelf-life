@@ -1,0 +1,32 @@
+// What Claude is asked to do with each kind of picture.
+
+export const cardPrompt = (
+  b,
+  n,
+) => `These images show one recipe from a home cook's own collection ("${b}"), ${n > 1 ? 'photographed as several sides or pages' : 'photographed on one page'}. Some images may be overlapping top and bottom halves of the same page. It may be a printed recipe card or handwritten.
+Copy it out for their private recipe collection. Reply with only a JSON array holding one object per recipe shown, normally one:
+[{"title":"","serves":"","time":"","ingredients":["200g chicken thighs"],"key":["chicken"],"steps":["..."],"by":"","tips":"","check":""}]
+- "ingredients": each line as written, with its quantity. Where a card gives columns for different numbers of people, use the 2 person column and set serves to "2".
+- "key": plain names of the main ingredients for searching, without quantities, salt, pepper, oil or water.
+- "steps": the method in order, one string per step.
+- "by": who created or adapted it, if written. "tips": any hints, tips or notes, kept out of "steps". Look on both pages if two are shown.
+- "check": if the method uses a main ingredient that is missing from the ingredients list, or a quantity looks wrong, say so in one short sentence, else "". Never fix it yourself. If the images are clearly sides of two different recipes, "check" is "These sides look like different recipes".
+- Never guess. Put [?] for any word or number you can't read, and "" or [] for anything not shown.
+- If there is no recipe, reply [].`;
+
+export const indexPrompt = (
+  b,
+) => `These images are overlapping sections of one picture from the index or contents of the cookbook "${b}", in order: top left, top right, bottom left, bottom right (or top then bottom if there are two). It may show one page or two facing pages. Read each page down its columns in turn, and don't count anything twice where sections overlap.
+Reply with only JSON: {"recipes":[["Aubergine, tomato & orzo bake","196",["aubergine"],"197"]],"refs":[["carrot",["15","31","32"]]],"first":["Mini breakfast quiches"],"last":"lime","pages":["260","261"],"kind":"index","from":"aubergine","to":"lime"}
+"recipes": one entry for each recipe: [title, page of the recipe, [ingredients], other page if two are given or ""].
+- Recipes often sit indented under an ingredient heading. Use that heading as an ingredient. List a recipe once, merging the ingredients from every heading it appears under, and add main ingredients named in its title.
+- Headings carry on: indented lines at the top of a column or page still belong to the last heading of the column or page before it. Add that heading to those recipes too. This is easy to miss, so check the top of every column.
+- "first": titles of any indented recipes at the very start of this picture whose heading is on an earlier picture, else []. "last": the ingredient heading still running at the very end of this picture, else "".
+- "pages": the page numbers printed at the edge of the index pages themselves (not the numbers in the entries), left page then right page. One item for each page shown, with "" for a page whose own number is not printed or not visible. Never work one out.
+- "kind": "index" if entries run in alphabetical order, else "contents". "from" and "to": the first and last main headings or entries shown.
+- Turn inverted entries round: "churros, crumpet" is "Crumpet churros", and "feta cheese, Greek gyro bowl 132" is "Greek gyro bowl" with feta as an ingredient.
+- If the index says bold or italic numbers are photos, the plain number is the recipe page and the bold one is the other page.
+"refs": ingredient headings that have page numbers of their own but no recipe name, such as "carrot 15, 31-2". Write ranges out in full: "31","32".
+- Skip "see also" lines and general topics such as freezing, leftovers, dressings, sauces, marinades or calorie counting.
+- Every recipe must be a line you can see, with its page number. Don't combine words from two lines into a new title.
+- Never guess. Use "" for a page you can't read. If there are no recipes, reply {"recipes":[],"refs":[],"first":[],"last":"","pages":[],"kind":"","from":"","to":""}.`;

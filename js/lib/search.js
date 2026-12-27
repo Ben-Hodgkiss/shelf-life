@@ -1,0 +1,115 @@
+// Matching recipes to ingredients, and putting them in order.
+import { state } from './state.js';
+import { phrasesIn, stem, words } from './text.js';
+import { NEEDS_LOOK } from './flags.js';
+import { byProducts, cutWords, fillerWords, notThese, searchPlan } from './foods.js';
+import { bookById } from './library.js';
+
+export const filters = {
+  Anything: [],
+  'Air fryer': ['Air fryer'],
+  'Slow cooker': ['Slow cooker'],
+  Quick: ['Quick'],
+  'One-pot': ['One-pot'],
+  'Meat-free': ['Vegetarian', 'Vegan'],
+  Budget: ['Budget'],
+};
+
+export const searchable = (t, title) => {
+  const w = words(t);
+  return {
+    w: new Set(w),
+    g: phrasesIn(w),
+    title,
+    bare: w.filter((x) => !fillerWords.has(x) && !cutWords.has(x)).join(' '),
+    full: w.join(' '),
+  };
+};
+
+function matchPart(x, p) {
+  const bar = (w) =>
+    (notThese[w] || '').split(' ').some((y) => y && x.w.has(stem(y)) && !p.raw.includes(stem(y))) ||
+    (!x.title && [...x.w].some((y) => byProducts.has(y) && !p.raw.includes(y)));
+  const direct = (ws) => ws.length && ws.every((w) => x.w.has(w) && !bar(w));
+  if (direct(p.raw)) return 1;
+  if (x.title || !bar(p.raw[0]))
+    for (const g of x.g) if (g !== p.raw.join(' ') && p.wide.has(g)) return 1;
+  if (p.core.length < p.raw.length && direct(p.core)) return 0.5;
+  return !x.title && (p.above.has(x.full) || p.above.has(x.bare)) ? 0.5 : 0;
+}
+
+export function matchScore(r, c) {
+  const p = searchPlan(c);
+  if (!p.raw.length) return 0;
+  let b = 0;
+  for (const x of r.L) {
+    b = Math.max(b, matchPart(x, p));
+    if (b === 1) break;
+  }
+  return b;
+}
+
+// A sauce or dressing on the same page as a dish is shown with the dish, not as a meal of its own
+const isSide = (t) =>
+  words(t).length < 5 &&
+  !/ (with|in|on) /i.test(t) &&
+  /(sauce|dressing|mayo|yogurt|yoghurt|slaw|croutons|compote|gravy|salsa)$/i.test(t.trim());
+
+const spreadOf = (r) =>
+  r.book +
+  '|' +
+  [r.p, r.q]
+    .filter(Boolean)
+    .map(Number)
+    .sort((a, b) => a - b)[0];
+
+const mainDishes = () => {
+  const m = new Map();
+  for (const r of state.recipes)
+    if (r.p && !isSide(r.t) && !(m.get(spreadOf(r))?.i.length >= r.i.length)) m.set(spreadOf(r), r);
+  return m;
+};
+
+function foldSides(out, x, i) {
+  if (i === 0) foldSides.m = state.chips.length ? mainDishes() : null;
+  const top = foldSides.m && x.r.p && isSide(x.r.t) && foldSides.m.get(spreadOf(x.r)),
+    r = top || x.r,
+    o = out.find((y) => y.r === r);
+  if (o) {
+    for (const c of x.h) if (!o.h.includes(c)) o.h.push(c);
+    if (x !== o && top) (o.with ??= []).push(x.r.t);
+    o.n = Math.max(o.n, x.n);
+    o.near = o.near.filter((c) => !x.h.includes(c) || x.near.includes(c));
+  } else out.push(top ? { ...x, r, with: [x.r.t] } : { ...x });
+  return out;
+}
+
+export const findRecipes = () =>
+  state.recipes
+    .filter(
+      (r) =>
+        state.filter === 'Anything' ||
+        (state.filter === NEEDS_LOOK
+          ? r.look.length
+          : filters[state.filter].includes(bookById(r.book).theme)),
+    )
+    .map((r) => {
+      let n = 0,
+        near = [];
+      const h = state.chips.filter((c) => {
+        const v = matchScore(r, c);
+        n += v;
+        if (v && v < 1) near.push(c);
+        return v;
+      });
+      return { r, h, n, near };
+    })
+    .filter((x) => !state.chips.length || x.h.length)
+    .reduce(foldSides, [])
+    .sort(
+      (a, b) =>
+        b.h.length - a.h.length ||
+        b.n - a.n ||
+        bookById(a.r.book).order - bookById(b.r.book).order ||
+        (parseInt(a.r.p) || 0) - (parseInt(b.r.p) || 0),
+    );
