@@ -2,7 +2,15 @@
 // The page sees window.fake: db (what is stored), answer (what Claude replies), saved (files downloaded).
 (() => {
   const seed = window.SEED || {};
-  const db = { books: {}, batches: {}, scans: {}, marks: {}, ideas: {}, ...structuredClone(seed) };
+  const db = {
+    books: {},
+    batches: {},
+    scans: {},
+    marks: {},
+    ideas: {},
+    settings: {},
+    ...structuredClone(seed),
+  };
   const watchers = [];
   let made = 0;
   const fake = (window.fake = { db, asked: [], saved: [], failNext: '', answer: () => ({}) });

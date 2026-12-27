@@ -55,6 +55,7 @@ function drawMarks() {
   $('card-marks').hidden = $('card-tags').hidden = !can;
   if (!can) return;
   const { fav, hidden } = r;
+  $('card-stamp').hidden = !hidden;
   $('card-fav').innerHTML = `${heart}${fav ? 'Favourite' : 'Add to favourites'}`;
   $('card-fav').setAttribute('aria-pressed', !!fav);
   $('card-hide').textContent = hidden ? 'Bring back' : 'Not for us';

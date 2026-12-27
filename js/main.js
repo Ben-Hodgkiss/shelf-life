@@ -126,6 +126,13 @@ async function connect() {
     },
     () => {},
   );
+  state.db.collection('settings').onSnapshot(
+    (s) => {
+      state.settings = Object.fromEntries(s.docs.map((d) => [d.id, d.data()]));
+      if (state.view === 'home') draw();
+    },
+    () => {},
+  );
   // Without these the recipes are still worth showing
   state.db.collection('marks').onSnapshot(
     (s) => marks(Object.fromEntries(s.docs.map((d) => [d.id, d.data()]))),

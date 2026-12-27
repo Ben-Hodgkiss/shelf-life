@@ -58,4 +58,6 @@ Run `npm test` before pushing. It covers search, scanning, review, save, edit, a
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.
+- Fun touches are welcome if they take up no extra room, never get in the way, and stay still when a phone is set to reduce motion. The stamp always goes back to the date.
+- Birthdays and family names stay in the database, never in this repo.
 - Plain UK English in the app.

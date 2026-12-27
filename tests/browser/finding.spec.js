@@ -8,7 +8,6 @@ test('the home page offers both ways in, and the shelf', async ({ app }) => {
   await expect(app.page.locator('#count')).toHaveText('7 recipes in 4 books');
   await expect(app.page.locator('#quick button')).toHaveText(['Thai', 'Pie or pastry', 'Soup']);
   await expect(app.page.locator('#shelf button')).toHaveCount(4);
-  await expect(app.page.locator('#stamp')).toHaveText(/^Best before\d{1,2} [A-Z][a-z]+$/);
 });
 
 test('searching shows recipes with the book and page', async ({ app }) => {
@@ -116,8 +115,12 @@ test('removing the last thing asked for goes home', async ({ app }) => {
 test('a search with no matches says so', async ({ app }) => {
   await app.open();
   await app.search('moon rock');
-  await expect(app.page.locator('#head')).toHaveText('Nothing matches yet');
+  const head = app.page.locator('#head');
   await visible(app, 'none');
+  const first = await head.textContent();
+  expect(first).not.toBe('');
+  await app.search('unicorn');
+  await expect(head).not.toHaveText(first);
 });
 
 test('an empty shelf points to where to start', async ({ app }) => {
@@ -180,7 +183,8 @@ test('no screen is wider than a phone, and no button is narrower than its words'
   const check = async () => {
     const found = await app.page.evaluate(() => ({
       width: document.documentElement.scrollWidth,
-      squeezed: [...document.querySelectorAll('button:not(#shelf button)')]
+      // The stamp is left out because it is at an angle, so it measures wider than it is
+      squeezed: [...document.querySelectorAll('button:not(#shelf button, #stamp)')]
         .filter((b) => {
           const words = document.createRange();
           words.selectNodeContents(b);
@@ -214,4 +218,24 @@ test('the Share button is on Manage books, and hidden where Claude does not offe
   // Claude shows it by taking off "hidden"
   await share.evaluate((tag) => tag.removeAttribute('hidden'));
   await expect(share.locator('button')).toBeVisible();
+});
+
+test('the stamp shows the date, tells a joke when tapped, then goes back', async ({ app }) => {
+  await app.page.clock.install({ time: new Date('2027-02-10T18:00:00') });
+  const opened = app.open();
+  await app.page.clock.runFor(1000);
+  await opened;
+  const stamp = app.page.locator('#stamp');
+  await expect(stamp).toHaveText('Best before10 Feb');
+  await stamp.click();
+  await expect(stamp).not.toContainText('Feb');
+  await app.page.clock.runFor(3000);
+  await expect(stamp).toHaveText('Best before10 Feb');
+});
+
+test('a birthday in the database is on the stamp', async ({ app }) => {
+  const today = new Date();
+  const list = [{ day: today.getDate(), month: today.getMonth() + 1, words: 'Robin: riper' }];
+  await app.open({ ...library(), settings: { birthdays: { list } } });
+  await expect(app.page.locator('#stamp')).toContainText('Robin: riper');
 });
