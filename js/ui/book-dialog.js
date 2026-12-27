@@ -113,13 +113,11 @@ $('bf').onsubmit = async (e) => {
     if (i) await state.db.doc('books/' + i).update(d);
     else {
       i = (
-        await state.db
-          .collection('books')
-          .add({
-            ...d,
-            order: Math.max(-1, ...state.books.map((b) => b.order || 0)) + 1,
-            done: false,
-          })
+        await state.db.collection('books').add({
+          ...d,
+          order: Math.max(-1, ...state.books.map((b) => b.order || 0)) + 1,
+          done: false,
+        })
       ).id;
     }
     if (!bookById(i)) state.books.push({ ...d, id: i, order: 1e6, done: false });

@@ -13,6 +13,7 @@ import './ui/ideas.js';
 import './ui/coverage.js';
 import './ui/backup.js';
 
+// The built-in list works straight away. The full one takes over once it has loaded
 fetch('words.json')
   .then((r) => (r.ok ? r.json() : Promise.reject()))
   .then((rows) => {

@@ -94,8 +94,8 @@ export const findRecipes = () =>
           : filters[state.filter].includes(bookById(r.book).theme)),
     )
     .map((r) => {
-      let n = 0,
-        near = [];
+      let n = 0;
+      const near = [];
       const h = state.chips.filter((c) => {
         const v = matchScore(r, c);
         n += v;

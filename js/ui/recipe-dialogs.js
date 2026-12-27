@@ -2,6 +2,7 @@
 import { state } from '../lib/state.js';
 import { esc, splitLines, splitList } from '../lib/text.js';
 import { NO_INGREDIENTS, NO_PAGE, UNREADABLE, hasUnread, joinFlags } from '../lib/flags.js';
+import { identity } from '../lib/identity.js';
 import { bookById, pageText, recipeKey } from '../lib/library.js';
 import { removeRecipe, saveError } from '../services/store.js';
 import { $ } from './dom.js';
@@ -111,7 +112,8 @@ $('ef').onsubmit = async (e) => {
     const old = state.editing && state.editing.k,
       bookId = $('eb').value,
       nk = recipeKey(bookId, r.t),
-      d = { book: bookId, recipes: [r], added: Date.now() }; // Write the new version before removing the old one, so a dropped connection can't lose it
+      was = state.editing || state.recipes.find((x) => x.k === nk),
+      d = { book: bookId, recipes: [{ ...identity(was), ...r }], added: Date.now() }; // Write the new version before removing the old one, so a dropped connection can't lose it
     if (savedCopyId) await state.db.doc('batches/' + savedCopyId).set(d);
     else savedCopyId = (await state.db.collection('batches').add(d)).id;
     try {

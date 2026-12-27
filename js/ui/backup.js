@@ -54,11 +54,11 @@ $('rf').onchange = async () => {
     return;
   }
   $('rs').disabled = true;
-  let n = 0,
-    c = {
-      books: new Set(state.books.map((b) => b.id)),
-      batches: new Set(state.batches.map((b) => b.id)),
-    };
+  let n = 0;
+  const c = {
+    books: new Set(state.books.map((b) => b.id)),
+    batches: new Set(state.batches.map((b) => b.id)),
+  };
   try {
     for (const k of ['books', 'batches'])
       for (const [i, v] of Object.entries(d[k])) {

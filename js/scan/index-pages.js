@@ -1,5 +1,6 @@
 // Index pages: which were read, in what order, and what is missing.
 import { state } from '../lib/state.js';
+import { identity } from '../lib/identity.js';
 import { phrase } from '../lib/text.js';
 import { recipeKey } from '../lib/library.js';
 
@@ -140,7 +141,7 @@ export function joinHeadings() {
             }
           } else if (g.saved && !c.saved) {
             const o = state.recipes.find((x) => x.k === recipeKey(state.reviewBook, t));
-            if (o) more.push({ t: o.t, p: o.p, i: [c.last], fix: true });
+            if (o) more.push({ ...identity(o), t: o.t, p: o.p, i: [c.last], fix: true });
           }
         }
     } else if (!g.saved && (i > 0 || old))

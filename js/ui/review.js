@@ -2,6 +2,7 @@
 import { state } from '../lib/state.js';
 import { esc, pageSpan, splitLines, splitList } from '../lib/text.js';
 import { NEEDS_LOOK } from '../lib/flags.js';
+import { identity } from '../lib/identity.js';
 import { bookById, recipeKey } from '../lib/library.js';
 import { removeRecipe, saveError } from '../services/store.js';
 import { saveScanLog, scanLog } from '../services/scan-log.js';
@@ -268,7 +269,14 @@ $('save').onclick = async () => {
       const d = doubts(r)
           .filter((x) => x.k !== 'twice')
           .map((x) => x.m),
-        o = { t: r.t, p: r.p, i: r.i, q: r.q || '' };
+        k = r.over || recipeKey(state.reviewBook, r.t),
+        o = {
+          ...identity(state.recipes.find((x) => x.k === k)),
+          t: r.t,
+          p: r.p,
+          i: r.i,
+          q: r.q || '',
+        };
       if (r.ps) o.ps = r.ps;
       if (r.full) o.full = r.full;
       if (d.length || r.ok) o.look = d;

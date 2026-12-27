@@ -70,7 +70,7 @@ export function likeness(a, b, w) {
       }
     return ab / Math.sqrt(aa * bb || 1);
   };
-  let c = [];
+  const c = [];
   for (let dy = -m; dy <= m; dy += 2)
     for (let dx = -m; dx <= m; dx += 2) c.push([at(dx, dy, 5), dx, dy]);
   c.sort((p, q) => q[0] - p[0]);

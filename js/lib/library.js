@@ -15,6 +15,8 @@ export function buildRecipes() {
       if (!r || !r.t) continue;
       const k = recipeKey(b.book, r.t),
         o = m.get(k) || { k, book: b.book, t: String(r.t), p: '', i: [], at: [] };
+      if (r.id && !o.id) o.id = r.id;
+      if (Array.isArray(r.tags) && !o.tags) o.tags = r.tags;
       if (r.ps) o.ps = r.ps;
       if (r.p) {
         const x = o.at.find((x) => x.p === r.p);

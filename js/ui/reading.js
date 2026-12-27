@@ -85,8 +85,8 @@ $('read').onclick = async () => {
   $('files').disabled = $('bk').disabled = $('per').disabled = true;
   drawTray();
   drawReview();
-  let total = jobs.length,
-    done = 0,
+  const total = jobs.length;
+  let done = 0,
     msg = '',
     halt = false;
   const say = () =>

@@ -1,10 +1,12 @@
 // Changes to saved recipes. The new version is always written before the old one goes.
 import { state } from '../lib/state.js';
+import { identity } from '../lib/identity.js';
 import { recipeKey } from '../lib/library.js';
 
 // Settle a flag on a saved recipe. As with an edit, the new version is written before the old one goes
 export async function settleFlag(r, o) {
   const d = {
+    ...identity(r),
     t: r.t,
     p: r.p,
     q: r.q || '',
