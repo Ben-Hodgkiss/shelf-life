@@ -23,6 +23,7 @@ $('dl').onclick = async () => {
           books: Object.fromEntries(state.books.map((b) => [b.id, withoutId(b)])),
           batches: Object.fromEntries(state.batches.map((b) => [b.id, withoutId(b)])),
           marks: state.marks,
+          ideas: Object.fromEntries(state.ideas.map((i) => [i.id, withoutId(i)])),
         },
         null,
         1,
@@ -60,9 +61,10 @@ $('rf').onchange = async () => {
     books: new Set(state.books.map((b) => b.id)),
     batches: new Set(state.batches.map((b) => b.id)),
     marks: new Set(Object.keys(state.marks)),
+    ideas: new Set(state.ideas.map((i) => i.id)),
   };
   try {
-    for (const k of ['books', 'batches', 'marks'])
+    for (const k of ['books', 'batches', 'marks', 'ideas'])
       for (const [i, v] of Object.entries(d[k] || {})) {
         if (c[k].has(i) || !/^[\w.~:@+-]+$/.test(i) || !v || typeof v !== 'object') continue;
         await state.db.doc(k + '/' + i).set(v);

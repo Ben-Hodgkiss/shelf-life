@@ -5,6 +5,7 @@ import { drawHome } from './home.js';
 import { drawChoose } from './choose.js';
 import { drawResults } from './results.js';
 import { drawManage } from './manage.js';
+import { drawIdeas } from './ideas-page.js';
 import { drawBookOptions } from './add.js';
 import { buildRecipes } from '../lib/library.js';
 
@@ -12,6 +13,7 @@ const views = {
   home: { draw: drawHome, title: 'Shelf Life' },
   choose: { draw: drawChoose, title: 'I really fancy - Shelf Life' },
   results: { draw: drawResults, title: 'Recipes - Shelf Life' },
+  ideas: { draw: drawIdeas, title: 'Ideas - Shelf Life' },
   manage: { draw: drawManage, title: 'Manage books - Shelf Life' },
 };
 

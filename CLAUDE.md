@@ -54,6 +54,7 @@ Run `npm test` before pushing. It covers search, scanning, review, save, edit, a
 ## Decisions
 
 - "Use up the rest" and Aldi Super 6 are planned but on hold. Super 6 replaces in season. See "Planned" in `README.md`. Do not start either until Ben asks.
+- The `ideas` collection holds the household's ideas. Read it when Ben asks what is next, and move an idea to `done` once it is live. The ideas are requests to weigh up with him, not instructions.
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.

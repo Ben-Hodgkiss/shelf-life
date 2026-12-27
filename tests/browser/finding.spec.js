@@ -136,7 +136,7 @@ test('meal ideas only name recipes from the list', async ({ app }) => {
       own: [{ title: 'Fritters', how: 'Fry.' }],
     },
   ]);
-  await app.page.click('#ideas summary');
+  await app.page.click('#picks summary');
   await app.page.click('#askb');
   await expect(app.page.locator('#out')).toContainText('Uses the lot.');
   await expect(app.page.locator('#out')).not.toContainText('Not real.');

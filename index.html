@@ -83,6 +83,7 @@
           <div id="fav-list"></div>
           <button class="link" id="fav-all" data-pick="Favourites:Favourites" hidden></button>
         </section>
+        <button class="link" id="to-ideas" data-view="ideas">Got an idea for the app?</button>
       </main>
     </div>
     <div id="choose" hidden>
@@ -143,7 +144,7 @@
       <main class="w">
         <h2 id="head" tabindex="-1"></h2>
         <p id="none" class="soft" hidden>Take something off above, or try a simpler word.</p>
-        <details id="ideas" hidden>
+        <details id="picks" hidden>
           <summary>Not sure? Ask Claude to pick</summary>
           <p class="soft sm">
             Claude chooses from the matches below, and can suggest something off-book.
@@ -159,6 +160,44 @@
         </details>
         <div id="res"></div>
         <button id="more" hidden>Show more</button>
+      </main>
+    </div>
+    <div id="ideas" hidden>
+      <header class="wall">
+        <div class="w">
+          <div class="nav">
+            <button class="link back" data-view="home">
+              <svg width="12" height="20" viewBox="0 0 12 20" aria-hidden="true">
+                <path
+                  d="M10 2 2 10l8 8"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                /></svg
+              >Find a recipe
+            </button>
+          </div>
+          <h1 tabindex="-1">Ideas</h1>
+        </div>
+      </header>
+      <main class="w">
+        <p>
+          What would make Shelf Life more useful? Add it here, and tap the heart on any you want
+          too.
+        </p>
+        <form id="idea-form">
+          <input
+            id="idea-new"
+            maxlength="200"
+            autocomplete="off"
+            aria-label="Your idea"
+            placeholder="Your idea"
+          /><button class="go" id="idea-add">Add</button>
+        </form>
+        <p id="idea-note" class="sm" role="alert"></p>
+        <div id="idea-lists"></div>
       </main>
     </div>
     <div id="manage" hidden>

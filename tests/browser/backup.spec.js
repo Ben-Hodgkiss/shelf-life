@@ -34,11 +34,13 @@ for (const name of ['Shelf Life', 'Use it up'])
 
 test('favourites and own tags are backed up, and come back', async ({ app }) => {
   const marks = { r1pond01: { fav: { by: 'her', at: 5 }, add: ['Sunday tea'] } };
-  await app.open({ ...library(), marks });
+  const ideas = { i1: { text: 'A shopping list', list: 'next', by: 'her', at: 1, likes: {} } };
+  await app.open({ ...library(), marks, ideas });
   await app.manage();
   await app.page.click('#dl');
   const backup = await app.page.evaluate(() => JSON.parse(fake.saved[0].data));
   expect(backup.marks).toEqual(marks);
+  expect(backup.ideas).toEqual(ideas);
   await app.open(library());
   await app.manage();
   await restore(app, backup);

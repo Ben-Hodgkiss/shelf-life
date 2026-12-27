@@ -38,7 +38,7 @@ export function drawResults() {
   if (!state.loaded) return;
   const all = findRecipes(),
     { chips } = state;
-  $('ideas').hidden = !state.sample || !all.length || !(chips.length || state.choices.length);
+  $('picks').hidden = !state.sample || !all.length || !(chips.length || state.choices.length);
   $('more').hidden = all.length <= state.limit;
   $('none').hidden = !!all.length;
   $('head').textContent = !all.length

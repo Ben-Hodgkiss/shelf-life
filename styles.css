@@ -591,6 +591,67 @@ main {
 }
 
 /* Manage books */
+#to-ideas {
+  grid-column: 1/-1;
+  justify-self: center;
+  margin-top: 16px;
+}
+#idea-form,
+.idea .c {
+  display: flex;
+  gap: 8px;
+}
+#idea-form {
+  margin: 16px 0 8px;
+}
+#idea-form button,
+.idea .c button {
+  flex: none;
+}
+#idea-note {
+  color: var(--pink);
+  font-weight: 700;
+}
+#idea-lists h2 {
+  font-size: 24px;
+  margin: 26px 0 4px;
+}
+.idea {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 12px;
+  align-items: center;
+  padding: 12px 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+.idea strong {
+  display: block;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.idea > button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 12px;
+}
+.idea button[aria-pressed='false'] .heart {
+  fill: none;
+}
+.idea details {
+  grid-column: 1/-1;
+}
+.idea summary {
+  min-height: 40px;
+  font-size: 14px;
+  color: var(--soft);
+  cursor: pointer;
+}
+.idea .c {
+  padding-bottom: 10px;
+}
+#ideas .wall,
 #manage .wall {
   padding-bottom: 20px;
 }
@@ -729,38 +790,38 @@ main {
   background: #e4f0ee;
   color: #10282a;
 }
-#head:not([hidden]) + #none + #ideas {
+#head:not([hidden]) + #none + #picks {
   margin-top: 14px;
 }
 #groups .link {
   margin-top: 6px;
 }
-#ideas {
+#picks {
   background: var(--panel);
   border-radius: 14px;
   padding: 14px 18px;
   margin: 0 0 20px;
 }
-#ideas summary {
+#picks summary {
   font-weight: 700;
   cursor: pointer;
 }
-#ideas > p {
+#picks > p {
   margin-top: 8px;
 }
-#ideas form {
+#picks form {
   display: flex;
   gap: 8px;
   margin-top: 12px;
   flex-wrap: wrap;
 }
-#ideas input {
+#picks input {
   flex: 1 1 200px;
 }
-#ideas li {
+#picks li {
   margin: 10px 0;
 }
-#ideas ul {
+#picks ul {
   padding-left: 20px;
 }
 

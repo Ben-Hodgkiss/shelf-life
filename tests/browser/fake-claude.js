@@ -2,7 +2,7 @@
 // The page sees window.fake: db (what is stored), answer (what Claude replies), saved (files downloaded).
 (() => {
   const seed = window.SEED || {};
-  const db = { books: {}, batches: {}, scans: {}, marks: {}, ...structuredClone(seed) };
+  const db = { books: {}, batches: {}, scans: {}, marks: {}, ideas: {}, ...structuredClone(seed) };
   const watchers = [];
   let made = 0;
   const fake = (window.fake = { db, asked: [], saved: [], failNext: '', answer: () => ({}) });
@@ -20,12 +20,19 @@
     fn();
     tell(name);
   };
+  // As in the real one, an update adds to objects inside a document instead of replacing them
+  const plain = (x) => x && typeof x === 'object' && !Array.isArray(x);
+  const merge = (old, d) => {
+    for (const [k, v] of Object.entries(d))
+      if (plain(v) && plain(old[k])) merge(old[k], v);
+      else old[k] = v;
+  };
   const doc = (path) => {
     const [name, id] = path.split('/');
     return {
       get: async () => ({ exists: id in db[name], data: () => structuredClone(db[name][id]) }),
       set: (d) => change('set', name, () => (db[name][id] = structuredClone(d))),
-      update: (d) => change('update', name, () => Object.assign(db[name][id], structuredClone(d))),
+      update: (d) => change('update', name, () => merge(db[name][id], structuredClone(d))),
       delete: () => change('delete', name, () => delete db[name][id]),
     };
   };

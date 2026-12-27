@@ -14,6 +14,7 @@ It runs as a Claude artifact: a single web page with a small database, both host
 | `words.json` | Which foods count as which, so "cheese" also finds feta |
 | `logo.svg` | The logo. It is also drawn inline in `index.html` |
 | `thumb.png` | Preview picture for the artifact |
+| `icon.png` | The logo as a phone icon. The app does not use it |
 | `tests/` | Automated tests, using made-up books and recipes |
 
 Everything else in the top folder is settings for the checks. None of it goes to the live app.
@@ -52,6 +53,7 @@ Not here. Recipes live in the artifact's database and must never be committed, b
 | `books` | One document per book: title, series, type, spine colour, a to-do note |
 | `batches` | Recipes, one document per scan or edit. Each recipe has an ID that never changes, and tags |
 | `marks` | What the household says about a recipe, by its ID: favourite, not for us, tags added or taken off. Saves who by as an ID, never a name |
+| `ideas` | What we would like the app to do: the idea, which list it is on, and who wants it |
 | `originals` | Copies of scans from before they were corrected by hand |
 | `scans` | A log of each scan: counts, page numbers and errors, never pictures |
 
@@ -61,12 +63,10 @@ Models are set in the `models` table in `js/services/claude.js`. Claude reads in
 
 ## Planned
 
-Nothing here is being built yet.
+The list of ideas is on the Ideas page in the app, where either of us can add to it. This holds the detail for the ones we have looked into. Nothing here is being built yet.
 
 - **Use up the rest:** from a recipe card, find other recipes that use what is left over.
 - **Aldi Super 6:** show the fruit and veg on offer, with the dates, and the recipes that use them. This replaces the earlier idea of showing what is in season.
-
-Ideas to come back to: photographing a page from the recipe card to save the full recipe, a weekly plan, and a shopping list.
 
 ### Aldi Super 6: what we know so far
 
