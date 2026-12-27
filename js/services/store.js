@@ -1,7 +1,7 @@
 // Changes to saved recipes. The new version is always written before the old one goes.
 import { state } from '../lib/state.js';
 import { identity } from '../lib/identity.js';
-import { recipeKey } from '../lib/library.js';
+import { buildRecipes, recipeKey } from '../lib/library.js';
 
 // Settle a flag on a saved recipe. As with an edit, the new version is written before the old one goes
 export async function settleFlag(r, o) {
@@ -42,4 +42,24 @@ export async function removeRecipe(k, keep) {
         .doc('batches/' + b.id)
         .update({ recipes: s.data().recipes.filter((r) => recipeKey(b.book, r.t) !== k) });
   }
+}
+
+// Save a favourite, a "not for us" or a change of tags. It shows straight away, and is undone if it will not save
+let marking = Promise.resolve();
+export function saveMark(id, change) {
+  const before = state.marks[id],
+    show = (mark) => {
+      state.marks = { ...state.marks };
+      if (mark) state.marks[id] = mark;
+      else delete state.marks[id];
+      buildRecipes();
+    };
+  show({ ...before, ...change });
+  const place = state.db.doc('marks/' + id),
+    saved = marking.then(() => (before ? place.update(change) : place.set(change)));
+  marking = saved.catch(() => {});
+  return saved.catch((e) => {
+    show(before);
+    throw e;
+  });
 }

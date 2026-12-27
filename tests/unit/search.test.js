@@ -6,6 +6,7 @@ import { loadFoods } from '../../js/lib/foods.js';
 import { buildRecipes } from '../../js/lib/library.js';
 import { findRecipes, matchScore, searchable } from '../../js/lib/search.js';
 import { quickPicks, tagCounts, tagGroups } from '../../js/lib/tags.js';
+import { tidyTag } from '../../js/lib/marks.js';
 import { library } from '../browser/recipes.js';
 
 loadFoods(JSON.parse(readFileSync(new URL('../../words.json', import.meta.url))));
@@ -121,4 +122,51 @@ test('a sauce is shown with the dish on the same page', () => {
   const [first] = findRecipes();
   assert.equal(first.r.t, 'Harbour chips');
   assert.deepEqual(first.with, ['Seaside mint sauce']);
+});
+
+const mark = (marks) => {
+  state.marks = marks;
+  buildRecipes();
+};
+
+test('favourites come first among recipes that fit equally well', () => {
+  load();
+  mark({ r3wobbly: { fav: { by: 'me', at: 1 } } });
+  state.chips = ['courgette'];
+  assert.deepEqual(titles(), ['Rocket-shaped courgettes', 'Lighthouse feta pie']);
+  state.chips = ['feta', 'courgette'];
+  assert.equal(titles()[0], 'Lighthouse feta pie', 'but using more still wins');
+  mark({});
+});
+
+test('recipes that are not for us are left out', () => {
+  load();
+  mark({ r1pond01: { hide: { by: 'me', at: 1 } } });
+  state.chips = ['courgette'];
+  assert.deepEqual(titles(), ['Rocket-shaped courgettes']);
+  mark({});
+});
+
+test('own tags can be chosen, and a tag taken off no longer counts', () => {
+  load();
+  mark({
+    r1pond01: { add: ['Sunday tea'], drop: ['Pie or pastry'] },
+    r3wobbly: { drop: ['Air fryer'] },
+  });
+  state.choices = ['Yours:Sunday tea'];
+  assert.deepEqual(titles(), ['Lighthouse feta pie']);
+  state.choices = ['Dish:Pie or pastry'];
+  assert.deepEqual(titles(), []);
+  state.choices = ['Cooked in:Air fryer'];
+  assert.deepEqual(titles(), [], 'even one that came from the type of book');
+  mark({});
+});
+
+test('typing a tag that exists uses the one already there', () => {
+  load();
+  mark({ r1pond01: { add: ['Sunday tea'] } });
+  assert.equal(tidyTag(' thai '), 'Thai');
+  assert.equal(tidyTag('sunday  TEA'), 'Sunday tea');
+  assert.equal(tidyTag('quick win'), 'Quick win');
+  mark({});
 });

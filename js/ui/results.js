@@ -8,10 +8,13 @@ import { $ } from './dom.js';
 import { openRecipe } from './recipe-card.js';
 import { draw, searching, show } from './views.js';
 
-function recipeRow({ r, h, near, with: sides }) {
+export const heart =
+  '<svg class="heart" viewBox="0 0 24 24" role="img" aria-label="Favourite"><path d="M12 21C5 15.5 2.5 12 2.5 8.3A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.300C21.500 12 19 15.500 12 21z"/></svg>';
+
+export function recipeRow({ r, h = [], near = [], with: sides }) {
   const b = bookById(r.book),
     uses = h.filter((c) => !near.includes(c));
-  return `<button class="r" data-r="${esc(r.k)}"><i style="background:${esc(b.color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft sm">${esc(b.full)}</span>${uses.length ? `<span class="sm uses">Uses ${esc(uses.join(', '))}</span>` : ''}${near.length ? `<span class="soft sm">Close match for ${esc(near.join(', '))}</span>` : ''}${sides ? `<span class="soft sm">With ${esc(sides.join(', ').toLowerCase())}</span>` : ''}</span><span class="pg">${r.p ? `<small>p.</small>${esc(pageText(r))}` : r.full ? '<small>Saved in full</small>' : '<small>No page</small>'}</span></button>`;
+  return `<button class="r" data-r="${esc(r.k)}"><i style="background:${esc(b.color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft sm">${esc(b.full)}</span>${uses.length ? `<span class="sm uses">Uses ${esc(uses.join(', '))}</span>` : ''}${near.length ? `<span class="soft sm">Close match for ${esc(near.join(', '))}</span>` : ''}${sides ? `<span class="soft sm">With ${esc(sides.join(', ').toLowerCase())}</span>` : ''}</span><span class="pg">${r.fav ? heart : ''}${r.p ? `<small>p.</small>${esc(pageText(r))}` : r.full ? '<small>Saved in full</small>' : '<small>No page</small>'}</span></button>`;
 }
 
 // "2 use leeks and feta", "9 use one of them"
@@ -91,7 +94,7 @@ $('more').onclick = () => {
   draw();
 };
 
-$('res').onclick = (e) => {
+document.addEventListener('click', (e) => {
   const k = e.target.closest('[data-r]')?.dataset.r;
   if (k) openRecipe(state.recipes.find((r) => r.k === k));
-};
+});

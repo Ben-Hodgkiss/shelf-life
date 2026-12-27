@@ -10,7 +10,9 @@ import {
   joinFlags,
 } from '../lib/flags.js';
 import { bookById, isWholeRecipes } from '../lib/library.js';
-import { saveError, settleFlag } from '../services/store.js';
+import { claudeErrors } from '../services/claude.js';
+import { saveError, saveMark, settleFlag } from '../services/store.js';
+import { batchesWithoutTags, tagBatches } from '../services/tagger.js';
 import { $ } from './dom.js';
 import { drawBookOptions, drawBookStatus, setMode } from './add.js';
 import { openBookDialog } from './book-dialog.js';
@@ -63,8 +65,24 @@ function bookRow(b, n) {
   return `<div class="bk"><i style="background:${esc(b.color)}"></i><span><strong>${esc(b.full)}</strong><span class="soft sm">${n} ${n === 1 ? 'recipe' : 'recipes'}${b.done ? '' : ', not finished'}</span></span><button data-open="${id}" aria-expanded="${on}" aria-label="${on ? 'Close' : 'Open'} ${esc(b.full)}">${on ? 'Close' : 'Open'}</button>${on ? `<div class="c">${b.todo ? `<p><span class="nl">To do: ${esc(b.todo)}</span></p>` : ''}<button data-go="${id}">See its recipes</button><button data-sc="${id}">${isWholeRecipes(b) ? 'Scan more recipes' : 'Scan more pages'}</button><button data-ab="${id}">Type a recipe in</button><button data-eb="${id}">Edit book</button></div>` : ''}</div>`;
 }
 
+function drawExtras() {
+  const bare = batchesWithoutTags().flatMap((b) => b.recipes.filter((r) => r?.t && !r.tags)).length,
+    hidden = state.recipes.filter((r) => r.hidden);
+  $('untagged').hidden = !bare || !state.sample;
+  $('untagged-count').textContent = `${bare} ${bare === 1 ? 'recipe has' : 'recipes have'} no tags`;
+  $('hidden').hidden = !hidden.length;
+  $('hidden').querySelector('summary').textContent = `Not for us (${hidden.length})`;
+  $('hidden-list').innerHTML = hidden
+    .map(
+      (r) =>
+        `<div class="bk"><i style="background:${esc(bookById(r.book).color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft sm">${esc(bookById(r.book).full)}</span></span><button data-back="${esc(r.id)}" aria-label="Bring back ${esc(r.t)}">Bring back</button></div>`,
+    )
+    .join('');
+}
+
 export function drawManage() {
   drawFixes();
+  drawExtras();
   $('add').hidden = !(
     state.scanOpen ||
     state.busy ||
@@ -161,4 +179,28 @@ $('fixes').onclick = async (e) => {
     $('look-note').textContent = saveError(x);
   }
   drawManage();
+};
+
+$('hidden-list').onclick = async (e) => {
+  const id = e.target.closest('button')?.dataset.back;
+  if (!id) return;
+  const saved = saveMark(id, { hide: null });
+  drawExtras();
+  await saved.catch((x) => {
+    $('look-note').textContent = saveError(x);
+    drawExtras();
+  });
+};
+
+$('tag-now').onclick = async () => {
+  $('tag-now').disabled = true;
+  $('untagged-note').textContent = 'Choosing tags. This can take a minute.';
+  try {
+    await tagBatches(batchesWithoutTags().map((b) => b.id));
+    $('untagged-note').textContent = 'Without tags, filters may miss them.';
+  } catch (x) {
+    $('untagged-note').textContent = claudeErrors[x?.code] || 'That did not work. Try again.';
+  }
+  $('tag-now').disabled = false;
+  drawExtras();
 };

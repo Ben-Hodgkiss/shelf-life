@@ -1,5 +1,6 @@
 // Starts the app: connects to the database, and puts back anything unsaved after a reload.
 import { state } from './lib/state.js';
+import { findMe } from './services/people.js';
 import { loadFoods } from './lib/foods.js';
 import { $ } from './ui/dom.js';
 import { draw, firstView, refresh, searching } from './ui/views.js';
@@ -75,6 +76,7 @@ async function connect() {
     state.fileSaver = d;
     $('dl').hidden = !d;
   });
+  findMe().catch(() => {});
   state.db = await cl.use('db');
   $('bu').hidden = !state.db;
   if (!state.db) {
@@ -83,9 +85,10 @@ async function connect() {
     return;
   }
   let a = false,
-    b = false;
+    b = false,
+    c = false;
   const ok = () => {
-      if (a && b) {
+      if (a && b && c) {
         clearTimeout(t);
         state.loaded = true;
         notice('');
@@ -111,6 +114,16 @@ async function connect() {
     b = true;
     ok();
   }, bad);
+  const marks = (list) => {
+    state.marks = list;
+    c = true;
+    ok();
+  };
+  // Without these the recipes are still worth showing
+  state.db.collection('marks').onSnapshot(
+    (s) => marks(Object.fromEntries(s.docs.map((d) => [d.id, d.data()]))),
+    () => marks(state.marks),
+  );
 }
 
 const hot = window.claude?.hot;

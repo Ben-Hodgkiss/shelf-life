@@ -1,6 +1,7 @@
 // "I really fancy...": every tag there is, to choose from.
 import { state } from '../lib/state.js';
 import { esc } from '../lib/text.js';
+import { visibleRecipes } from '../lib/library.js';
 import { tagCounts } from '../lib/tags.js';
 import { findRecipes, matchRecipes } from '../lib/search.js';
 import { $ } from './dom.js';
@@ -10,7 +11,7 @@ const few = 8;
 
 export function drawChoose() {
   const recipes = matchRecipes(
-    state.recipes.filter((r) => !state.pickedBook || r.book === state.pickedBook),
+    visibleRecipes().filter((r) => !state.pickedBook || r.book === state.pickedBook),
   ).map((x) => x.r);
   $('groups').innerHTML = tagCounts(recipes, state.choices)
     .map(({ group, tags }) => {

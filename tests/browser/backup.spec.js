@@ -32,6 +32,21 @@ for (const name of ['Shelf Life', 'Use it up'])
     expect(all.find((r) => r.id === 'r1pond01').tags).toEqual(['Pie or pastry']);
   });
 
+test('favourites and own tags are backed up, and come back', async ({ app }) => {
+  const marks = { r1pond01: { fav: { by: 'her', at: 5 }, add: ['Sunday tea'] } };
+  await app.open({ ...library(), marks });
+  await app.manage();
+  await app.page.click('#dl');
+  const backup = await app.page.evaluate(() => JSON.parse(fake.saved[0].data));
+  expect(backup.marks).toEqual(marks);
+  await app.open(library());
+  await app.manage();
+  await restore(app, backup);
+  await expect(app.page.locator('#bo')).toHaveText('Restored. Everything missing is back.');
+  await app.home();
+  await expect(app.page.locator('#fav-list')).toContainText('Lighthouse feta pie');
+});
+
 test('any other file is turned away', async ({ app }) => {
   await app.open();
   await app.manage();

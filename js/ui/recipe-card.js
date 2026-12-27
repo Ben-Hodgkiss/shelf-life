@@ -3,10 +3,17 @@ import { state } from '../lib/state.js';
 import { esc } from '../lib/text.js';
 import { joinFlags } from '../lib/flags.js';
 import { bookById, pageText } from '../lib/library.js';
+import { addTag, ownTags, removeTag, tidyTag } from '../lib/marks.js';
+import { isKnownTag, tagGroups } from '../lib/tags.js';
+import { nameOf } from '../services/people.js';
+import { saveError, saveMark } from '../services/store.js';
 import { $ } from './dom.js';
 import { openEditor } from './recipe-dialogs.js';
+import { heart } from './results.js';
+import { draw } from './views.js';
 
 let open = '';
+const current = () => state.recipes.find((r) => r.k === open);
 
 export function openRecipe(r) {
   if (!r) return;
@@ -26,10 +33,10 @@ export function openRecipe(r) {
     (about?.length ? `<p>${esc(about.join(', '))}</p>` : '') +
     (f
       ? `<h3>Ingredients</h3>${list('ul', f.ing)}<h3>Method</h3>${list('ol', f.steps)}${f.tip ? `<p>Tip: ${esc(f.tip)}</p>` : ''}`
-      : `<h3>What’s in it</h3><p>${r.i.length ? esc(r.i.join(', ')) : 'The index does not say.'}</p><p class="soft sm">From the index, so check the book for the rest.</p>`) +
-    (r.tags?.length
-      ? `<h3>Tags</h3><div class="tags">${r.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>`
-      : '');
+      : `<h3>What’s in it</h3><p>${r.i.length ? esc(r.i.join(', ')) : 'The index does not say.'}</p><p class="soft sm">From the index, so check the book for the rest.</p>`);
+  drawMarks();
+  $('card-note').textContent = '';
+  $('tag-new').value = '';
   $('vd').showModal();
   $('vd').scrollTop = 0;
 }
@@ -38,5 +45,75 @@ $('card-back').onclick = () => $('vd').close();
 
 $('card-edit').onclick = () => {
   $('vd').close();
-  openEditor(state.recipes.find((r) => r.k === open));
+  openEditor(current());
 };
+
+// The heart, "Not for us" and the tags
+function drawMarks() {
+  const r = current(),
+    can = !!(r?.id && state.db);
+  $('card-marks').hidden = $('card-tags').hidden = !can;
+  if (!can) return;
+  const { fav, hidden } = r;
+  $('card-fav').innerHTML = `${heart}${fav ? 'Favourite' : 'Add to favourites'}`;
+  $('card-fav').setAttribute('aria-pressed', !!fav);
+  $('card-hide').textContent = hidden ? 'Bring back' : 'Not for us';
+  $('card-hide').setAttribute('aria-pressed', !!hidden);
+  $('card-who').textContent = hidden ? 'Left out of every search.' : '';
+  if (fav && !hidden)
+    nameOf(fav.by)
+      .catch(() => '')
+      .then((name) => {
+        if (open === r.k && current()?.fav && name)
+          $('card-who').textContent = `${name} added this to your favourites.`;
+      });
+  $('tag-list').innerHTML = r.shown
+    .map(
+      (t) =>
+        `<button data-tag="${esc(t)}" class="${isKnownTag(t) ? '' : 'own'}" aria-label="Take off ${esc(t)}">${esc(t)} ×</button>`,
+    )
+    .join('');
+  $('tag-help').hidden = !r.shown.some((t) => !isKnownTag(t));
+  $('tag-ideas').innerHTML = [...ownTags(), ...Object.values(tagGroups).flat()]
+    .filter((t) => !r.shown.includes(t))
+    .map((t) => `<option value="${esc(t)}">`)
+    .join('');
+}
+
+async function mark(change) {
+  const r = current();
+  if (!r?.id) return;
+  $('card-note').textContent = '';
+  const saved = saveMark(r.id, change);
+  drawMarks();
+  try {
+    await saved;
+  } catch (x) {
+    $('card-note').textContent = saveError(x);
+    drawMarks();
+  }
+}
+
+const stamp = () => ({ by: state.me, at: Date.now() });
+
+$('card-fav').onclick = () => mark(current().fav ? { fav: null } : { fav: stamp(), hide: null });
+
+$('card-hide').onclick = () =>
+  mark(current().hidden ? { hide: null } : { hide: stamp(), fav: null });
+
+$('tag-list').onclick = (e) => {
+  const tag = e.target.closest('button')?.dataset.tag;
+  if (!tag) return;
+  mark(removeTag(current(), tag));
+  $('tag-new').focus({ preventScroll: true });
+};
+
+$('tag-form').onsubmit = (e) => {
+  e.preventDefault();
+  const tag = tidyTag($('tag-new').value);
+  $('tag-new').value = '';
+  if (tag && !current().shown.includes(tag)) mark(addTag(current(), tag));
+};
+
+// Whatever changed on the card shows in the list behind it
+$('vd').addEventListener('close', () => draw());

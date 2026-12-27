@@ -78,7 +78,7 @@ test('a recipe opens as a card, with its tags', async ({ app }) => {
   const card = app.page.locator('#vd');
   await expect(card).toContainText('page 12');
   await expect(card).toContainText('feta, courgette');
-  await expect(card.locator('.tags')).toHaveText('Pie or pastry');
+  await expect(card.locator('.tags')).toHaveText('Pie or pastry ×');
   await app.page.click('#card-back');
   await expect(card).toBeHidden();
 });

@@ -1,4 +1,5 @@
 // What Claude is asked to do with each kind of picture.
+import { tagGroups } from '../lib/tags.js';
 
 export const cardPrompt = (
   b,
@@ -30,3 +31,18 @@ Reply with only JSON: {"recipes":[["Aubergine, tomato & orzo bake","196",["auber
 - Skip "see also" lines and general topics such as freezing, leftovers, dressings, sauces, marinades or calorie counting.
 - Every recipe must be a line you can see, with its page number. Don't combine words from two lines into a new title.
 - Never guess. Use "" for a page you can't read. If there are no recipes, reply {"recipes":[],"refs":[],"first":[],"last":"","pages":[],"kind":"","from":"","to":""}.`;
+
+export const tagPrompt = (book, recipes) =>
+  `Choose tags for recipes in a household recipe finder in the UK. They are from "${book.full}"${book.theme && book.theme !== 'General' ? ` (${book.theme})` : ''}. You only have each title and the ingredients its index lists.
+Use only these tags, spelt exactly:
+${Object.entries(tagGroups)
+  .map(([group, tags]) => `${group}: ${tags.join(', ')}`)
+  .join('\n')}
+- Cuisine: one that fits well, two at most. Leave it out if you are not sure.
+- Dish: what someone would call it. A fish pie is "Pie or pastry", not "Bake".
+- Main ingredient: the meat, fish, eggs, tofu or pulses it is built around. Sausage, bacon, ham and chorizo are Pork.
+- Cooked in: only if the title or the book says so.
+- Diet: only if the title or the book says so. Never work it out from the ingredients.
+Recipes:
+${recipes.map((r, i) => `${i + 1}. ${r.t}${r.i?.length ? ` (${r.i.join(', ')})` : ''}`).join('\n')}
+Reply with only JSON, with every number once: {"1":["Thai","Curry","Chicken"],"2":[]}`;

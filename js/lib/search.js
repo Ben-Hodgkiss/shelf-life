@@ -2,7 +2,7 @@
 import { state } from './state.js';
 import { phrasesIn, stem, words } from './text.js';
 import { byProducts, cutWords, fillerWords, notThese, searchPlan } from './foods.js';
-import { bookById } from './library.js';
+import { bookById, visibleRecipes } from './library.js';
 import { suits } from './tags.js';
 
 export const searchable = (t, title) => {
@@ -55,7 +55,7 @@ const spreadOf = (r) =>
 
 const mainDishes = () => {
   const m = new Map();
-  for (const r of state.recipes)
+  for (const r of visibleRecipes())
     if (r.p && !isSide(r.t) && !(m.get(spreadOf(r))?.i.length >= r.i.length)) m.set(spreadOf(r), r);
   return m;
 };
@@ -92,7 +92,7 @@ export const matchRecipes = (recipes) =>
 
 export const findRecipes = () =>
   matchRecipes(
-    state.recipes.filter(
+    visibleRecipes().filter(
       (r) => (!state.pickedBook || r.book === state.pickedBook) && suits(r, state.choices),
     ),
   )
@@ -100,6 +100,7 @@ export const findRecipes = () =>
     .sort(
       (a, b) =>
         b.h.length - a.h.length ||
+        !!b.r.fav - !!a.r.fav ||
         b.n - a.n ||
         bookById(a.r.book).order - bookById(b.r.book).order ||
         (parseInt(a.r.p) || 0) - (parseInt(b.r.p) || 0),

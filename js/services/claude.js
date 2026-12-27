@@ -7,6 +7,7 @@ const models = {
   index: { model: 'claude-sonnet-5-6', modelTier: 'default', effort: 'medium' },
   cards: { model: 'claude-sonnet-5-6', modelTier: 'default', effort: 'medium' },
   hand: { model: 'claude-opus-5-6', modelTier: 'complex', effort: 'medium' },
+  tags: { model: 'claude-haiku-5-5', modelTier: 'quick' },
   ideas: { model: 'claude-haiku-5-5', modelTier: 'quick' },
 };
 
