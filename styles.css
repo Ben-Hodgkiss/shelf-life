@@ -230,7 +230,8 @@ h2:focus {
   display: flex;
   gap: 3px;
   align-items: flex-end;
-  overflow-x: auto;
+  /* Sideways only. Left to itself, an iPhone lets the books be dragged up off the shelf too */
+  overflow: auto hidden;
   height: 160px;
   margin-top: 8px;
   padding: 4px 4px 0;
@@ -239,7 +240,9 @@ h2:focus {
 #shelf button {
   flex: 1 0 34px;
   max-width: 46px;
-  height: 142px;
+  --tall: 142px;
+  height: var(--tall);
+  overflow: hidden;
   min-height: 0;
   padding: 8px 0;
   border-radius: 4px 4px 0 0;
@@ -249,10 +252,10 @@ h2:focus {
     inset -3px 0 #00000026;
 }
 #shelf button:nth-child(3n) {
-  height: 152px;
+  --tall: 152px;
 }
 #shelf button:nth-child(4n + 1) {
-  height: 134px;
+  --tall: 134px;
 }
 #shelf button.lt {
   color: #10282a;
@@ -264,7 +267,8 @@ h2:focus {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-height: 100%;
+  /* Safari does not take 100% of a button, so long names ran off the bottom */
+  max-height: calc(var(--tall) - 16px);
   margin: auto;
   display: block;
 }

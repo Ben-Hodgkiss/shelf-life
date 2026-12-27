@@ -239,3 +239,18 @@ test('a birthday in the database is on the stamp', async ({ app }) => {
   await app.open({ ...library(), settings: { birthdays: { list } } });
   await expect(app.page.locator('#stamp')).toContainText('Robin: riper');
 });
+
+test('books stay on the shelf, and long names stay on their spines', async ({ app }) => {
+  const seed = library();
+  seed.books.pond.short = 'A very long name for a spine';
+  await app.open(seed);
+  const shelf = app.page.locator('#shelf');
+  await expect(shelf).toHaveCSS('overflow-y', 'hidden');
+  await expect(shelf.locator('.drop')).toHaveCount(4);
+  const spilled = await shelf.evaluate((el) =>
+    [...el.querySelectorAll('button')]
+      .filter((b) => b.firstChild.offsetHeight > b.clientHeight - 16)
+      .map((b) => b.textContent),
+  );
+  expect(spilled).toEqual([]);
+});
