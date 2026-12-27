@@ -19,6 +19,12 @@ test('several ingredients put the best match first, and can be removed', async (
   await expect(app.page.locator('#head')).toHaveText('2 recipes');
 });
 
+test('plurals find the same recipes', async ({ app }) => {
+  await app.open();
+  await app.search('pies');
+  expect(await app.titles()).toEqual(['Lighthouse feta pie']);
+});
+
 test('tapping a book shows what is in it', async ({ app }) => {
   await app.open();
   await app.page.click('[data-b="attic"]');

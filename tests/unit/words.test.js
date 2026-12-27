@@ -6,6 +6,8 @@ test('words ignore case, accents and plurals', () => {
   assert.deepEqual(words('Sautéed Leeks'), words('sauteed leek'));
   assert.deepEqual(words('Tomatoes'), ['tomato']);
   assert.deepEqual(words('Berries'), ['berry']);
+  for (const w of ['pie', 'cookie', 'brownie', 'smoothie', 'curry'])
+    assert.deepEqual(words(w), words(w.replace(/y$/, 'ie') + 's'), w);
 });
 
 test('page numbers are written as ranges', () => {

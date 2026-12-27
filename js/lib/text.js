@@ -2,11 +2,12 @@
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
 
+// The part of a word that singular and plural share. It is only for comparing, so "pie" and "pies" can both be "py"
 export const stem = (w) =>
   w.length < 4
-    ? w
+    ? w.replace(/ie$/, 'y')
     : w
-        .replace(/ies$/, 'y')
+        .replace(/ies?$/, 'y')
         .replace(/(o|ch|sh|ss|x)es$/, '$1')
         .replace(/([^s])s$/, '$1');
 
