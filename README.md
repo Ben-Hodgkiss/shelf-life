@@ -19,7 +19,7 @@ Not here. Recipes live in the artifact's database and must never be committed, b
 
 | Collection | Holds |
 | --- | --- |
-| `books` | One document per book: title, series, type, spine colour |
+| `books` | One document per book: title, series, type, spine colour, a to-do note |
 | `batches` | Recipes, one document per scan or edit |
 | `originals` | Copies of scans from before they were corrected by hand |
 | `scans` | A log of each scan: counts, page numbers and errors, never pictures |
