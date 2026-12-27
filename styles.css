@@ -165,6 +165,12 @@ textarea {
 #find button {
   min-height: 52px;
 }
+/* Beside a text box, a button keeps its full width and the box gives way */
+#find button,
+#ask button,
+#wf button {
+  flex: none;
+}
 #chips,
 #quick,
 #meth {

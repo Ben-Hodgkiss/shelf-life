@@ -83,3 +83,21 @@ test('nothing is wider than a phone screen', async ({ app }) => {
     390,
   );
 });
+
+test('no button is squeezed narrower than its words', async ({ app }) => {
+  await app.open();
+  await app.search('cheese');
+  await app.page.click('#wl summary');
+  const squeezed = await app.page.evaluate(() =>
+    [...document.querySelectorAll('button:not(#shelf button)')]
+      .filter((b) => {
+        const words = document.createRange();
+        words.selectNodeContents(b);
+        const style = getComputedStyle(b),
+          room = b.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        return b.offsetWidth && words.getBoundingClientRect().width > room + 1;
+      })
+      .map((b) => b.textContent),
+  );
+  expect(squeezed).toEqual([]);
+});
