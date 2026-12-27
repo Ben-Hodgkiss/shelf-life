@@ -1,0 +1,5 @@
+words.json
+package-lock.json
+*.md
+playwright-report/
+test-results/
