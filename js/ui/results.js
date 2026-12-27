@@ -25,6 +25,24 @@ function heading(n, uses, chips) {
   return `${n} ${verb} ${uses === 1 ? 'one' : uses} of them`;
 }
 
+// A different line for each search that finds nothing, the same one while that search is showing
+const deadEnds = [
+  () => 'Nothing matches. Beans on toast?',
+  () => 'The cupboard is bare.',
+  () => `${state.books.length} books, and not one of them can help.`,
+  () => 'Not even Miguel Barclay could make this for £1.',
+  () => 'One Pound Meals? No Found Meals.',
+  () => 'That’s a takeaway, then.',
+];
+let line = Math.floor(Math.random() * deadEnds.length),
+  lastDeadEnd = '';
+function deadEnd() {
+  const search = JSON.stringify([state.chips, state.choices, state.pickedBook]);
+  if (search !== lastDeadEnd) line = (line + 1) % deadEnds.length;
+  lastDeadEnd = search;
+  return deadEnds[line]();
+}
+
 export function drawResults() {
   const chip = (attr, text, kind) =>
     `<button ${attr} class="${kind}" aria-label="Remove ${esc(text)}">${esc(text)} ×</button>`;
@@ -42,7 +60,7 @@ export function drawResults() {
   $('more').hidden = all.length <= state.limit;
   $('none').hidden = !!all.length;
   $('head').textContent = !all.length
-    ? 'Nothing matches yet'
+    ? deadEnd()
     : chips.length
       ? ''
       : `${all.length.toLocaleString('en-GB')} ${all.length === 1 ? 'recipe' : 'recipes'}`;

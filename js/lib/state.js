@@ -8,6 +8,8 @@ export const state = {
   recipes: [],
   // favourites, not for us and own tags, by recipe ID
   marks: {},
+  // odds and ends kept in the database, such as birthdays
+  settings: {},
   // what the household would like the app to do
   ideas: [],
   // the ID of whoever is using the app

@@ -48,6 +48,7 @@ test('not for us hides a recipe until it is brought back', async ({ app }) => {
   await app.page.click('#card-fav');
   await app.page.click('#card-hide');
   await expect(app.page.locator('#card-who')).toHaveText('Left out of every search.');
+  await expect(app.page.locator('#card-stamp')).toBeVisible();
   await app.page.click('#card-back');
   expect(await app.titles()).toEqual(['Lighthouse feta pie']);
   expect((await marks(app)).r3wobbly.fav).toBe(null);

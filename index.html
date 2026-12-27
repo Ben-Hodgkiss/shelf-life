@@ -56,7 +56,9 @@
           </div>
           <div class="under">
             <p id="count" class="sm"></p>
-            <p id="stamp" aria-hidden="true">Best before<strong id="stamp-date"></strong></p>
+            <button id="stamp">
+              <span id="stamp-words"></span><strong id="stamp-date"></strong>
+            </button>
           </div>
           <div id="shelf" role="group" aria-label="Your recipe books"></div>
         </div>
@@ -469,6 +471,7 @@
         <p id="card-who" class="soft sm"></p>
         <p id="card-note" class="sm" role="alert"></p>
       </div>
+      <p id="card-stamp" aria-hidden="true" hidden>Not for us</p>
       <div id="card-body"></div>
       <div id="card-tags">
         <h3>Tags</h3>

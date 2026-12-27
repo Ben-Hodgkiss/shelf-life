@@ -4,10 +4,16 @@ import { esc } from '../lib/text.js';
 import { visibleRecipes } from '../lib/library.js';
 import { quickPicks, suits, tagOf } from '../lib/tags.js';
 import { $ } from './dom.js';
+import { shelfFrom } from '../lib/stamp.js';
+import { drawStamp } from './stamp.js';
 import { addIngredients, recipeRow } from './results.js';
 import { show } from './views.js';
 
 const fewFavourites = 5;
+
+// The books drop onto the shelf once, when the app opens
+const dropTime = 2600;
+let dropped = 0;
 
 // The ingredients the books use most, as a way in
 function commonIngredients() {
@@ -30,18 +36,19 @@ export function drawHome() {
     : recipes.length
       ? `${count(recipes.length)} recipes in ${state.books.length} books`
       : 'Your shelf is empty. Tap Manage books to add your first book.';
-  // Just for fun: today's date, stamped like a yoghurt pot
-  $('stamp-date').textContent = new Date().toLocaleDateString('en-GB', {
-    day: 'numeric',
-    month: 'short',
-  });
+  drawStamp();
   const left = $('shelf').scrollLeft;
-  $('shelf').innerHTML = state.books
-    .map(
-      (b) =>
-        `<button data-b="${esc(b.id)}" class="${b.light ? 'lt' : ''}" style="background:${esc(b.color)}" aria-label="${esc(b.full)}"><span>${esc(b.short)}</span></button>`,
-    )
-    .join('');
+  if (state.loaded && state.books.length) dropped ||= Date.now();
+  const falling = Date.now() - dropped < dropTime;
+  $('shelf').innerHTML = !dropped
+    ? ''
+    : shelfFrom(state.books, new Date())
+        .map((b, i) => {
+          // Redrawing part way through carries on from the same moment
+          const drop = falling ? `animation-delay:${i * 45 - (Date.now() - dropped)}ms;` : '';
+          return `<button data-b="${esc(b.id)}" class="${b.light ? 'lt' : ''}${falling ? ' drop' : ''}" style="${drop}background:${esc(b.color)}" aria-label="${esc(b.full)}"><span>${esc(b.short)}</span></button>`;
+        })
+        .join('');
   $('shelf').scrollLeft = left;
   $('try').innerHTML = commonIngredients()
     .map((x) => `<button data-q="${esc(x)}">${esc(x)}</button>`)
@@ -74,4 +81,9 @@ $('home').addEventListener('click', (e) => {
   if (b) state.pickedBook = b;
   if (pick) state.choices = [pick];
   if (b || pick) show('results');
+});
+
+// Coming back to the app another day brings the date up to date
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && state.view === 'home') drawHome();
 });
