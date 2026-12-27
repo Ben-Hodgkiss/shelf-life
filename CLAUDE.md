@@ -53,7 +53,7 @@ Run `npm test` before pushing. It covers search, scanning, review, save, edit, a
 
 ## Decisions
 
-- Still to come from the redesign: "use up the rest" and in season.
+- "Use up the rest" and Aldi Super 6 are planned but on hold. Super 6 replaces in season. See "Planned" in `README.md`. Do not start either until Ben asks.
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.

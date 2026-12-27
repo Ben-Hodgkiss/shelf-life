@@ -61,7 +61,28 @@ Models are set in the `models` table in `js/services/claude.js`. Claude reads in
 
 ## Planned
 
-- "Use up the rest" and in season
+Nothing here is being built yet.
+
+- **Use up the rest:** from a recipe card, find other recipes that use what is left over.
+- **Aldi Super 6:** show the fruit and veg on offer, with the dates, and the recipes that use them. This replaces the earlier idea of showing what is in season.
+
+Ideas to come back to: photographing a page from the recipe card to save the full recipe, a weekly plan, and a shopping list.
+
+### Aldi Super 6: what we know so far
+
+Needed before Thursday, which is shopping day. The dates must always be shown, taken from Aldi and never guessed.
+
+- **Where it is:** Aldi's "next week" leaflet, linked from <https://www.aldi.co.uk/specialbuys/leaflet>. In the week 53 leaflet, page 2 had all six items, their prices, the dates (27 December to 13 January) and when the next offers start (Thursday 14 January).
+- **Not enough on its own:** <https://www.aldi.co.uk/super-6> shows only the current list, with no dates.
+- **How often:** Aldi says every two weeks, but the length and start day vary around Christmas. Go by the printed dates, not a pattern.
+- **Reading it:** the leaflet is pictures and needs a real browser. The app cannot read other websites, so a scheduled task would have to save the list to the database.
+- **Prices** can vary by store, and Scotland has its own leaflet.
+
+Still to find out:
+
+- which day the next leaflet appears, and whether it always has the Super 6 when a new one starts that week
+- whether a scheduled task can open the leaflet and save to the database without being approved each time
+- whether adding a screenshot of the leaflet by hand is needed as a backup
 
 ## Licences
 
