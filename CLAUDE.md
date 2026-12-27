@@ -4,6 +4,7 @@ A private household recipe finder, run as a Claude artifact. `README.md` explain
 
 - Live app: https://claude.ai/artifact/N6hvD6J5r7cVQJM1YruPZ9
 - There is no server and no build step. claude.ai hosts the page and its database.
+- Code is split by job. See "How the code is laid out" in `README.md`, and keep to it.
 
 ## How changes go live
 
@@ -20,9 +21,10 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 
 ### Updating the live app
 
-- Before the first change in a session, compare the live `index.html` and `words.json` with `main`. If they differ, tell Ben before overwriting anything.
+- Before the first change in a session, compare the live app files with `main`. If they differ, tell Ben before overwriting anything.
 - Update the existing artifact. Never create a new one, because the recipes belong to the existing one.
-- Only app files go to the artifact: `index.html`, `words.json`, `thumb.png` and any file the page loads. Leave out this file, the README and tests.
+- Only app files go to the artifact: `index.html`, `styles.css`, `words.json`, `thumb.png` and everything in `js/`. Leave out this file, the README, tests and settings.
+- Send every changed file in one update, and remove any the app no longer uses, so old and new code never mix.
 - An update reloads the page for anyone who has it open. Pictures not yet read are lost, so check nobody is part way through a scan.
 
 ## Recipe data
@@ -31,24 +33,24 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - Test data must use made-up recipes.
 - Before changing saved recipes, copy the original document to the `originals` collection.
 - Backups made when the app was called "Use it up" must still restore.
+- A recipe keeps its ID and tags through every edit, settled flag and rescan. Use `identity()` whenever one is written.
 
 ## Things that are easy to break
 
 - **Edits:** write the new version before removing the old one, so a dropped connection cannot lose a recipe.
 - **Index headings:** an ingredient's list can run on to the next page. Pages must be in the right order before headings are joined.
 - **Neighbouring index pages** share many recipes. That does not make them duplicates.
-- **iPhone video** is unreliable, so `film()` tries several ways to open a file. Keep them all.
+- **iPhone video** is unreliable, so `filmPages()` tries several ways to open a file. Keep them all.
 - **Text from scans, the database or Claude** is never markup. Escape it with `esc()`.
 - **`claude.hot`** keeps an unsaved review when the page reloads. Add any new review state to it.
 
 ## Testing
 
-There are no tests in the repo yet. Until there are, check changes in a real browser at 390px wide with a stand-in for `window.claude`. Cover search, scanning, review, save, edit, and backup and restore.
+Run `npm test` before pushing. It covers search, scanning, review, save, edit, and backup and restore, at 390px wide with a stand-in for `window.claude`. Add a test for anything new and for any bug fixed. The tests cannot cover a real iPhone or Claude's real replies.
 
 ## Decisions
 
-- No redesign features until all the books are scanned.
-- First step of the redesign: split `index.html` into plain script files by job, with ESLint, Prettier and tests, and no change in behaviour.
-- Next: give each recipe a fixed ID and convert existing data. Favourites and tags depend on it.
-- Cheaper models for simple jobs. See the `AI` table in `index.html`.
+- Redesign order: new home page with adding books moved to its own page, then favourites, "not for us" and our own tags, then "use up the rest" and in season.
+- Search and filters matter equally on the home page. Favourites are one shared list. Tapping a recipe opens a card.
+- Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.
 - Plain UK English in the app.

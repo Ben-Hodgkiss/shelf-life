@@ -1,0 +1,145 @@
+import { expect, test } from './open.js';
+import { indexReply } from './recipes.js';
+
+const pages = [
+  indexReply(
+    [
+      ['Apple kites', '10', ['apple'], ''],
+      ['Bean parade', '22', ['bean'], ''],
+    ],
+    ['260'],
+    { from: 'apple', to: 'carrot', last: 'carrot' },
+  ),
+  indexReply(
+    [
+      ['Hat soup', '34', [], ''],
+      ['Date bricks', '42', ['date'], ''],
+    ],
+    ['261'],
+    { from: 'carrot', to: 'date', first: ['Hat soup'] },
+  ),
+  indexReply(
+    [
+      ['Leek spaceship', '51', ['leek'], ''],
+      ['Yam fireworks', '60', ['yam'], ''],
+    ],
+    ['262'],
+    { from: 'leek', to: 'yam' },
+  ),
+];
+const photos = ['page-1.png', 'page-2.png', 'page-3.png'];
+
+test('photos in any order are read, joined up, checked and saved', async ({ app }) => {
+  await app.open();
+  await app.page.selectOption('#bk', 'attic');
+  await app.read(['page-2.png', 'page-3.png', 'page-1.png'], [pages[1], pages[2], pages[0]]);
+  await expect(app.page.locator('#pgs')).toContainText(
+    'Index pages 260-262 read. None missing in between.',
+  );
+  await app.page.click('#save');
+  await expect(app.page.locator('#st')).toContainText('Saved 6 recipes. Ready to search.');
+  await app.search('carrot');
+  expect(await app.titles()).toContain('Hat soup');
+  const saved = (await app.stored()).filter((r) => r.book === 'attic');
+  expect(saved.every((r) => /^r[0-9a-z]{7}$/.test(r.id))).toBe(true);
+  expect(new Set(saved.map((r) => r.id)).size).toBe(saved.length);
+});
+
+test('a missing page is pointed out', async ({ app }) => {
+  await app.open();
+  await app.page.selectOption('#bk', 'attic');
+  await app.read(['page-1.png', 'page-3.png'], [pages[0], pages[2]]);
+  await expect(app.page.locator('#pgs')).toContainText('Missing page 261');
+});
+
+test('scanning a recipe again keeps its ID and tags', async ({ app }) => {
+  await app.open();
+  await app.page.selectOption('#bk', 'attic');
+  await app.read(['page-1.png'], [indexReply([['Umbrella noodles', '8', ['lime'], '']], ['260'])]);
+  await app.page.click('#save');
+  await expect(app.page.locator('#st')).toContainText('Saved 1 recipe');
+  const copies = (await app.stored()).filter((r) => r.t === 'Umbrella noodles');
+  expect(copies.map((r) => r.id)).toEqual(['r2attic1', 'r2attic1']);
+  await app.search('lime');
+  expect(await app.titles()).toEqual(['Umbrella noodles']);
+});
+
+test('a recipe listed on two pages is settled with one tap, and keeps its ID and tags', async ({
+  app,
+}) => {
+  await app.open();
+  await app.page.selectOption('#bk', 'attic');
+  await app.read(['page-1.png'], [indexReply([['Umbrella noodles', '80', ['lime'], '']], ['260'])]);
+  await expect(app.page.locator('#rows')).toContainText('Which page is right?');
+  await app.page.click('#rows [data-pg="80"]');
+  await app.page.click('#save');
+  await expect(app.page.locator('#st')).toContainText('Saved 1 recipe');
+  const copies = (await app.stored()).filter((r) => r.t === 'Umbrella noodles');
+  expect(copies).toMatchObject([{ id: 'r2attic1', tags: ['Thai'], p: '80' }]);
+  expect(copies[0].i).toEqual(expect.arrayContaining(['noodles', 'lime']));
+});
+
+test('a picture Claude cannot read stays in the tray to try again', async ({ app }) => {
+  await app.open();
+  await app.page.selectOption('#bk', 'attic');
+  await app.read(['page-1.png'], [{ error: 'image_rejected' }]);
+  await expect(app.page.locator('#tray figure')).toHaveCount(1);
+  await expect(app.page.locator('#st')).toContainText('could not be read');
+});
+
+test('a recipe card is copied out in full, with unclear words shown', async ({ app }) => {
+  await app.open();
+  await app.page.selectOption('#bk', 'cards');
+  const card = {
+    title: 'Puddle pancakes',
+    serves: '2',
+    time: '20',
+    ingredients: ['2 [?] flour'],
+    key: ['flour'],
+    steps: ['Mix'],
+    by: '',
+    tips: '',
+    check: '',
+  };
+  await app.read(['page-1.png'], [[card]]);
+  await expect(app.page.locator('#rows')).toContainText('Some words could not be read');
+  await app.page.fill('#g0', '200g flour');
+  await expect(app.page.locator('#d0')).toHaveText('Sorted');
+  await app.page.click('#save');
+  await expect(app.page.locator('#st')).toContainText('Ready to search');
+  expect((await app.stored()).find((r) => r.t === 'Puddle pancakes').full.ing).toEqual([
+    '200g flour',
+  ]);
+});
+
+test('an unsaved review survives the page reloading', async ({ app }) => {
+  await app.open();
+  await app.page.selectOption('#bk', 'attic');
+  await app.read(photos, pages);
+  const unsaved = await app.page.evaluate(() => JSON.parse(JSON.stringify(fake.unsaved())));
+  await app.open(undefined, unsaved);
+  await expect(app.page.locator('#rh')).toHaveText('6 recipes from Suppers from the Attic');
+  await app.page.click('#save');
+  await expect(app.page.locator('#st')).toContainText('Saved 6 recipes');
+});
+
+test('the scan log never holds pictures or recipes', async ({ app }) => {
+  await app.open();
+  await app.page.selectOption('#bk', 'attic');
+  await app.read(photos, pages);
+  await app.page.click('#save');
+  await expect(app.page.locator('#st')).toContainText('Saved');
+  await expect
+    .poll(() => app.page.evaluate(() => Object.values(fake.db.scans)[0]?.outcome))
+    .toBe('saved');
+  const log = JSON.stringify(await app.page.evaluate(() => fake.db.scans));
+  expect(log).not.toMatch(/Apple|soup|blob:|data:image/i);
+});
+
+test('each page in a film is found once', async ({ app, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari on Linux cannot play the test film');
+  await app.open();
+  await app.page.selectOption('#bk', 'attic');
+  await app.page.setInputFiles('#files', new URL('fixtures/index.webm', import.meta.url).pathname);
+  await expect(app.page.locator('#st')).toContainText('3 pictures ready', { timeout: 60000 });
+});

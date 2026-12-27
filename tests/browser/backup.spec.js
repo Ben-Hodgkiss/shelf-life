@@ -1,0 +1,37 @@
+import { expect, test } from './open.js';
+import { library } from './recipes.js';
+
+const restore = (app, backup) =>
+  app.page.setInputFiles('#rf', {
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(backup)),
+  });
+
+test('a backup holds everything, including IDs and tags', async ({ app }) => {
+  await app.open();
+  await app.page.click('#dl');
+  await expect(app.page.locator('#bo')).toHaveText('Backup made: 4 books and 7 recipes.');
+  const { books, batches } = await app.page.evaluate(() => JSON.parse(fake.saved[0].data));
+  expect({ books, batches }).toEqual(library());
+});
+
+for (const name of ['Shelf Life', 'Use it up'])
+  test(`a "${name}" backup puts back what is missing and changes nothing else`, async ({ app }) => {
+    const seed = library();
+    delete seed.batches.b1;
+    seed.batches.b2.recipes[0].p = '9';
+    await app.open(seed);
+    await restore(app, { app: name, version: 1, ...library() });
+    await expect(app.page.locator('#bo')).toHaveText('Restored. Everything missing is back.');
+    const all = await app.stored();
+    expect(all).toHaveLength(7);
+    expect(all.find((r) => r.id === 'r2attic1').p).toBe('9');
+    expect(all.find((r) => r.id === 'r1pond01').tags).toEqual(['Pie']);
+  });
+
+test('any other file is turned away', async ({ app }) => {
+  await app.open();
+  await restore(app, { hello: 1 });
+  await expect(app.page.locator('#bo')).toHaveText('That is not a backup from this page.');
+});

@@ -1,454 +1,284 @@
-<!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8">
-<title>Shelf Life</title>
-<link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="Shelf Life is a household recipe finder for a shelf of cookbooks. Its logo is a carrot standing between book spines. Type the ingredients that need using up and it shows which recipes use them, with the book and page number, on a drawn shelf of coloured book spines. People add new books, and add recipes by filming or photographing index pages or whole recipe cards, open saved recipes in full, and can ask Claude for meal ideas. Also called a cookbook index, leftovers finder or fridge search.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Rubik:wght@400;500;700&display=swap">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1f20);--ink:light-dark(#10282a,#eaf4f2);--soft:light-dark(#4c6466,#a9c2c0);--line:light-dark(#d3dfde,#28484a);--panel:light-dark(#eef6f4,#143032);--wall:light-dark(#0e6b6b,#0a4648);--yel:#ffcb2e;--pink:light-dark(#c4175c,#ff7fae)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-.w{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
-h1,h2,h3{line-height:1.1;margin:0;font-weight:700}h1,h2,#brand b{font-family:Caprasimo,'Cooper Black',Rubik,serif;font-weight:400}h2{font-size:28px}p{margin:0}
-button,input,select,textarea{font:inherit;color:inherit}
-button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;font-weight:500;cursor:pointer;background:var(--panel)}
-button.go{background:var(--yel);color:#10282a;font-weight:700}button:disabled{opacity:.55;cursor:default}
-input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:var(--bg);font-size:16px}
-:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-.soft{color:var(--soft)}.sm{font-size:14px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-#top{background:var(--wall);color:#fff;padding-top:18px}
-#brand{display:flex;align-items:center;gap:10px;margin-bottom:26px}#brand svg{width:54px;height:54px;flex:none}#brand b{font-size:30px;line-height:1}
-#stamp{margin-left:auto;text-align:center;border:2px solid var(--yel);color:var(--yel);border-radius:8px;padding:5px 10px 4px;font-size:13px;line-height:1.15;transform:rotate(-5deg);flex:none}#stamp strong{display:block;font-size:18px}
-#top h1{font-size:clamp(34px,6vw,50px)}
-#find{display:flex;gap:8px;margin:18px 0 10px}#q{background:#fff;color:#10282a;border:0;min-height:52px;font-size:18px}#find button{min-height:52px}
-#chips,#quick,#meth{display:flex;flex-wrap:wrap;gap:8px}
-#chips button{background:#fff;color:#10282a}#chips button::after{content:" ×"}
-#quick{margin-top:10px;align-items:center}#quick button{background:#ffffff24;color:#fff;font-weight:400}
-#shelf{display:flex;gap:3px;align-items:flex-end;overflow-x:auto;height:236px;margin-top:12px;padding:4px 4px 0;scrollbar-width:thin;scrollbar-color:#ffffff66 transparent}
-#shelf button{flex:1 0 31px;max-width:44px;height:168px;min-height:0;padding:9px 0;border-radius:4px 4px 0 0;color:#fff;position:relative;transition:height .25s,opacity .25s;box-shadow:inset 4px 0 #ffffff2e,inset -3px 0 #00000026}
-#shelf button.lt{color:#10282a}#shelf button span{writing-mode:vertical-rl;font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-height:100%;margin:auto;display:block}
-#shelf.on button{opacity:.38}#shelf.on button.hit{height:212px;opacity:1}#shelf button[aria-pressed=true]{height:212px;opacity:1;outline:3px solid var(--yel);outline-offset:-3px}
-#shelf b{position:absolute;bottom:5px;left:0;right:0;font-size:13px}#shelf .hit span{max-height:172px}
-#plank{height:14px;background:#a96a35;box-shadow:inset 0 3px #c98a50}
-</style>
-<header id="top"><div class="w"><div id="brand"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="M5 17h11v37H5z" fill="#e0447f"/><path d="M5 22h11v3H5zM5 46h11v3H5z" fill="#fff" opacity=".55"/><path d="M17 11h11v43H17z" fill="#ffcb2e"/><path d="M20 17h5v20h-5z" fill="#0b4d4d"/><path d="M38 21C36 13 32 10 30 9c1 4 3 9 6 12zM39 20c-1-8 0-13 2-17 3 5 3 11 0 17zM41 21c2-6 6-9 10-10-1 5-4 9-8 11z" fill="#8fd16a"/><path d="M31 24c0-4 4-5 9-5s9 1 9 5c0 9-5 23-9 30-4-7-9-21-9-30z" fill="#ff8a2b"/><path d="M40 19c5 0 9 1 9 5 0 9-5 23-9 30 2-10 3-24 0-35z" fill="#e96f14"/><path d="M32 29h6M43 35h4M35 41h4" stroke="#b9500a" stroke-width="1.6" stroke-linecap="round"/><path d="m50.500 19.500 8.700 1.800-6.900 32.700h-8.800z" fill="#cfe9e4"/><path d="m49.700 25 8.600 1.800-.6 2.900-8.600-1.800z" fill="#0b4d4d" opacity=".6"/><path d="M1 54h62v6H1z" fill="#a96a35"/><path d="M1 54h62v2H1z" fill="#d59a5e"/></svg><b>Shelf Life</b><span id="stamp" aria-hidden="true">Best before<strong id="sd8"></strong></span></div><h1>What needs using up?</h1>
-<form id="find"><input id="q" autocomplete="off" enterkeyhint="search" aria-label="Ingredient" placeholder="Courgette, feta, half a tin of coconut milk"><button class="go">Add</button></form>
-<div id="chips"></div><div id="quick"></div>
-<div id="shelf" aria-label="Your recipe books"></div></div><div id="plank"></div></header>
-<style>
-main{padding-block:26px 40px}#meth{margin-bottom:22px}#meth button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-#res h3{margin:22px 0 4px;font-size:20px}
-.r{display:grid;grid-template-columns:8px 1fr auto;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
-.r i{align-self:stretch;border-radius:4px}.r strong{font-size:18px;font-weight:500;display:block;line-height:1.25}.r mark{background:none;color:var(--pink);font-weight:500}
-.pg{text-align:right;font-weight:700;font-size:22px;line-height:1}.pg button{display:block;margin:2px 0 0 auto;min-height:44px;padding:0 0 0 12px;background:none;font-size:14px;font-weight:400;color:var(--soft);text-decoration:underline}
-#res .vw{min-height:44px;margin-top:8px}
-#bb{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}#bb p{flex:1 0 100%}.fx{margin-top:8px}.fx .c{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.pk{display:block;width:100%;text-align:left;margin-top:8px;padding:10px 14px;line-height:1.35}.pk span{display:block;font-weight:400;font-size:14px}.pk em{font-style:normal;font-weight:700;font-size:14px}#add .card .pk{background:#e4f0ee;color:#10282a}#res .todo{background:var(--panel);border-radius:14px;padding:16px;margin:14px 0}
-#ideas{background:var(--panel);border-radius:14px;padding:18px;margin:20px 0}#ideas form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}#ideas input{flex:1 1 200px}#ideas li{margin:10px 0}#ideas ul{padding-left:20px}
-</style>
-<main class="w"><div id="meth" role="group" aria-label="Type of book"></div>
-<h2 id="head">Loading your books</h2><p id="sub" class="soft"></p><div id="bb" hidden></div>
-<section id="ideas" hidden><h3>Not sure what to pick?</h3><p class="soft sm">Claude chooses from the matches below, and can suggest something off-book.</p>
-<form id="ask"><input id="mood" aria-label="Anything else to know" placeholder="Something quick, no oven, feeds two"><button class="go" id="askb">Get ideas</button></form><div id="out" aria-live="polite"></div></section>
-<div id="res"></div><button id="more" hidden>Show more</button></main>
-<style>
-#add{background:var(--yel);color:#10282a;padding-block:34px}#add .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
-#add select,#add input,#add textarea{background:#fff;color:#10282a;border-color:#0000}#add button{background:#10282a;color:#fff}#add label{display:block;font-weight:500;margin:14px 0 6px}
-#add button.pl{background:none;color:#10282a;text-decoration:underline;padding-inline:0}#add .bar{height:12px;background:#0000001f;border-radius:6px;overflow:hidden;margin:14px 0 6px}#add .bar i{display:block;height:100%;background:#0e6b6b}
-#add .seg{display:flex;gap:6px;margin:14px 0}#add .seg button{background:#0000001a;color:#10282a}#add .seg button[aria-pressed=true]{background:#10282a;color:#fff}#add ol{margin:10px 0 0;padding-left:20px}
-#tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:10px}#tray figure{margin:0;position:relative}#add #tray .pv{padding:0;width:100%;background:none;display:block}#tray img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}#add #tray .rm{position:absolute;right:0;top:0;width:44px;padding:0;background:none}#tray .rm span{display:block;width:28px;height:28px;line-height:28px;margin:auto;border-radius:50%;background:#10282a}#tray figcaption{font-size:13px}#tray .bad img{outline:3px solid #b3202c}
-#vh{margin-top:10px}#vh video{width:140px;border-radius:8px;display:block}
-#tray .B{color:#a01020}
-#pd{width:min(1100px,calc(100vw - 24px));padding:14px}#pz{overflow:auto;max-height:70vh;-webkit-overflow-scrolling:touch}#pz img{display:block;width:max(100%,1100px);max-width:none}
-#rev h3{font-size:20px;margin:22px 0 10px}#rev .pb,#rev .card{background:#fff;border-radius:14px;padding:14px;margin-top:12px}#rev .pb p+p{margin-top:8px}#rev .pb button{margin-top:10px}#rev .pb summary,#rev #fw>summary{font-weight:700;min-height:44px;cursor:pointer;padding-top:10px}#rev #fw>summary{font-size:20px;margin-top:18px}#rev .bad1{color:#a01020;font-weight:700}
-#rev .card{display:grid;grid-template-columns:1fr 84px;gap:8px}#rev .card>*{grid-column:1/-1}#rev .card .f1{grid-column:1}#rev .card .f2{grid-column:2}#rev .card .ct{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start}#rev .th{display:flex;gap:6px;flex:none}#add .th button{padding:0;background:none;min-height:0;border-radius:8px;overflow:hidden}#rev .th img{height:112px;width:auto;max-width:130px;object-fit:cover;display:block}#rev .cd{flex:1 1 170px}#rev .cd b{display:block;color:#a01020;line-height:1.35}#rev .cd b+b{margin-top:6px}#rev .cd .okd{color:#0b6a45}
-#add .card input,#add .card textarea,#add .pb input{border-color:#10282a40}#add .card .pr{border:2px solid #a01020;background:#fff4f4}#rev .card label{margin:4px 0 -4px;font-size:14px}#rev .card .b{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
-.sn{display:block;width:100%;text-align:left;font-weight:400;font-size:15px;line-height:1.35;margin-top:6px}#add button.sn,#dlg button.sn{background:#fff4f4;color:#10282a}.sn mark{background:#ffcb2e;color:#10282a;font-weight:700;padding:0 3px;border-radius:3px}
-#rev .pn{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}#rev .pn .th img{width:100%;max-width:none;height:84px}#rev .pn .th button{width:100%;margin:0}#rev .pn>div{align-self:end}#rev .pn .mv{display:flex;gap:6px;margin:6px 0}#rev .pn .mv button{flex:1;margin:0;padding:0}
-#add #tray .mv{display:flex;gap:4px;margin-top:4px}#add #tray .mv button{flex:1;padding:0;background:#0000001a;color:#10282a}
-.nl{display:inline-block;background:#ffcb2e;color:#10282a;border-radius:6px;padding:2px 8px;font-size:14px;margin-top:4px}.nb{background:#ffcb2e;color:#10282a;border-radius:10px;padding:12px;margin-top:14px}#ek{width:24px;min-height:24px;height:24px;flex:none}#rev textarea{grid-column:1/-1}#rev .row{display:grid;grid-template-columns:1fr 74px 44px;gap:6px;padding:10px 0;border-top:1px solid #00000026}#rev .row .in{grid-column:1/-1}#rev .row button{padding:0}
-dialog{border:0;border-radius:14px;padding:22px;width:min(460px,calc(100vw - 32px));background:var(--bg);color:var(--ink)}dialog li{margin:8px 0}#sw{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}#sw button{padding:0}#sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}dialog::backdrop{background:#0008}dialog label{display:block;margin:12px 0 4px}dialog .b{display:flex;gap:8px;margin-top:18px;flex-wrap:wrap}
-</style>
-<section id="add"><div class="w g"><div><h2>Add recipes from a book</h2><div class="seg" role="group" aria-label="What you are adding"><button id="mi" aria-pressed="true">Index pages</button><button id="mw" aria-pressed="false">Whole recipes</button></div>
-<div id="hi"><p>Film the index in one go with your phone camera, then choose the video here.</p><ol><li>Turn your phone sideways to film two facing pages at once, or film one page at a time.</li><li>Keep a little table showing above and below, so no lines are cut off.</li><li>Hold still for two or three seconds before each turn.</li><li>If a page is missed, add a photo of it in any order, even after saving.</li></ol></div>
-<div id="hw" hidden><p>For Gousto cards and family recipes. Claude copies out the ingredients and method, so the recipe opens here in full.</p><ol><li>Film or photograph the cards in order.</li><li>Say if each recipe has one side or two.</li><li>If a side is missed, tap + on the picture before it to add a photo there.</li><li>Check handwriting closely. Unclear words show as [?].</li></ol></div>
-<div class="bar"><i id="pb" style="width:0"></i></div><p id="pt" class="sm"></p></div>
-<div><label for="bk" style="margin-top:0">Book</label><select id="bk"></select><p id="bn" class="sm" style="margin-top:6px"></p><p><button class="pl" id="nb">Add a new book</button> <button class="pl" id="xb">Edit this book</button></p>
-<div id="ph"><div id="sd" hidden><label for="per">Pictures per recipe</label><select id="per"><option value="1">1 - a single page or side</option><option value="2">2 - front and back</option></select></div><label for="files">Video or photos</label><input id="files" type="file" accept="video/*,image/*" multiple><div id="vh" hidden></div><p id="tw" class="sm" style="margin-top:10px;font-weight:700" hidden></p><div id="tray"></div></div><p id="gp" class="sm" style="margin-top:12px;font-weight:700" hidden></p>
-<p id="st" aria-live="polite" style="margin:12px 0"></p>
-<button id="read" hidden></button> <button id="retry" hidden>Try that video again</button> <button id="stop" hidden>Stop</button> <button class="pl" id="one">Type one in instead</button> <button class="pl" id="fin"></button></div></div>
-<div class="w" id="rev" hidden><h2 style="margin:24px 0 10px" id="rh"></h2><div id="pgs" class="pb" hidden></div><div id="rows"></div><p style="margin-top:14px"><button id="save">Save these recipes</button> <button class="pl" id="bin">Discard</button></p></div></section>
-<style>#wl{padding-block:28px 48px}#wl summary{font-weight:700;font-size:20px;cursor:pointer;min-height:44px}#wf{display:flex;gap:8px;margin:12px 0}#mt{columns:2 280px;column-gap:32px;margin-top:8px}#mt p{break-inside:avoid;padding:6px 0;font-size:15px}#wl a{color:inherit}</style>
-<section id="wl" class="w"><details><summary>Check what a search covers</summary><form id="wf"><input id="wq" aria-label="Word to check" placeholder="cheese"><button class="go">Check</button></form><p id="wo" aria-live="polite"></p>
-<h3 style="margin-top:24px">Added for home cooking</h3><p class="soft sm" style="margin-top:6px">These fill gaps in the open list. Searching the word in bold also finds the rest.</p><div id="mt"></div>
-<p class="soft sm" style="margin-top:18px">Food groupings use data from <a href="https://world.openfoodfacts.org">Open Food Facts</a>, adapted and available under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.</p></details>
-<div id="bu" hidden style="margin-top:22px;border-top:1px solid var(--line);padding-top:20px"><h2 style="font-size:20px">Backup</h2><p class="soft sm" style="margin:6px 0 12px">Saves every book and recipe to a file. Restoring adds back anything missing and leaves everything else alone.</p><button id="dl" hidden>Download a backup</button> <button id="rs">Restore from a backup</button><input id="rf" type="file" accept=".json,application/json" hidden aria-label="Backup file"><p id="bo" class="sm" aria-live="polite" style="margin-top:10px"></p><p class="soft sm" style="margin-top:14px">Each scan also saves a short log to help fix problems later: how many pictures were found, removed and read, page numbers, and any errors. It never includes pictures.</p></div></section>
-<dialog id="dlg"><form id="ef" method="dialog"><h2 id="eh">Edit recipe</h2><div id="en" class="nb" hidden></div><label id="el" hidden style="display:flex;gap:10px;align-items:center;min-height:44px"><input type="checkbox" id="ek"> Nothing is wrong, remove the flag</label><label for="eb">Book</label><select id="eb"></select><label for="et">Recipe</label><input id="et" required><label for="ep">Page</label><input id="ep" inputmode="numeric"><label for="ei">Ingredients, separated by commas</label><textarea id="ei" rows="3"></textarea><label for="ef1">Full ingredients, one per line (optional)</label><textarea id="ef1" rows="3"></textarea><label for="ef2">Method, one step per line (optional)</label><textarea id="ef2" rows="3"></textarea><label for="ef3">Created by (optional)</label><input id="ef3" maxlength="200"><label for="ef4">Tips (optional)</label><input id="ef4" maxlength="500"><p id="em" class="sm" role="alert"></p><div class="b"><button class="go" id="es">Save</button><button type="button" id="ec">Cancel</button><button type="button" id="ed">Delete</button></div></form></dialog>
-<dialog id="pd"><div id="pz"><img id="pi" alt="Captured page, enlarged"></div><div class="b"><button id="pc" class="go">Close</button><button id="pr">Remove this picture</button></div></dialog>
-<dialog id="bd"><form id="bf"><h2 id="bh"></h2><label for="b1">Title</label><input id="b1" required maxlength="120"><label for="b2">Name on the spine (optional)</label><input id="b2" maxlength="24" placeholder="Short version for the shelf"><label for="b5">Series (optional)</label><input id="b5" list="sl" maxlength="60" placeholder="Pinch of Nom"><datalist id="sl"></datalist><label for="b6">To do on this book (optional)</label><textarea id="b6" rows="3" maxlength="300" placeholder="Add the recipes on pages 40-52"></textarea><label for="b3">Type of cooking</label><select id="b3"></select><label for="b4">What it is</label><select id="b4"><option value="">A book with an index</option><option value="1">Printed recipe cards</option><option value="2">Handwritten or our own recipes</option></select><label>Spine colour</label><div id="sw" role="group" aria-label="Spine colour"></div><p id="bm" class="sm" role="alert" style="margin-top:10px"></p><div class="b"><button class="go" id="bs">Save</button><button type="button" id="bc">Cancel</button><button type="button" id="bx">Remove book</button></div></form></dialog>
-<dialog id="vd"><h2 id="vt"></h2><p id="vm" class="soft" style="margin-top:6px"></p><p id="vn" class="nb" hidden></p><h3 style="margin-top:18px">Ingredients</h3><ul id="vi"></ul><h3>Method</h3><ol id="vs"></ol><p id="vp"></p><div class="b"><button id="vc" class="go">Close</button></div></dialog>
-<script>
-{
-document.getElementById('sd8').textContent=new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
-const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-let books=[],batches=[],recs=[],chips=[],meth='Anything',pick='',lim=40,rev=[],revRefs={},revBook='',db=null,sample=null,ctl=null,edit=null,loaded=false;
-const M={'Anything':[],'Air fryer':['Air fryer'],'Slow cooker':['Slow cooker'],'Quick':['Quick'],'One-pot':['One-pot'],'Meat-free':['Vegetarian','Vegan'],'Budget':['Budget']};
-const stem=w=>w.length<4?w:w.replace(/ies$/,'y').replace(/(o|ch|sh|ss|x)es$/,'$1').replace(/([^s])s$/,'$1');
-const words=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\b(pumpkin|sunflower|sesame|poppy|mustard) seeds?\b/g,'$1seed').replace(/\bchocolate chips?\b/g,'chocolatechip').split(/[^a-z0-9]+/).filter(Boolean).map(stem);
-// Which foods count as which. words.json is the English part of the Open Food Facts ingredient taxonomy (ODbL):
-// one row per food, [names split by |, ...row numbers of its parents]. "mine" fills its gaps for home cooking.
-const mine={mince:'minced beef, minced pork, minced meat, beef mince, bolognese, keema, meatball, ragu, cottage pie, shepherds pie',greens:'spinach, kale, chard, cavolo nero, cabbage, spring greens, pak choi, rocket',seafood:'fish, shellfish, shrimp, squid','root vegetable':'root veg, swede',vegetable:'veg, veggie, squash',squash:'butternut, butternut squash, pumpkin, acorn squash',pasta:'orzo, gnocchi, rigatoni, fusilli, farfalle, conchiglie, tortellini, pappardelle, cannelloni, linguini, lasagna, mac, carbonara, bolognese',rice:'risotto, paella, biryani, pilaf, nasi goreng, jambalaya, kedgeree',noodle:'ramen, chow mein, pad thai, vermicelli, laksa',bread:'toast, bagel, sourdough, naan, ciabatta, brioche, focaccia, bun, sub roll, pitta, crumpet, muffin',wrap:'tortilla, fajita, burrito, enchilada, quesadilla, taco',egg:'omelette, frittata, shakshuka, quiche',potato:'mash, jacket potato, rosti, french fries, potato wedge',lentil:'dal, daal, dhal',chickpea:'hummus, falafel',bean:'cannellini, haricot, kidney bean, borlotti, butter bean, butterbean, baked bean, black bean, pinto, edamame, green bean, runner bean',pork:'gammon, chorizo, pancetta, sausage, prosciutto, parma ham, bacon, ham',sausage:'chorizo, nduja, frankfurter, chipolata, hot dog, merguez',bacon:'pancetta',beef:'brisket, steak, sirloin, rump, minced beef',lamb:'kofta, shepherds pie',meat:'beef, pork, lamb, chicken, turkey, duck, mince, sausage',cabbage:'slaw, coleslaw',onion:'shallot',tomato:'passata',aubergine:'parmigiana, moussaka, baba ganoush',seed:'pumpkin seed, sunflower seed, sesame seed, poppy seed',cheese:'boursin, philadelphia, burrata, pecorino, quark, macaroni cheese',curry:'korma, tikka, madras, jalfrezi, bhuna, balti, massaman, rogan josh, katsu, dopiaza',nut:'cashew, pecan, pistachio, macadamia'};
-const say1={pepper:'bell pepper',peppers:'bell pepper'};// UK sense
-const filler=new Set('a an of the half some leftover fresh frozen tin tinned can pack bag bit few old spare jar bunch cooked roast roasted'.split(' ').map(stem)),cutw=new Set('breast thigh leg wing drumstick fillet loin shoulder chop diced smoked baby cherry plum mature grated sliced red white brown green'.split(' ').map(stem));
-// "milk" should not find coconut milk, unless coconut was asked for
-const not={milk:'coconut almond condensed oat evaporated',butter:'peanut almond nut bean',potato:'sweet',egg:'noodle',rice:'vinegar noodle wine',apple:'vinegar cider',cream:'cheese ice',pepper:'black white cayenne peppercorn',fish:'sauce',bean:'sprout',lemon:'grass'};
-const tail=new Set('stock broth powder flour oil vinegar juice extract starch protein flavouring flavour gravy cube bone sprout'.split(' ').map(stem)),vague=new Set('vegetable veg fruit dairy meat animal plant herb spice cereal legume pulse condiment preparation'.split(' ').map(stem));
-const ph=t=>words(t).join(' '),kidsOf=new Map,upOf=new Map,twin=new Map;let names=new Map;
-const link=(p,k)=>{if(p===k)return;if(!kidsOf.has(p))kidsOf.set(p,new Set);kidsOf.get(p).add(k);if(!upOf.has(k))upOf.set(k,new Set);upOf.get(k).add(p)};
-const id=p=>twin.get(p)||p;
-function learn(rows){const main=rows.map(r=>{const a=r[0].split('|').map(ph),m=a.map(x=>twin.get(x)).find(Boolean)||a[0];a.forEach((x,i)=>{if(!twin.has(x))twin.set(x,m);if(!names.has(x))names.set(x,r[0].split('|')[i])});return m});rows.forEach((r,i)=>r.slice(1).forEach(j=>link(main[j],main[i])))}
-function learnMine(){for(const[g,v]of Object.entries(mine)){const p=id(ph(g));if(!names.has(ph(g)))names.set(ph(g),g);for(const k of v.split(',')){const q=ph(k);if(!names.has(q))names.set(q,k.trim());link(p,id(q))}}}
-let twins=new Map,memo={};
-function regroup(){twins=new Map;for(const[a,m]of twin){if(!twins.has(m))twins.set(m,[]);twins.get(m).push(a)}memo={}}
-const walk=(from,map)=>{const seen=new Set([from]),q=[from];while(q.length)for(const k of map.get(q.pop())||[])if(!seen.has(k)){seen.add(k);q.push(k)}return seen};
-const spell=set=>new Set([...set].flatMap(x=>[x,...(twins.get(x)||[])]));
-// Everything a search covers: wide = more specific foods, up = the broader words a book's index might use instead
-function plan(c){if(memo[c])return memo[c];const all=words(say1[c.trim()]||c).filter(w=>!filler.has(w)),raw=words(c).filter(w=>!filler.has(w)),core=raw.filter(w=>!cutw.has(w)),n=id(all.join(' '));
- const known=kidsOf.has(n)||upOf.has(n)||twins.has(n),ok=p=>{const w=p.split(' ');return p!=='fry'&&(raw.join(' ')===p||!w.some(x=>tail.has(x)&&!raw.includes(x))&&!raw.some(x=>(not[x]||'').split(' ').some(y=>y&&w.includes(stem(y))&&!raw.includes(stem(y)))))};
- const wide=new Set(known?[...spell(walk(n,kidsOf))].filter(ok):[]),above=new Set(known?[...spell(walk(n,upOf))].filter(p=>!vague.has(p)&&!wide.has(p)):[]);
- return memo[c]={raw,core,wide,above}}
-const grams=ws=>{const o=new Set;for(let i=0;i<ws.length;i++)for(let n=1;n<=4&&i+n<=ws.length;n++)o.add(ws.slice(i,i+n).join(' '));return o};
-const look=(t,title)=>{const w=words(t);return{w:new Set(w),g:grams(w),title,bare:w.filter(x=>!filler.has(x)&&!cutw.has(x)).join(' '),full:w.join(' ')}};
-function one(x,p){const bar=w=>(not[w]||'').split(' ').some(y=>y&&x.w.has(stem(y))&&!p.raw.includes(stem(y)))||!x.title&&[...x.w].some(y=>tail.has(y)&&!p.raw.includes(y));
- const direct=ws=>ws.length&&ws.every(w=>x.w.has(w)&&!bar(w));if(direct(p.raw))return 1;
- if(x.title||!bar(p.raw[0]))for(const g of x.g)if(g!==p.raw.join(' ')&&p.wide.has(g))return 1;
- if(p.core.length<p.raw.length&&direct(p.core))return .5;return !x.title&&(p.above.has(x.full)||p.above.has(x.bare))?.5:0}
-function hit(r,c){const p=plan(c);if(!p.raw.length)return 0;let b=0;for(const x of r.L){b=Math.max(b,one(x,p));if(b===1)break}return b}
-const UNR='Some words could not be read',NOP='No page number',NL='Needs a look',GAP='Its ingredient heading is on a page not read yet, so an ingredient may be missing',NOI='No ingredients found',said=l=>l.map(x=>x.replace(/\.$/,'')).join('. '),unread=f=>(f.ing||[]).concat(f.steps||[]).some(x=>String(x).includes('[?]'));
-const key=(b,t)=>b+'|'+words(t).join(' '),bk=id=>books.find(b=>b.id===id);
-const list=s=>String(s||'').split(',').map(x=>x.trim()).filter(Boolean);
-function index(){const m=new Map;for(const b of batches)for(const r of b.recipes||[]){if(!r||!r.t)continue;const k=key(b.book,r.t),o=m.get(k)||{k,book:b.book,t:String(r.t),p:'',i:[],at:[]};if(r.ps)o.ps=r.ps;if(r.p){const x=o.at.find(x=>x.p===r.p);if(x){x.i.push(...r.i||[]);x.q=x.q||r.q||''}else o.at.push({p:String(r.p),q:r.q||'',i:[...r.i||[]]})}o.p=o.p||r.p||'';o.q=o.q||r.q||'';for(const x of r.i||[])if(!o.i.some(y=>words(y).join()===words(x).join()))o.i.push(String(x));if(r.full&&!o.full)o.full=r.full;if(Array.isArray(r.look))o.lk=[...(o.lk||[]),...r.look];if(r.warn)o.wn=r.warn;if(r.fix)o.fx=true;m.set(k,o)}
- recs=[...m.values()].filter(r=>bk(r.book));for(const r of recs){r.look=r.lk?[...new Set(r.lk)]:[r.wn,r.full&&unread(r.full)&&UNR,!r.p&&!r.full&&NOP].filter(Boolean);if(r.fx)r.look=r.look.filter(x=>x!==GAP&&x!==NOI);
-  // Two facing pages are one place. Anything else is a clash, worked out from the pages themselves so it clears once one is chosen
-  r.at=r.at.filter((x,i)=>!r.at.some((y,j)=>j<i&&(y.q===x.p||x.q===y.p)));if(r.at.length>1||r.ps)r.look=r.look.filter(x=>!/^(Also listed on|Already saved with) page/.test(x));r.multi=r.at.length>1&&!r.ps;if(r.multi)r.look.unshift('Listed on pages '+span(r.at.map(x=>+x.p||x.p)));r.clr=!!r.lk&&!r.look.length}
-for(const b of batches)for(const[x,ps]of Object.entries(b.refs||{}))for(const r of recs)if(r.book===b.book&&(ps.includes(r.p)||r.q&&ps.includes(r.q)||r.ps?.some(p=>ps.includes(p)))&&!r.i.some(y=>words(y).join()===words(x).join()))r.i.push(x);for(const r of recs)r.L=[look(r.t,true),...r.i.map(x=>look(x))]}
-// A sauce or dressing on the same page as a dish is shown with the dish, not as a meal of its own
-const side=t=>words(t).length<5&&!/ (with|in|on) /i.test(t)&&/(sauce|dressing|mayo|yogurt|yoghurt|slaw|croutons|compote|gravy|salsa)$/i.test(t.trim()),spread=r=>r.book+'|'+[r.p,r.q].filter(Boolean).map(Number).sort((a,b)=>a-b)[0];
-const mains=()=>{const m=new Map;for(const r of recs)if(r.p&&!side(r.t)&&!(m.get(spread(r))?.i.length>=r.i.length))m.set(spread(r),r);return m};
-function fold(out,x,i){if(i===0)fold.m=chips.length?mains():null;const top=fold.m&&x.r.p&&side(x.r.t)&&fold.m.get(spread(x.r)),r=top||x.r,o=out.find(y=>y.r===r);if(o){for(const c of x.h)if(!o.h.includes(c))o.h.push(c);if(x!==o&&top)(o.with??=[]).push(x.r.t);o.n=Math.max(o.n,x.n);o.near=o.near.filter(c=>!x.h.includes(c)||x.near.includes(c))}else out.push(top?{...x,r,with:[x.r.t]}:{...x});return out}
-const found=()=>recs.filter(r=>meth==='Anything'||(meth===NL?r.look.length:M[meth].includes(bk(r.book).theme))).map(r=>{let n=0,near=[];const h=chips.filter(c=>{const v=hit(r,c);n+=v;if(v&&v<1)near.push(c);return v});return{r,h,n,near}}).filter(x=>!chips.length||x.h.length).reduce(fold,[]).sort((a,b)=>b.h.length-a.h.length||b.n-a.n||bk(a.r.book).order-bk(b.r.book).order||(parseInt(a.r.p)||0)-(parseInt(b.r.p)||0));
-const pgs=r=>r.ps?r.ps.join(', '):r.p;
-// Evidence for each page a recipe is listed on: what the index has it under there, and what else is on that page
-function choice(o,all,book,t,attr){const n=x=>new Set(x.i.map(ph)).size,top=[...all].sort((a,b)=>n(b)-n(a)),sure=n(top[0])>2*n(top[1])&&n(top[0])>2,on=[...rev.filter(()=>revBook===book),...recs.filter(r=>r.book===book)].filter(r=>r.p===o.p&&key(book,r.t)!==key(book,t)).map(r=>r.t),l=[...new Set(o.i)];
- return `<button class="pk" ${attr} data-pg="${esc(o.p)}">Page ${esc(o.p)}${sure&&o===top[0]?' <em>- most likely</em>':''}<span>${o.saved?'Saved already. ':''}${l.length?`Listed under ${esc(l.slice(0,5).join(', '))}${l.length>5?` and ${l.length-5} more`:''}.`:'No ingredients listed with this page.'}${on.length?` Also on this page: ${esc([...new Set(on)].slice(0,2).join(', '))}.`:''}</span></button>`}
-const choices=(all,book,t,attr)=>`<b>Which page is right?</b> <span class="sm">Check the book, then tap it. Its ingredients are kept either way.</span>${all.map(o=>choice(o,all,book,t,attr)).join('')}<button class="pk" ${attr} data-pg="both">${all.length>2?'All':'Both'} are right</button>`;
-// What to do about a flag, shown in the Needs a look list
-const HOW=[[NOI,'Tap Fix and add what is in it, or leave it if the title says enough.'],[NOP,'Tap Fix and add the page.'],[GAP,'Check the recipe and tap Fix to add anything missing.'],[UNR,'Tap Fix to fill in the words marked [?].']];
-const fix=r=>`<div class="fx">${r.multi?choices(r.at,r.book,r.t,`data-pk="${esc(r.k)}"`):`<span class="sm">${esc(HOW.find(h=>r.look.includes(h[0]))?.[1]||'Check it against the book, then tap Fix to change it.')}</span><div class="c"><button data-e="${esc(r.k)}">Fix</button><button data-fine="${esc(r.k)}">It is fine as it is</button></div>`}</div>`;
-function row({r,h,near,with:w}){const b=bk(r.book),ing=r.i.map(x=>h.some(c=>hit({L:[look(x)]},c))?`<mark>${esc(x)}</mark>`:esc(x)).join(', ');
- return `<div class="r"><i style="background:${esc(b.color)}"></i><div><strong>${esc(r.t)}</strong><span class="soft sm">${esc(b.full)}${ing?' - '+ing:''}${w?'<br>With '+esc(w.join(', ').toLowerCase()):''}${near.length?'<br>Close match for '+esc(near.join(', ')):''}</span>${r.look.length?`<br><span class="nl">${esc(said(r.look))}</span>${meth===NL?fix(r):''}`:''}${r.full?`<br><button class="vw" data-v="${esc(r.k)}">Open recipe</button>`:''}</div><div class="pg">${r.p?'<span class="sm soft" style="font-weight:400">p.</span>'+esc(pgs(r)):(r.full?'':'<span class="sm soft">no page</span>')}${meth===NL&&r.look.length&&!r.multi?'':`<button data-e="${esc(r.k)}" aria-label="Edit ${esc(r.t)}">Edit</button>`}</div></div>`}
-function draw(){const td=books.filter(b=>b.todo),nf=recs.filter(r=>r.look.length).length+td.length;if(meth===NL&&loaded&&!nf)meth='Anything';
- $('chips').innerHTML=chips.map((c,i)=>`<button data-c="${i}" aria-label="Remove ${esc(c)}">${esc(c)}</button>`).join('');
- $('meth').innerHTML=Object.keys(M).map(m=>`<button data-m="${m}" aria-pressed="${m===meth}">${m}</button>`).join('')+(nf?`<button data-m="${NL}" aria-pressed="${meth===NL}">${NL} (${nf})</button>`:'');
- const n={};for(const r of recs)for(const x of new Set(r.i.map(y=>y.toLowerCase())))n[x]=(n[x]||0)+1;
- const top=Object.entries(n).sort((a,b)=>b[1]-a[1]).map(x=>x[0]).filter(x=>x.length<18&&!chips.includes(x)).slice(0,6);
- $('quick').innerHTML=top.length?'<span class="sm">Try</span>'+top.map(x=>`<button data-q="${esc(x)}">${esc(x)}</button>`).join(''):'';
- const all=found(),cnt={};for(const x of all)cnt[x.r.book]=(cnt[x.r.book]||0)+1;const on=chips.length>0||meth!=='Anything';
- const sl=$('shelf').scrollLeft;$('shelf').className=on||pick?'on':'';
- $('shelf').innerHTML=[...books].sort((a,b)=>on?(cnt[b.id]||0)-(cnt[a.id]||0)||a.order-b.order:a.order-b.order).map(b=>`<button data-b="${esc(b.id)}" class="${on&&cnt[b.id]?'hit':''} ${b.light?'lt':''}" style="background:${esc(b.color)}" aria-pressed="${pick===b.id}" title="${esc(b.full)}"><span>${esc(b.short)}</span>${on&&cnt[b.id]?`<b>${cnt[b.id]}</b>`:''}</button>`).join('');$('shelf').scrollLeft=sl;
- const pb=pick&&bk(pick);$('bb').hidden=!pb;$('bb').innerHTML=pb?`${pb.todo?`<p><span class="nl">To do: ${esc(pb.todo)}</span></p>`:''}<button data-ab="${esc(pick)}">Add a recipe</button><button data-sc="${esc(pick)}">${isW(pb)?'Scan more recipes':'Scan more pages'}</button><button data-eb="${esc(pick)}">Edit book</button>`:'';
- const s=pick?all.filter(x=>x.r.book===pick):all,show=chips.length||pick||meth!=='Anything';
- $('ideas').hidden=!sample||!chips.length;$('more').hidden=!show||s.length<=lim;
- if(!loaded)return;
- const full=chips.filter(Boolean).length,best=s.filter(x=>x.h.length===full).length;
- if(!show){$('head').textContent=recs.length?`${recs.length} recipes ready to search`:'Your shelf is ready to fill';$('sub').textContent=recs.length?'Add an ingredient above, or tap a book to see what is in it.':'Add your first book below and its recipes become searchable here.';$('res').innerHTML='';}
- else{$('head').textContent=meth===NL&&!chips.length?`${s.length+td.filter(b=>!pick||b.id===pick).length} to look at`:!s.length?'Nothing matches yet':chips.length>1?(best?`${best} ${best===1?'recipe uses':'recipes use'} everything`:`${s.length} use some of it`):`${s.length} ${s.length===1?'recipe':'recipes'}`;
-  $('sub').textContent=(pick?bk(pick).full+'. ':'')+(!s.length&&!(meth===NL&&td.length)?'Try a simpler word, clear a filter, or add more books below.':'');
-  let last=-1,o=meth===NL&&!chips.length?td.filter(b=>!pick||b.id===pick).map(b=>`<div class="todo"><strong>${esc(b.full)}</strong><br>${esc(b.todo)}<div class="fx"><div class="c"><button data-go="${esc(b.id)}">See the book</button><button data-td="${esc(b.id)}">Done</button></div></div></div>`).join(''):'';for(const x of s.slice(0,lim)){if(chips.length>1&&x.h.length!==last){last=x.h.length;o+=`<h3>Uses ${last===full?'all '+full:last+' of '+full}</h3>`}o+=row(x)}$('res').innerHTML=o}
- const d=books.filter(b=>b.done).length;$('pb').style.width=(books.length?d/books.length*100:0)+'%';$('pt').textContent=`${d} of ${books.length} books finished, ${recs.length} recipes so far. Unfinished books may hold a few starter recipes.`;fin()}
-function fin(){const b=bk($('bk').value);$('fin').textContent=b?(b.done?'Mark as not finished':'Mark this book as finished'):'';const m=b&&!rev.length?absent(oldIdx(b.id)).miss:[];$('gp').hidden=!m.length;$('gp').textContent=m.length?`Index ${m.length>1?'pages':'page'} ${span(m)} still missing. Add a photo any time.`:''}
-let more1='';// a finished book opened from the shelf to add more
-function opts(){const was=$('bk').value;for(const id of['bk','eb']){const v=$(id).value,c={};for(const r of recs)c[r.book]=(c[r.book]||0)+1;const g=new Map;for(const b of books){if(id==='bk'&&b.done&&b.id!==more1&&b.id!==revBook1())continue;const k=seriesOf(b);g.has(k)?g.get(k).push(b):g.set(k,[b])}const rest=[];for(const[k,l]of[...g])if(!k||l.length<2&&!l[0].series){rest.push(...l);g.delete(k)}if(rest.length)g.set('Other books',rest);
-  $(id).innerHTML=[...g].map(([k,l])=>`<optgroup label="${esc(k)}">${l.map(b=>`<option value="${esc(b.id)}">${b.done?'✓ ':''}${esc(b.full)}${id==='bk'&&c[b.id]?` (${c[b.id]})`:''}</option>`).join('')}</optgroup>`).join('');if(v&&[...$(id).options].some(o=>o.value===v))$(id).value=v}const n=books.filter(b=>b.done).length,none=!$('bk').options.length;$('bk').hidden=$('xb').hidden=none;$('bn').textContent=none&&books.length?'Every book is finished. To add more to one, tap it on the shelf at the top.':n?`${n} finished ${n===1?'book is':'books are'} hidden. To add more to one, tap it on the shelf at the top.`:'';if(!busy&&!rev.length&&bk($('bk').value)&&whole!==isW(bk($('bk').value))&&$('bk').value!==was)mode(!whole)}
-const revBook1=()=>rev.length||busy?revBook:'';
-// Series: what the person typed, else worked out from the title
-const known=[['Pinch of Nom',/^pinch of nom/i],['Bored of Lunch',/^bored of lunch/i],['One Pound Meals',/one pound meals/i],['Jamie Oliver',/^jamie oliver/i],['Feed Your Family',/^feed your family/i],['Hamlyn 200 Recipes',/^200 .*recipes/i]];
-const guess=t=>known.find(k=>k[1].test(t))?.[0]||[...new Set(books.map(b=>b.series).filter(Boolean))].find(x=>ph(t).startsWith(ph(x)))||'',seriesOf=b=>b.series??guess(b.full);
-const fresh=()=>{index();opts();draw()};
-function addChip(s){for(const c of String(s).split(/,|\band\b/).map(x=>x.trim().toLowerCase()).filter(Boolean))if(!chips.includes(c))chips.push(c);lim=40;$('out').textContent='';draw()}
-$('find').onsubmit=e=>{e.preventDefault();addChip($('q').value);$('q').value='';$('q').focus()};
-$('top').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.c){chips.splice(+d.c,1);$('out').textContent='';draw()}else if(d.q)addChip(d.q);else if(d.b){pick=pick===d.b?'':d.b;lim=40;draw()}};
-$('meth').onclick=e=>{const m=e.target.dataset.m;if(m){meth=m;if(m===NL)pick='';lim=40;draw()}};$('more').onclick=()=>{lim+=40;draw()};
-$('bb').onclick=e=>{const{ab,sc,eb}=e.target.dataset;if(ab)openEd(null,ab);if(eb&&!busy)openB(bk(eb));if(sc){if(busy||rev.length&&revBook!==sc){$('st').textContent=busy?'Still reading. Wait for it to finish first.':'Save or discard the recipes below before starting another book.'}else{more1=sc;opts();$('bk').value=sc;mode(isW(bk(sc)));fin()}$('add').scrollIntoView()}};
-// Settle a flag on a saved recipe. As with an edit, the new version is written before the old one goes
-async function settle(r,o){const d={t:r.t,p:r.p,q:r.q||'',i:r.i,look:r.look.filter(x=>!/^Listed on pages/.test(x)),...o};if(r.full)d.full=r.full;if(r.ps&&!d.ps)d.ps=r.ps;const n=await db.collection('batches').add({book:r.book,recipes:[d],added:Date.now()});await strip(r.k,n.id)}
-$('res').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const{e:k,v,pk,pg,fine,td}=b.dataset;if(b.dataset.go){pick=b.dataset.go;meth='Anything';lim=40;draw();$('head').scrollIntoView();return}if((pk||fine||td)&&db){for(const x of $('res').querySelectorAll('button'))x.disabled=true;
-  try{const r=recs.find(r=>r.k===(pk||fine));if(td)await db.doc('books/'+td).update({todo:''});else if(r&&fine)await settle(r,{look:[]});else if(r){const a=r.at.find(x=>x.p===pg)||r.at[0];await settle(r,pg==='both'?{p:a.p,q:a.q,ps:r.at.map(x=>x.p)}:{p:a.p,q:a.q})}draw()}catch(x){draw();$('sub').textContent=why(x)}return}if(k)openEd(recs.find(r=>r.k===k));if(v)openV(recs.find(r=>r.k===v))};
-$('mt').innerHTML=Object.entries(mine).sort().map(([g,v])=>`<p><b>${esc(g)}</b>: ${esc(v)}</p>`).join('');
-$('wf').onsubmit=e=>{e.preventDefault();const c=$('wq').value.trim().toLowerCase();if(!c)return;const p=plan(c),seen=new Set,o=[];for(const x of p.wide){const m=id(x);if(seen.has(m)||x===p.raw.join(' '))continue;seen.add(m);o.push(names.get(m)||names.get(x)||x)}o.sort((a,b)=>a.split(' ').length-b.split(' ').length||a.localeCompare(b));$('wo').textContent=o.length?`"${c}" also finds ${o.length} other names, including ${o.slice(0,60).join(', ')}.`:`"${c}" only finds recipes that use that word.`};
-learnMine();regroup();
-fetch('words.json').then(r=>r.ok?r.json():Promise.reject()).then(d=>{kidsOf.clear();upOf.clear();twin.clear();names=new Map;learn(d);learnMine();regroup();draw()}).catch(()=>{});
-// saving
-const why=e=>e?.code==='invalid_argument'||e?.code==='not_granted'?'You can search but not save. Ask the page owner to share it with you as an Editor.':e?.code==='quota_exceeded'?'The store is full, so this was not saved.':'That did not save. Check your connection and try again.';
-const lines=s=>String(s||'').split('\n').map(x=>x.trim()).filter(Boolean);
-const tints='#c4175c #e8472f #e8731c #fbbd13 #f3d521 #0b6a45 #25a383 #1f7568 #5fa9b8 #2450b0 #4b5796 #35354d'.split(' ');let tint=tints[0],ebk=null;
-const pale=c=>{const[r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return r*.299+g*.587+b*.114>140};
-const swatch=()=>$('sw').innerHTML=[...new Set([...tints,tint])].map(c=>`<button type="button" data-w="${esc(c)}" style="background:${esc(c)}" aria-pressed="${c===tint}" aria-label="Colour ${esc(c)}"></button>`).join('');
-function openB(b){ebk=b||null;$('bh').textContent=b?'Edit book':'Add a new book';$('b1').value=b?b.full:'';$('b2').value=b?b.short:'';$('b5').value=b?seriesOf(b):'';$('b6').value=b?.todo||'';$('sl').innerHTML=[...new Set(books.map(seriesOf).filter(Boolean))].map(x=>`<option value="${esc(x)}">`).join('');const T=[...new Set(['General','Air fryer','Slow cooker','Quick','One-pot','Vegetarian','Vegan','Budget','Slimming','Meal prep','Baking',...books.map(x=>x.theme)])];$('b3').innerHTML=T.map(t=>`<option>${esc(t)}</option>`).join('');$('b3').value=b?b.theme:'General';$('b4').value=b&&isW(b)?(isH(b)?'2':'1'):'';tint=b?b.color:tints[books.length%tints.length];swatch();$('bm').textContent='';$('bx').hidden=!b;$('bx').textContent='Remove book';$('bd').showModal()}
-const isH=b=>b.hand??b.id!=='gousto';
-const isW=b=>b.whole??['gousto','family'].includes(b.id);
-$('sw').onclick=e=>{const c=e.target.dataset.w;if(c){tint=c;swatch()}};$('nb').onclick=()=>busy||openB();$('xb').onclick=()=>busy||openB(bk($('bk').value));$('bc').onclick=()=>$('bd').close();
-$('bf').onsubmit=async e=>{e.preventDefault();const full=$('b1').value.trim();if(!full)return;if(!db){$('bm').textContent='Sign in to Claude to save.';return}if(books.some(b=>b!==ebk&&b.id!==ebk?.id&&ph(b.full)===ph(full))){$('bm').textContent='That book is already on your shelf.';return}
- const d={full,series:$('b5').value.trim()||guess(full),short:$('b2').value.trim()||full.slice(0,24),theme:$('b3').value,todo:$('b6').value.trim(),whole:!!$('b4').value,hand:$('b4').value!=='1',color:tint,light:pale(tint)};$('bs').disabled=true;
- try{let i=ebk?.id;if(i)await db.doc('books/'+i).update(d);else{i=(await db.collection('books').add({...d,order:Math.max(-1,...books.map(b=>b.order||0))+1,done:false})).id}
-  if(!bk(i))books.push({...d,id:i,order:1e6,done:false});else Object.assign(bk(i),d);if(bk(i).done)more1=more1===i?i:'';opts();if(!bk(i).done||more1===i){$('bk').value=i;mode(d.whole)}fin();$('st').textContent=ebk?(bk(i).done&&more1!==i?'':'Book updated.'):`${full} is on the shelf. Add its recipes here.`;$('bd').close();draw()}catch(x){$('bm').textContent=why(x)}$('bs').disabled=false};
-$('bx').onclick=async()=>{const n=recs.filter(r=>r.book===ebk.id).length;if($('bx').textContent==='Remove book'){$('bx').textContent=n?`Tap again to remove it and ${n} recipes`:'Tap again to remove it';return}
- try{for(const b of batches.filter(b=>b.book===ebk.id))await db.doc('batches/'+b.id).delete();await db.doc('books/'+ebk.id).delete();if(pick===ebk.id)pick='';$('st').textContent='Book removed.';$('bd').close()}catch(x){$('bm').textContent=why(x)}};
-function openV(r){const f=r.full;$('vt').textContent=r.t;$('vm').textContent=[bk(r.book).full,r.p&&'p.'+pgs(r),f.serves&&'Serves '+f.serves,f.time,f.by&&'By '+f.by].filter(Boolean).join(', ');for(const[id,a]of[['vi',f.ing],['vs',f.steps]])$(id).innerHTML=(a||[]).map(x=>`<li>${esc(x)}</li>`).join('');$('vn').hidden=!r.look.length;$('vn').textContent=said(r.look)+'. Tap Edit on the recipe to sort it.';$('vp').textContent=f.tip?'Tip: '+f.tip:'';$('vd').showModal();$('vd').scrollTop=0}
-$('vc').onclick=()=>$('vd').close();
-function openEd(r,book){edit=r||null;newId=null;$('eh').textContent=r?'Edit recipe':'Add a recipe';$('eb').value=r?r.book:book||$('bk').value||books[0]?.id;$('et').value=r?r.t:'';$('ep').value=r?r.p:'';$('ei').value=r?r.i.join(', '):'';$('ef1').value=(r?.full?.ing||[]).join('\n');$('ef2').value=(r?.full?.steps||[]).join('\n');$('ef3').value=r?.full?.by||'';$('ef4').value=r?.full?.tip||'';$('em').textContent='';const lk=r?.look||[];$('en').hidden=$('el').hidden=!lk.length;$('el').style.display=lk.length?'flex':'none';$('ek').checked=false;$('en').innerHTML=lk.length?`<b>${esc(said(lk))}</b>${r.multi?'<br>Put the right one in Page and save.':''}${r.full?snips([['ef1',r.full.ing],['ef2',r.full.steps]]):''}`:'';$('ed').hidden=!r;$('ed').textContent='Delete';$('dlg').showModal()}
-let newId=null;// the edited copy, so trying again reuses it
-async function strip(k,keep){for(const b of [...batches]){if([keep].flat().includes(b.id)||!(b.recipes||[]).some(r=>key(b.book,r.t)===k))continue;const s=await db.doc('batches/'+b.id).get();if(s.exists)await db.doc('batches/'+b.id).update({recipes:s.data().recipes.filter(r=>key(b.book,r.t)!==k)})}}
-$('ef').onsubmit=async e=>{e.preventDefault();const r={t:$('et').value.trim(),p:$('ep').value.trim(),i:list($('ei').value),q:edit?.q||''},g=lines($('ef1').value),st=lines($('ef2').value);if(!r.t)return;if(g.length||st.length)r.full={...(edit?.full||{}),ing:g,steps:st,by:$('ef3').value.trim(),tip:$('ef4').value.trim()};if(!r.i.length&&g.length)r.i=g;const lk=edit?.look||[];if(!edit||edit.clr||$('ek').checked)r.look=[];else if(lk.length)r.look=lk.filter(x=>x===UNR?unread(r.full||{}):x===NOP?!r.p:x===NOI?!r.i.length:/^Listed on pages/.test(x)?false:!/ (page|Page) |^Page /.test(' '+x)||r.p===edit.p);if(edit?.ps&&r.p===edit.p)r.ps=edit.ps;if(!db){$('em').textContent='Sign in to Claude to save.';return}$('es').disabled=true;
- try{const old=edit&&edit.k,bookId=$('eb').value,nk=key(bookId,r.t);d={book:bookId,recipes:[r],added:Date.now()};// Write the new version before removing the old one, so a dropped connection can't lose it
-  if(newId)await db.doc('batches/'+newId).set(d);else newId=(await db.collection('batches').add(d)).id;
-  try{if(old)await strip(old,newId);if(nk!==old&&edit)await strip(nk,newId)}catch{$('em').textContent='Your change is saved, but the old version is still there too. Tap Save again to remove it.';$('es').disabled=false;return}
-  $('dlg').close()}catch(x){$('em').textContent=why(x)}$('es').disabled=false};
-$('en').onclick=e=>jump(e);$('ec').onclick=()=>$('dlg').close();$('ed').onclick=async()=>{if($('ed').textContent==='Delete'){$('ed').textContent='Tap again to delete';return}try{await strip(edit.k);$('dlg').close()}catch(x){$('em').textContent=why(x)}};
-$('one').onclick=()=>openEd();$('bk').onchange=()=>{if($('bk').value!==more1){more1='';const v=$('bk').value;opts();$('bk').value=v}fin();if(!busy)mode(isW(bk($('bk').value)))};
-$('fin').onclick=async()=>{const b=bk($('bk').value);if(!b||!db)return;try{const was=b.done;await db.doc('books/'+b.id).update({done:!was});more1='';opts();draw();$('st').textContent=was?`${b.full} is back in the list.`:`${b.full} is finished. Tap it on the shelf to add or change anything.`}catch(x){$('st').textContent=why(x)}};
-// Captures wait in a tray so the person can see what was picked up before spending usage on reading it
-// Which Claude does which job. If a viewer's plan can't use the named model, the platform falls back to modelTier.
-const AI={index:{model:'claude-sonnet-5-6',modelTier:'default',effort:'medium'},cards:{model:'claude-sonnet-5-6',modelTier:'default',effort:'medium'},hand:{model:'claude-opus-5-6',modelTier:'complex',effort:'medium'},ideas:{model:'claude-haiku-5-5',modelTier:'quick'}};
-const nice=m=>m.replace('claude-','').replace(/^(\w)(\w*)-(\d+)-(\d+)$/,(_,a,b,c,d)=>`Claude ${a.toUpperCase()}${b} ${c}.${d}`);
-let usedAI='';
-async function askJ(job,q,o={}){const a=AI[job],{text,truncated,modelApplied}=await sample(q,{...a,cache:false,...o});usedAI=modelApplied?nice(modelApplied):'another Claude model, as '+nice(a.model)+' was not available';if(truncated)throw{code:'invalid_json'};const t=text.replace(/^[\s\S]*?```(?:json)?\s*|```[\s\S]*$/g,m=>text.includes('```')?'':m);
- for(const x of[text,t,t.slice(t.search(/[[{]/),Math.max(t.lastIndexOf(']'),t.lastIndexOf('}'))+1)])try{return JSON.parse(x)}catch{}throw{code:'invalid_json'}}
-let tray=[],whole=false,maxI=1,busy=false,tid=0,insAt=null,insNext=null,seq=0;
-// got: what each index picture turned out to be. pics: pictures already read, kept so problems can be shown next to them. films: videos, kept for a second look
-let got=[],ord=null,pics=new Map,films=new Map,extra=0,found2=[],fineOpen=false,L=null;
-// Scan log: counts and page numbers only, never pictures or recipe text
-const VER='2026-12-27';
-const dev=()=>{const u=navigator.userAgent,m=u.match(/OS (\d+[_\d]*) like Mac/);return m?'iOS '+m[1].replace(/_/g,'.'):/Android ([\d.]+)/.exec(u)?.[0]||(/Mac/.test(u)?'Mac':/Windows/.test(u)?'Windows':'other')};
-const lg=()=>L??={at:Date.now(),ver:VER,dev:dev(),book:'',mode:'',model:'',outcome:'open',videos:[],photos:0,pics:{found:0,removed:0,removedSoft:0,moved:0,soft:0,blurry:0},read:{sent:0,ok:0,failed:{},secs:0},index:{},recipes:{}};
-let logQ=Promise.resolve();
-function flush(){if(!db||!L)return;const l=L;logQ=logQ.then(async()=>{const{id,...d}=l,x=JSON.parse(JSON.stringify(d));if(id)await db.doc('scans/'+id).set(x);else l.id=(await db.collection('scans').add(x)).id}).catch(()=>{})}
-const mode=w=>{whole=w;$('mi').setAttribute('aria-pressed',!w);$('mw').setAttribute('aria-pressed',w);$('hi').hidden=w;$('hw').hidden=$('sd').hidden=!w;drawTray()};
-$('mi').onclick=()=>busy||mode(false);$('mw').onclick=()=>busy||mode(true);$('per').onchange=()=>drawTray();
-const per=()=>whole?+$('per').value:1;
-function put(blob,x){const t={id:++tid,blob,url:URL.createObjectURL(blob),k:seq,...x};if(insAt!=null)tray.splice(insAt++,0,t);else tray.push(t);lg().pics.found++;check(blob).then(n=>{t.note=n;if(/soft/.test(n))lg().pics.soft++;if(/Blurry/.test(n))lg().pics.blurry++;drawTray()});return t}
-function drawTray(){const n=Math.ceil(tray.length/per());$('tray').innerHTML=tray.map((t,i)=>`<figure class="${t.bad?'bad':''}"><button class="pv" data-p="${t.id}" aria-label="Enlarge picture ${i+1}"><img src="${t.url}" alt=""></button>${busy?'':`<button class="rm" data-t="${t.id}" aria-label="Remove picture ${i+1}"><span>×</span></button>`}<figcaption>${whole?'Recipe '+(Math.floor(i/per())+1)+(per()>1?(i%2?', back':', front'):''):'Picture '+(i+1)}${t.bad?', try again':''}${t.note?`<br><b class="${t.note[0]}">${t.note}</b>`:''}<br>Tap to enlarge</figcaption>${whole&&!busy?`<div class="mv"><button data-l="${t.id}" aria-label="Move picture ${i+1} earlier"${i?'':' disabled'}>←</button><button data-n="${t.id}" aria-label="Add a photo after picture ${i+1}">+</button><button data-r="${t.id}" aria-label="Move picture ${i+1} later"${i<tray.length-1?'':' disabled'}>→</button></div>`:''}</figure>`).join('');const odd=whole&&tray.length%per();$('tw').hidden=!odd;$('tw').textContent=odd?'Odd number of pictures, so a side is missing or there is one too many. Check the pairs below.':'';
- $('read').hidden=!tray.length||busy;$('read').textContent=whole?`Read ${n} ${n===1?'recipe':'recipes'}`:`Read ${n} ${n===1?'picture':'pictures'}`}
-const drop=id=>{const t=tray.find(x=>x.id===id);if(!t||busy)return;lg().pics.removed++;if(t.note&&!/sharp/.test(t.note))lg().pics.removedSoft++;URL.revokeObjectURL(t.url);tray=tray.filter(x=>x!==t);drawTray()};
-$('tray').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{t:rm,l,r,n,p}=b.dataset;if(rm)drop(+rm);const i=tray.findIndex(x=>x.id===+(l||r||n));if(busy)i;else if(n){insNext=i+1;$('files').click()}else if(l||r){const j=i+(l?-1:1);if(tray[j]){[tray[i],tray[j]]=[tray[j],tray[i]];lg().pics.moved++;drawTray();$('tray').querySelector(`[data-${l?'l':'r'}="${l||r}"]`)?.focus()}}if(p)zoom(tray.find(x=>x.id===+p),true)};
-const zoom=(t,rm)=>{if(!t)return;$('pi').src=t.url;$('pr').dataset.t=t.id;$('pr').hidden=busy||!rm;$('pd').showModal()};$('files').onclick=()=>{insAt=insNext;insNext=null};
-$('pc').onclick=()=>$('pd').close();$('pr').onclick=()=>{drop(+$('pr').dataset.t);$('pd').close()};
-const wait=(el,ev,ms)=>new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('timeout')),ms);el.addEventListener(ev,()=>{clearTimeout(t);ok()},{once:true})});
-function gray(v,w){const h=Math.round(w*v.videoHeight/v.videoWidth),c=gray[w]??=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(v,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Uint8Array(w*h);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;return g}
-const diff=(a,b)=>{let s=0;for(let i=0;i<a.length;i++)s+=Math.abs(a[i]-b[i]);return s/a.length};
-const sharp=(g,w)=>{let s=0,n=0;for(let i=w+1;i<g.length-w-1;i+=2){const l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];s+=l*l;n++}return s/n};
-function edges(g,w){const h=g.length/w,o=new Float32Array(g.length);for(let y=3;y<h-3;y++)for(let x=3;x<w-3;x++){const i=y*w+x;o[i]=g[i]-(g[i-3]+g[i+3]+g[i-3*w]+g[i+3*w]+g[i-2]+g[i+2]+g[i-2*w]+g[i+2*w])/8}return o}
-function alike(a,b,w){const h=a.length/w,m=w>>3;let best=-1;const at=(dx,dy,st)=>{let ab=0,aa=0,bb=0;for(let y=m;y<h-m;y+=st)for(let x=m;x<w-m;x+=st){const p=a[y*w+x],q=b[(y+dy)*w+x+dx];ab+=p*q;aa+=p*p;bb+=q*q}return ab/Math.sqrt(aa*bb||1)};
- let c=[];for(let dy=-m;dy<=m;dy+=2)for(let dx=-m;dx<=m;dx+=2)c.push([at(dx,dy,5),dx,dy]);c.sort((p,q)=>q[0]-p[0]);
- for(const[,x,y]of c.slice(0,12))for(let dy=y-1;dy<=y+1;dy++)for(let dx=x-1;dx<=x+1;dx++)if(Math.abs(dx)<=m&&Math.abs(dy)<=m)best=Math.max(best,at(dx,dy,2));return best}
-// Print running off the top or bottom of the frame means lines are missing, so mark that frame down
-const spill=(g,w)=>{const h=g.length/w,band=(y0,y1)=>{let s=0,n=0;for(let y=y0;y<y1;y++)for(let x=w>>3;x<w*7/8;x++){const i=y*w+x,l=2*g[i]-g[i-1]-g[i+1];s+=l*l;n++}return s/n};const mid=band(h>>2,h*3>>2)||1;return Math.max(band(1,1+(h/22|0)),band(h-1-(h/22|0),h-1))/mid};
-// Share of the picture that is skin coloured: a rise against the same page's other frames is a hand in the way
-function skin(v){const w=96,h=Math.round(w*v.videoHeight/v.videoWidth),c=skin.c??=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,w,h);const d=x.getImageData(0,0,w,h).data;let n=0;for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],cb=128-.169*r-.331*g+.5*b,cr=128+.5*r-.419*g-.081*b;if(cr>137&&cr<175&&cb>85&&cb<124&&r>70)n++}return n/(w*h)}
-// How crisp the print is: fine detail against coarser detail, so it doesn't depend on how much text there is
-async function check(blob){try{const im=await createImageBitmap(blob),z=Math.max(1,Math.max(im.width,im.height)/1920),W=Math.min(960,im.width/z|0),H=Math.min(720,im.height/z|0),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true}),L=(w,h)=>{c.width=w;c.height=h;x.imageSmoothingQuality='high';x.drawImage(im,(im.width-W*z)/2,(im.height-H*z)/2,W*z,H*z,0,0,w,h);const d=x.getImageData(0,0,w,h).data,g=new Float32Array(w*h);for(let i=0;i<g.length;i++)g[i]=(d[i*4]*3+d[i*4+1]*6+d[i*4+2])/10;return sharp(g,w)},r=L(W,H)/(L(W>>1,H>>1)||1);
- return r>=.5?'Looks sharp':r>=.36?'A little soft':'Blurry, best retaken'}catch{return null}}
-// Sample the film, split it where the picture moves (a page turning), keep the sharpest frame of each still stretch
-// iPhones are fussy: a video must be on the page and on screen, may ignore its file type, and can drop the file or a jump at random.
-// So try several ways of opening it, forgive missed jumps, and as a last resort play it through and grab frames as it goes.
-const nap=ms=>new Promise(r=>setTimeout(r,ms)),within=(p,ms,why)=>Promise.race([p,nap(ms).then(()=>{throw new Error(why)})]);
-const shot=v=>{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);return new Promise(k=>c.toBlob(b=>{c.width=c.height=0;k(b)},'image/jpeg',.93))};
-const measure=(v,t,prev)=>{const g=gray(v,96),f4=gray(v,480);return{g,t,d:prev?diff(g,prev):0,s:sharp(f4,480)/(1+2*spill(f4,480)),e:edges(gray(v,320),320),k:skin(v)}};
-async function openV2(blob){const v=document.createElement('video');v.muted=v.defaultMuted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';$('vh').hidden=false;$('vh').replaceChildren(v);const url=URL.createObjectURL(blob),
- shut=()=>{v.pause();v.removeAttribute('src');v.load();v.remove();$('vh').hidden=true;URL.revokeObjectURL(url)};
- try{const bad=new Promise((_,no)=>v.addEventListener('error',()=>no(new Error('open '+(v.error?.code||'?'))),{once:true}));bad.catch(()=>{});
-  const ready=(async()=>{while(v.readyState<2||!v.videoWidth||!isFinite(v.duration))await nap(80)})();v.src=url;v.load();v.play().catch(()=>{});await Promise.race([within(ready,12000,'slow to open'),bad]);v.pause();return{v,shut}}catch(e){shut();throw e}}
-async function film(f,stopped,log,job=pages,only){for(let i=0;document.hidden&&i<50;i++)await nap(100);await nap(300);
- const ways=[['jump',()=>f],['jump',()=>new Blob([f],{type:'video/mp4'})],['jump',async()=>new Blob([await f.arrayBuffer()],{type:'video/mp4'})],['play',async()=>new Blob([await f.arrayBuffer()],{type:'video/mp4'})],['play',()=>f]];let err,stuck=false;
- for(const[how,get]of ways){if(stopped())return 0;if(stuck&&how==='jump'||only&&how!==only)continue;let o;try{o=await openV2(await get());const r=await job(o.v,how,stopped);film.way=how;film.v={secs:+o.v.duration.toFixed(1),w:o.v.videoWidth,h:o.v.videoHeight};return r}catch(e){err=e;stuck||=/^stuck/.test(e?.message);log.push(how+': '+(e?.message||e));$('st').textContent='Trying another way to open the video'}finally{o?.shut()}}
- throw err}
-const seeker=v=>{const dur=v.duration;return async t=>{for(const x of[t,Math.min(dur-.05,t+.04)]){if(Math.abs(v.currentTime-x)<.001&&!v.seeking)return true;try{const p=wait(v,'seeked',1500);v.currentTime=x;await p;return true}catch{if(!v.seeking&&Math.abs(v.currentTime-x)<.1)return true}}return false}};
-async function pages(v,how,stopped){let n=0;const dur=v.duration,S=[],step=.25,seek=seeker(v);let prev=null,miss=0;
-  if(how==='jump')for(let t=.05;t<dur;t+=step){if(stopped())return n;if(!await seek(t)){if(++miss>2)throw new Error('stuck at '+t.toFixed(1)+'s');continue}miss=0;const m=measure(v,t,prev);prev=m.g;S.push(m);$('st').textContent=`Finding pages in the video: ${Math.round(t/dur*100)}%`}
-  else{v.currentTime=0;await within(v.play(),5000,'would not play');let last=-1,idle=0;while(!v.ended&&v.currentTime<dur-.08){if(stopped())return n;const t=v.currentTime;if(t-last>=step){const m=measure(v,t,prev);m.b=await shot(v);prev=m.g;S.push(m);last=t;idle=0}else if(++idle>150)throw new Error('stopped playing at '+t.toFixed(1)+'s');$('st').textContent=`Playing the video to find pages: ${Math.round(t/dur*100)}%`;await nap(40)}}
-  if(S.length<2)throw new Error('no frames');
-  const ds=S.map(x=>x.d).sort((a,b)=>a-b),lim=Math.max(5,Math.min(14,(ds[ds.length>>1]||0)*2.5)),runs=[];let run=[];
-  for(const x of S){if(x.d>lim){if(run.length>1)runs.push(run);run=[]}else run.push(x)}if(run.length>1)runs.push(run);
-  const out=[],group=[];for(const r of runs){const l=group[group.length-1];if(l&&l.slice(-4).some(a=>r.slice(0,4).some(b=>alike(a.e,b.e,320)>.32)))l.push(...r);else group.push([...r])}
-  for(const r of group){if(stopped())return n;const lo=Math.min(...r.map(x=>x.k)),top=x=>x.s*Math.exp(-40*Math.max(0,x.k-lo-.01)),b=r.reduce((a,x)=>top(x)>top(a)?x:a);let pic=b.b;if(!pic){if(!await seek(b.t))throw new Error('stuck going back to '+b.t.toFixed(1)+'s');pic=await shot(v)}out.push([pic,b])}
-  for(const[p,b]of out){put(p,{fid:film.id,at:b.t,e:b.e,s:b.s});n++}drawTray();film.n={samples:S.length,still:runs.length,pages:n};
-  return n}
-// Second look at the stretch between two known pages, for frames that look like neither
-const second=(A,B,want)=>async(v,how,stopped)=>{const seek=seeker(v),[t0,t1]=[A.at,B.at].sort((a,b)=>a-b),step=Math.max(.12,(t1-t0)/70),C=[];
- for(let t=t0+step;t<t1;t+=step){if(stopped())return[];if(!await seek(t))continue;const m=measure(v,t,null);m.like=Math.max(alike(A.e,m.e,320),alike(B.e,m.e,320));C.push(m);$('st').textContent=`Looking again at the video for a missed page: ${Math.round((t-t0)/(t1-t0)*100)}%`;await nap(0)}
- const lo=Math.min(...C.map(x=>x.k)),floor=.2*Math.min(A.s,B.s),out=[];
- while(out.length<want){let b=null,top=0;for(const x of C){if(x.like>.7||x.s<floor)continue;const y=x.s*(1-Math.max(0,x.like))**2*Math.exp(-20*Math.max(0,x.k-lo-.02));if(y>top){top=y;b=x}}if(!b||!await seek(b.t))break;out.push({blob:await shot(v),at:b.t,e:b.e,s:b.s});for(const x of C)x.like=Math.max(x.like,alike(b.e,x.e,320))}
- return out};
-async function halves(f){try{const im=await createImageBitmap(f),out=[],wide=im.width>im.height&&maxI>=4*per();for(const y of[0,.46])for(const x of wide?[0,.46]:[0]){const w=im.width*(wide?.54:1),h=im.height*.54,k=Math.min(1,1500/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;c.getContext('2d').drawImage(im,im.width*x,im.height*y,w,h,0,0,c.width,c.height);out.push(await new Promise(r=>c.toBlob(r,'image/jpeg',.92)))}return out}catch{return[f]}}
-const W=(b,n)=>`These images show one recipe from a home cook's own collection ("${b}"), ${n>1?'photographed as several sides or pages':'photographed on one page'}. Some images may be overlapping top and bottom halves of the same page. It may be a printed recipe card or handwritten.
-Copy it out for their private recipe collection. Reply with only a JSON array holding one object per recipe shown, normally one:
-[{"title":"","serves":"","time":"","ingredients":["200g chicken thighs"],"key":["chicken"],"steps":["..."],"by":"","tips":"","check":""}]
-- "ingredients": each line as written, with its quantity. Where a card gives columns for different numbers of people, use the 2 person column and set serves to "2".
-- "key": plain names of the main ingredients for searching, without quantities, salt, pepper, oil or water.
-- "steps": the method in order, one string per step.
-- "by": who created or adapted it, if written. "tips": any hints, tips or notes, kept out of "steps". Look on both pages if two are shown.
-- "check": if the method uses a main ingredient that is missing from the ingredients list, or a quantity looks wrong, say so in one short sentence, else "". Never fix it yourself. If the images are clearly sides of two different recipes, "check" is "These sides look like different recipes".
-- Never guess. Put [?] for any word or number you can't read, and "" or [] for anything not shown.
-- If there is no recipe, reply [].`;
-const P=b=>`These images are overlapping sections of one picture from the index or contents of the cookbook "${b}", in order: top left, top right, bottom left, bottom right (or top then bottom if there are two). It may show one page or two facing pages. Read each page down its columns in turn, and don't count anything twice where sections overlap.
-Reply with only JSON: {"recipes":[["Aubergine, tomato & orzo bake","196",["aubergine"],"197"]],"refs":[["carrot",["15","31","32"]]],"first":["Mini breakfast quiches"],"last":"lime","pages":["260","261"],"kind":"index","from":"aubergine","to":"lime"}
-"recipes": one entry for each recipe: [title, page of the recipe, [ingredients], other page if two are given or ""].
-- Recipes often sit indented under an ingredient heading. Use that heading as an ingredient. List a recipe once, merging the ingredients from every heading it appears under, and add main ingredients named in its title.
-- Headings carry on: indented lines at the top of a column or page still belong to the last heading of the column or page before it. Add that heading to those recipes too. This is easy to miss, so check the top of every column.
-- "first": titles of any indented recipes at the very start of this picture whose heading is on an earlier picture, else []. "last": the ingredient heading still running at the very end of this picture, else "".
-- "pages": the page numbers printed at the edge of the index pages themselves (not the numbers in the entries), left page then right page. One item for each page shown, with "" for a page whose own number is not printed or not visible. Never work one out.
-- "kind": "index" if entries run in alphabetical order, else "contents". "from" and "to": the first and last main headings or entries shown.
-- Turn inverted entries round: "churros, crumpet" is "Crumpet churros", and "feta cheese, Greek gyro bowl 132" is "Greek gyro bowl" with feta as an ingredient.
-- If the index says bold or italic numbers are photos, the plain number is the recipe page and the bold one is the other page.
-"refs": ingredient headings that have page numbers of their own but no recipe name, such as "carrot 15, 31-2". Write ranges out in full: "31","32".
-- Skip "see also" lines and general topics such as freezing, leftovers, dressings, sauces, marinades or calorie counting.
-- Every recipe must be a line you can see, with its page number. Don't combine words from two lines into a new title.
-- Never guess. Use "" for a page you can't read. If there are no recipes, reply {"recipes":[],"refs":[],"first":[],"last":"","pages":[],"kind":"","from":"","to":""}.`;
-const errs={rate_limited:'Claude is busy or you have reached a usage limit. Try again later.',not_granted:'Reading photos needs your permission to use Claude.',image_rejected:'That photo could not be read. Try a JPEG.',invalid_json:'One page was too much to read in one go. Photograph it in two halves.',session_expired:'Sign in to Claude again, then retry.'};
-let again=[];$('retry').onclick=()=>gather(again);$('files').onchange=()=>gather([...$('files').files]);
-async function gather(fs){if(!fs.length||busy)return;busy=true;seq++;again=[];$('retry').hidden=true;let halt=false,msg='';ctl={abort(){halt=true}};$('stop').hidden=false;$('files').disabled=true;const before=tray.length;
- for(const f of fs){if(halt)break;if(f.type.startsWith('video/')||/\.(mov|mp4|m4v|webm)$/i.test(f.name)){const V={mb:+(f.size/1e6).toFixed(1),type:f.type},t0=Date.now();lg().videos.push(V);film.id=seq+'-'+f.name;film.way='';film.n=null;try{const log=[];film.log=log;$('st').textContent='Opening the video';if(!await film(f,()=>halt,log)&&!halt)msg='No still pages found. Hold each page still for about two seconds, or add photos.';films.set(film.id,f);Object.assign(V,film.v,film.n,{way:film.way})}catch{again.push(f);msg='The video would not open, even after several tries. Try again, or add photos of the pages. Detail: '+film.log.join('; ')+' ('+(f.type||'no type')+', '+Math.round(f.size/1e6)+' MB)'}V.tries=film.log.slice();V.took=Math.round((Date.now()-t0)/1000);if(!V.way)flush()}else{lg().photos++;put(f)}}insAt=null;
- busy=false;$('stop').hidden=true;$('files').disabled=false;$('files').value='';drawTray();$('retry').hidden=!again.length;const n=tray.length-before;$('st').textContent=msg||(n?`${n} ${n===1?'picture':'pictures'} ready. Tap each one to check nothing is cut off, then read them.`:'')}
-// "Orzo bake" and "Aubergine, tomato & orzo bake" on the same page are one recipe
-const bag=t=>[...new Set(words(t))].filter(w=>!['with','and','the','in'].includes(w)).sort().join(' ');
-const neat=a=>{const o=[];for(const x of[...a].sort((p,q)=>q.length-p.length)){const k=ph(x);if(k&&!o.some(y=>ph(y)===k||ph(y)===k+' cheese'))o.push(x)}return a.filter(x=>o.includes(x)).filter((x,i,z)=>z.indexOf(x)===i)};
-function tidy(){rev.sort((a,b)=>words(b.t).length-words(a.t).length);const out=[];for(const r of rev){const w=words(r.t),o=!r.full&&r.p&&out.find(x=>!x.full&&(x.p===r.p&&w.every(y=>words(x.t).some(z=>z===y||Math.min(z.length,y.length)>3&&(z.startsWith(y)||y.startsWith(z))))||bag(x.t)===bag(r.t)&&x.q&&(x.q===r.p||x.p===r.q)));if(o){o.q=o.q||r.q;o.i.push(...r.i);o.al=[...(o.al||[]),r.t,...(r.al||[])];o.src=[...new Set([...(o.src||[]),...(r.src||[])])]}else out.push(r)}for(const r of out)r.i=neat(r.i);rev=out.sort((a,b)=>(parseInt(a.p)||0)-(parseInt(b.p)||0))}
-// Things worth a second look before saving
-let sv={bags:new Map,far:new Map,saved:new Map,old:new Map,notes:[]};
-function survey(){const bags=new Map,far=new Map,saved=new Map,old=new Map,notes=[];for(const r of rev)if(!r.full){const k=bag(r.t);bags.set(k,[...(bags.get(k)||[]),r])}
- for(const r of recs)if(r.book===revBook){saved.set(r.k,r.p);old.set(r.k,r)}
- const N=rev.filter(r=>!r.full&&+r.p).sort((a,b)=>a.p-b.p),P=[...new Set([...N.map(r=>+r.p),...[...saved.values()].map(Number).filter(Boolean)])].sort((a,b)=>a-b);
- if(N.length>=20){const ds=P.slice(1).map((x,i)=>x-P[i]).sort((a,b)=>a-b),big=Math.max(16,6*(ds[ds.length>>1]||1));for(let i=1;i<P.length;i++)if(P[i]-P[i-1]>=big){const over=N.filter(r=>+r.p>=P[i]),under=N.filter(r=>+r.p<=P[i-1]);if(over.length<=2&&P.length-i<=2)for(const r of over)far.set(r,`Page ${r.p} is a long way past the others, which end at ${P[i-1]}`);else if(under.length<=2&&i<=2)for(const r of under)far.set(r,`Page ${r.p} is a long way before the others, which start at ${P[i]}`);else notes.push(`No recipes between pages ${P[i-1]} and ${P[i]}. That may just be how the index is.`)}}
- sv={bags,far,saved,old,notes}}
-// Every place a recipe was found with a different page: other rows in this scan, and what is already saved
-function places(r){if(r.full||!r.p||r.ps)return[];const g=(sv.bags.get(bag(r.t))||[]).filter(x=>x.p&&!x.ps),at=[];for(const x of g){const o=at.find(y=>y.p===x.p);if(o){o.i.push(...x.i);o.rs.push(x)}else at.push({p:x.p,i:[...x.i],rs:[x]})}
- const s=g.map(x=>sv.old.get(key(revBook,x.t))).find(Boolean);if(s?.p&&!s.ps?.includes(r.p)&&!g.some(x=>x.over||x.q===s.p)&&!at.some(o=>o.p===s.p||o.p===s.q))at.push({p:s.p,i:[...s.i],rs:[],saved:s});return at.length>1?at:[]}
-function settleNew(i,pg){const r=rev[i],at=places(r);if(!at.length)return;const on=at.find(o=>o.p===pg),all=at.flatMap(o=>o.rs),keep=(on?.rs[0])||all[0],old=at.find(o=>o.saved)?.saved;for(const x of all)if(x!==keep){keep.i.push(...x.i);keep.al=[...(keep.al||[]),x.t,...(x.al||[])];keep.src=[...new Set([...(keep.src||[]),...(x.src||[])])]}
- if(old){keep.i.push(...old.i);keep.over=old.k}keep.i=neat(keep.i);if(pg==='both'){keep.ps=at.map(o=>o.p).sort((a,b)=>a-b);keep.p=keep.ps[0]}else keep.p=pg;keep.ed=true;rev=rev.filter(x=>x===keep||!all.includes(x));join();lg().recipes.pagesChosen=(L.recipes.pagesChosen||0)+1}
-function doubts(r){if(r.ok)return[];const o=[],add=(m,f,k)=>o.push({m,f,k});
- if(r.full){if(r.warn)add(r.warn,'','warn');if(unread(r.full))add(UNR,'q','unread');if(!r.full.ing.length)add('No ingredients found','ing','noing');if(!r.full.steps.length)add('No method found','steps','nosteps');return o}
- if(!r.p)add(NOP+', so it may not be a real recipe','p','nopage');if(places(r).length)add('Listed on more than one page','p','twice');
- if(sv.far.has(r))add(sv.far.get(r),'p','far');
- if(r.gap)add(GAP,'i','gap');if(!r.i.length)add(NOI,'i','noing');return o}
-// Each unreadable word, shown in its sentence. Tapping one goes to it in the text box
-function snips(fs){let o='';for(const[id,l]of fs){const v=(l||[]).join('\n');let n=0,at=-1;while((at=v.indexOf('[?]',at+1))>=0){const a=v.lastIndexOf('\n',at)+1,z=v.indexOf('\n',at),e=z<0?v.length:z,x=Math.max(a,at-45),y=Math.min(e,at+45);o+=`<button type="button" class="sn" data-j="${id}" data-n="${n++}">${x>a?'...':''}${esc(v.slice(x,at))}<mark>[?]</mark>${esc(v.slice(at+3,y))}${y<e?'...':''}</button>`}}return o}
-function jump(e){const b=e.target.closest('[data-j]');if(!b)return false;const t=$(b.dataset.j);let at=-1;for(let i=0;i<=+b.dataset.n;i++){const x=t.value.indexOf('[?]',at+1);if(x<0)break;at=x}t.focus();if(at>=0){t.setSelectionRange(at,at+3);const n=t.value.slice(0,at).length/Math.max(1,t.value.length);t.scrollTop=n*t.scrollHeight-t.clientHeight/2}t.scrollIntoView({block:'center'});return true}
-// ----- index pages: which were read, in what order, and what is missing
-const oldIdx=b=>batches.filter(x=>x.book===b).flatMap(x=>(x.idx||[]).map((g,i)=>({...g,id:x.id+'-'+i,saved:true})));
-const span=a=>{const r=[];for(const n of a){const l=r[r.length-1];l&&n===l[1]+1?l[1]=n:r.push([n,n])}const t=r.map(([a,b])=>a===b?''+a:a+'-'+b);return t.length>1?t.slice(0,-1).join(', ')+' and '+t[t.length-1]:t[0]||''};
-function absent(a){const miss=[],jumps=[];for(const k of['index','contents']){const n=[...new Set(a.filter(g=>(g.kind==='contents')===(k==='contents')).flatMap(g=>g.n))].sort((x,y)=>x-y);for(let i=1;i<n.length;i++){const d=n[i]-n[i-1];if(d>11)jumps.push([n[i-1],n[i]]);else for(let x=n[i-1]+1;x<n[i];x++)miss.push(x)}}return{miss:miss.sort((x,y)=>x-y),jumps}}
-// A picture without a number, filmed between two that have them, can be worked out
-function infer(){got.sort((a,b)=>a.id-b.id);got.forEach((g,i)=>{if(g.n.length||g.set)return;const same=x=>x&&x.fid&&x.fid===g.fid&&x.n.length&&x.kind===g.kind?x:null,p=same(got[i-1]),q=same(got[i+1]);let a=0;if(p&&q&&q.n[0]-p.n[p.n.length-1]-1===g.c)a=p.n[p.n.length-1]+1;else if(!i&&q&&q.n[0]>g.c)a=q.n[0]-g.c;if(a){g.n=g.c>1?[a,a+1]:[a];g.inf=true}});
- // Or by where it falls in the alphabet, if the gap is just the right size
- for(const g of got){if(g.n.length||g.set||g.kind==='contents'||!g.from||!g.to)continue;const N=[...oldIdx(revBook),...got].filter(x=>x.n.length&&x.kind!=='contents'&&x.from&&x.to).sort((x,y)=>x.n[0]-y.n[0]);for(let i=1;i<N.length;i++){const p=N[i-1],q=N[i],a=p.n[p.n.length-1]+1;if(q.n[0]-a===g.c&&ph(p.to)<=ph(g.from)&&ph(g.to)<=ph(q.from)){g.n=g.c>1?[a,a+1]:[a];g.inf=true;break}}}}
-function inOrder(){const a=[...oldIdx(revBook),...got],num=a.filter(g=>g.n.length);if(num.length)return num.map((g,i)=>[g,i]).sort((x,y)=>x[0].n[0]-y[0].n[0]||x[1]-y[1]).map(x=>x[0]);return byLetter(a).list}
-// No page numbers: go by the alphabet, unless the pages overlap in a way that can't be right. Then keep the order they came in and ask
-function byLetter(a){if(a.length<2)return{list:a,how:'one'};if(ord&&a.every(g=>ord.includes(g.id)))return{list:[...a].sort((x,y)=>ord.indexOf(x.id)-ord.indexOf(y.id)),how:'hand'};
- if(a.some(g=>g.kind==='contents'||!g.from||!g.to))return{list:a,how:new Set(a.map(g=>g.k)).size>1?'ask':'film'};
- const l=[...a].sort((x,y)=>ph(x.from)<ph(y.from)?-1:ph(x.from)>ph(y.from)?1:ph(x.to)<ph(y.to)?-1:1),odd=l.some((g,i)=>ph(g.from)>ph(g.to)||i&&ph(l[i-1].to)>ph(g.from));return odd?{list:a,how:'ask'}:{list:l,how:l.some((g,i)=>g!==a[i])?'sorted':'fine'}}
-// Headings run on from one page to the next, whatever order the pictures came in. Returns ingredients to add to recipes saved earlier
-function join(){infer();for(const r of rev){if(r.add?.length)r.i=r.i.filter(x=>!r.add.includes(x));r.add=[];r.gap=false}
- const a=inOrder(),more=[],find=t=>{const k=ph(t);return rev.find(r=>ph(r.t)===k||(r.al||[]).some(x=>ph(x)===k))},old=batches.some(b=>b.book===revBook&&(b.recipes||[]).length>4),dup=(x,y)=>{if(x.n.length||y.n.length)return x.n.length===y.n.length&&x.n[0]===y.n[0]&&x.id!==y.id;const n=x.ts?.filter(t=>y.ts?.includes(t)).length||0;return n>3&&n>=Math.min(x.ts.length,y.ts.length)*.9};
- a.forEach((g,i)=>{if(!g.first.length)return;let j=i-1;while(j>=0&&dup(a[j],g))j--;let c=a[j];if(c&&c.n.length&&g.n.length&&![0,1].includes(g.n[0]-c.n[c.n.length-1]))c=null;
-  if(c){if(c.last)for(const t of g.first){const r=g.saved?null:find(t);if(r){if(!r.i.some(x=>ph(x)===ph(c.last))){r.i.push(c.last);r.add.push(c.last)}}else if(g.saved&&!c.saved){const o=recs.find(x=>x.k===key(revBook,t));if(o)more.push({t:o.t,p:o.p,i:[c.last],fix:true})}}}
-  else if(!g.saved&&(i>0||old))for(const t of g.first){const r=find(t);if(r)r.gap=true}});
- for(const g of got)if(!a.includes(g))for(const t of g.first){const r=find(t);if(r)r.gap=true}return more}
-function azNotes(a){if(!a.length||a.some(g=>g.kind==='contents'||!g.from||!g.to))return[];const l=x=>ph(x)[0]||'',f=a.map(g=>[l(g.from),l(g.to)]).filter(x=>/[a-z]/.test(x[0])&&/[a-z]/.test(x[1])),o=[];if(!f.length)return o;const lo=f.map(x=>x[0]).sort()[0],hi=f.map(x=>x[1]).sort().pop(),up=x=>x.toUpperCase();
- if(lo>'c')o.push(`The index starts at ${up(lo)}, so the first page may be missing.`);if(hi<'t')o.push(`The index stops at ${up(hi)}, so the last page may be missing.`);
- if(!a.some(g=>g.n.length)){f.sort();let e=f[0][1];for(const x of f.slice(1)){if(x[0].charCodeAt(0)-e.charCodeAt(0)>2)o.push(`Nothing between ${up(e)} and ${up(x[0])}, so a page may be missing.`);if(x[1]>e)e=x[1]}}return o}
-function drawPages(){const box=$('pgs');box.hidden=!got.length;if(!got.length)return;const a=[...oldIdx(revBook),...got],num=[...new Set(a.flatMap(g=>g.n))].sort((x,y)=>x-y),{miss,jumps}=absent(a),un=num.length?got.filter(g=>!g.n.length):[],az=num.length?null:byLetter(a),mv=az&&a.length>1,cards=mv?az.list:got,notes=[...azNotes(a),...sv.notes,...jumps.map(([x,y])=>`The page numbers jump from ${x} to ${y}. If one was misread, correct it below.`)];
- lg().index={pages:num,missing:miss,unnumbered:got.filter(g=>!g.n.length).length,workedOut:got.filter(g=>g.inf).length,second:L.index.second||null,notes:notes.length,order:az?az.how:'numbers'};
- box.innerHTML=`<p>${num.length?`<b>Index ${num.length>1?'pages':'page'} ${span(num)} read.</b>${miss.length||un.length||jumps.length?'':' None missing in between.'}`:`<b>${got.length} index ${got.length>1?'pictures':'picture'} read.</b> ${{sorted:'No page numbers on this index, so the pictures have been put in A to Z order.',fine:'No page numbers on this index, but the pictures are in A to Z order.',hand:'In the order you chose.',one:'No page number on it.'}[az.how]||(az.how==='film'?'There are no page numbers or A to Z order to go by, so the pictures are in the order you added them.':'No page numbers on this index.')}${notes.length||!['sorted','fine'].includes(az.how)?'':' Nothing looks missing.'}`}</p>${az?.how==='ask'?'<p class="bad1">Is this the right order?</p><p>The alphabet does not settle it. Use the arrows to put the pages in book order, so ingredients that run over a page join up.</p>':''}${found2.length?`<p>Found ${span(found2)} by looking at the video again.</p>`:''}${miss.length&&!busy?`<p class="bad1">Missing ${miss.length>1?'pages':'page'} ${span(miss)}</p><p>Take a photo and add it here. Any order is fine, and you can save first and add it later.</p><button data-ph>Add a photo</button>`:''}${notes.map(n=>`<p>${esc(n)}</p>`).join('')}${un.length?`<p class="bad1">${un.length===1?'One picture has':un.length+' pictures have'} no page number. Type it in below if you know it.</p>`:''}<details${un.length||az?.how==='ask'||az?.how==='hand'||box.querySelector('details')?.open?' open':''}><summary>${mv?'Page order':'Page numbers'}</summary><div class="pn">${cards.map((g,i)=>`<div>${mv?`<p class="sm"><b>${i+1}.</b> ${esc(g.from&&g.to?g.from+' to '+g.to:'Page '+(i+1))}${g.saved?' (saved earlier)':''}</p>`:''}${thumbs([g.id])}${mv?`<div class="mv"><button data-o="${esc(g.id)}" data-d="-1" aria-label="Move page ${i+1} earlier"${i?'':' disabled'}>←</button><button data-o="${esc(g.id)}" data-d="1" aria-label="Move page ${i+1} later"${i<cards.length-1?'':' disabled'}>→</button></div>`:''}${g.saved?'':`<input data-pg="${g.id}" inputmode="text" aria-label="Page numbers of this picture" placeholder="${mv?'Page, if known':'262-263'}" value="${esc(g.n.length?span(g.n).replace(' and ',', '):'')}">`}</div>`).join('')}</div></details>`}
-$('pgs').onclick=e=>{if(e.target.closest('[data-ph]')){insNext=null;$('files').click();return}const o=e.target.closest('[data-o]');if(o&&!busy){const l=inOrder().map(g=>g.id),i=l.findIndex(x=>String(x)===o.dataset.o),j=i+ +o.dataset.d;if(l[j]!=null){[l[i],l[j]]=[l[j],l[i]];ord=l;join();drawRev();$('pgs').querySelector(`[data-o="${o.dataset.o}"][data-d="${o.dataset.d}"]`)?.focus()}return}peek(e)};
-$('pgs').onchange=e=>{const g=got.find(x=>x.id===+e.target.dataset.pg);if(!g||busy)return;const m=e.target.value.match(/\d+/g)?.map(Number)||[];g.n=m.length>1?[m[0],m[1]].sort((a,b)=>a-b):m;g.set=true;g.inf=false;join();drawRev()};
-const thumbs=ids=>{const l=(ids||[]).filter(i=>pics.has(i));return l.length?`<div class="th">${l.map(i=>`<button data-z="${i}" aria-label="Enlarge the picture"><img src="${pics.get(i).url}" alt="The picture this came from"></button>`).join('')}</div>`:''},peek=e=>{const b=e.target.closest('[data-z]');if(b)zoom(pics.get(+b.dataset.z));return!!b};
-function letGo(){for(const t of pics.values())URL.revokeObjectURL(t.url);pics.clear();if(!tray.length)films.clear();got=[];ord=null;found2=[];extra=0;fineOpen=false}
-$('read').onclick=async()=>{const b=bk($('bk').value);if(!b&&tray.length)$('st').textContent='Tap a book on the shelf first, or add a new one.';if(!b||!sample||!tray.length||busy)return;if(rev.length&&revBook!==b.id){$('st').textContent='Save or discard the recipes below before starting another book.';return}
- revBook=b.id;busy=true;const my=ctl=new AbortController,W1=whole,k=per(),jobs=[],began=Date.now();for(let i=0;i<tray.length;i+=k)jobs.push(tray.slice(i,i+k));
- Object.assign(lg(),{book:b.id,mode:W1?(isH(b)?'hand':'cards'):'index'});
- $('stop').hidden=false;$('files').disabled=$('bk').disabled=$('per').disabled=true;drawTray();drawRev();let total=jobs.length,done=0,msg='',halt=false;
- const say=()=>$('st').textContent=`Read ${done} of ${total}. ${rev.length} recipes found so far. Keep this page open, and you can check them once every picture is read.`;say();
- const addR=r=>{const o=rev.filter(y=>ph(y.t)===ph(r.t)||(y.al||[]).some(a=>ph(a)===ph(r.t))).find(o=>r.full||!o.p||!r.p||o.p===r.p||o.p===r.q||o.q===r.p);if(!o){rev.push(r);return}o.p=o.p||r.p;o.full=o.full||r.full;o.src=[...new Set([...(o.src||[]),...r.src])];for(const y of r.i)if(!o.i.includes(y))o.i.push(y)};
- const arr=x=>Array.isArray(x)?x.map(String).filter(Boolean):[];
- const read=async(jobs,want)=>{let next=0;const work=async()=>{while(next<jobs.length&&!halt){const j=jobs[next++];try{let im=[];for(const t of j)im.push(...await halves(t.blob));if(im.length>maxI)im=j.map(t=>t.blob).slice(0,maxI);
-   lg().read.sent+=j.length;const d=await askJ(W1?(isH(b)?'hand':'cards'):'index',W1?W(b.full,k):P(b.full),{images:im,signal:my.signal}),src=j.map(t=>t.id);L.read.ok+=j.length;L.model=usedAI;
-   if(!W1){const q=(Array.isArray(d?.pages)?d.pages:[]).slice(0,2).map(x=>parseInt(x)||0);if(q.length>1){if(q[0]&&!q[1])q[1]=q[0]+1;else if(q[1]>1&&!q[0])q[0]=q[1]-1}const n=[...new Set(q.filter(Boolean))].sort((x,y)=>x-y);
-    if(want&&!n.some(x=>want.includes(x))){for(const t of j)URL.revokeObjectURL(t.url);continue}
-    got=got.filter(g=>g.id!==src[0]);got.push({id:src[0],k:j[0].k,fid:j[0].fid||'',n,c:q.length||1,kind:d?.kind==='contents'?'contents':'index',first:arr(d?.first),last:String(d?.last||''),from:String(d?.from||''),to:String(d?.to||''),ts:(Array.isArray(d?.recipes)?d.recipes:[]).map(x=>ph(x?.[0]||''))});if(want)found2=[...new Set([...found2,...n.filter(x=>want.includes(x))])].sort((x,y)=>x-y);
-    for(const x of Array.isArray(d?.refs)?d.refs:[])if(Array.isArray(x)&&x[0])revRefs[String(x[0])]=[...new Set([...(revRefs[String(x[0])]||[]),...arr(x[1])])]}
-   for(const x of Array.isArray(d)?d:Array.isArray(d?.recipes)?d.recipes:[]){if(W1){if(x&&x.title)addR({t:String(x.title),p:'',i:arr(x.key),src,full:{serves:String(x.serves||''),time:String(x.time||''),ing:arr(x.ingredients),steps:arr(x.steps),by:String(x.by||''),tip:String(x.tips||'')},warn:String(x.check||'')})}else if(Array.isArray(x)&&x[0])addR({t:String(x[0]),p:String(x[1]??''),i:arr(x[2]),q:String(x[3]??''),src})}
-   for(const t of j)pics.set(t.id,t);tray=tray.filter(t=>!j.includes(t));if(!want){done++;say()}}
-  catch(e){const c=e.code||'other';lg().read.failed[c]=(L.read.failed[c]||0)+1;if(!want){for(const t of j)t.bad=c!=='cancelled';msg=c==='cancelled'?'Stopped. The pages left are still here.':errs[c]||'Claude could not read some pages. They are marked so you can try again.'}if(!['invalid_json','image_rejected','empty_completion','upstream_error'].includes(c))halt=true}drawRev();drawTray()}};await Promise.all([work(),work()])};
- await read(jobs);
- // Pages missing between two that came from the same video: look at that stretch again, and read at most 4 more pictures per book
- if(!W1&&!halt&&got.length){infer();const{miss}=absent([...oldIdx(revBook),...got]),runs=[];for(const n of miss){const l=runs[runs.length-1];l&&n===l[l.length-1]+1?l.push(n):runs.push([n])}const sec={stretches:0,sent:0,found:0};
-  for(const r of runs){if(my.signal.aborted||halt||extra>=4)break;const A=got.find(g=>g.n.includes(r[0]-1)),B=got.find(g=>g.n.includes(r[r.length-1]+1)),a=A&&pics.get(A.id),z=B&&pics.get(B.id);if(!a?.e||!z?.e||a.fid!==z.fid||!films.has(a.fid))continue;
-   sec.stretches++;let more=[];try{more=await film(films.get(a.fid),()=>my.signal.aborted,[],second(a,z,Math.min(4-extra,Math.ceil(r.length/Math.max(A.c,B.c)))),'jump')||[]}catch{}extra+=more.length;sec.sent+=more.length;if(!more.length)continue;
-   $('st').textContent='Reading what the second look found';await read(more.map(m=>[{id:++tid,url:URL.createObjectURL(m.blob),k:a.k,fid:a.fid,...m}]),r)}
-  sec.found=found2.length;if(sec.stretches)lg().index.second=sec}
- tidy();if(!W1)join();for(const r of rev)r.i=neat(r.i);busy=false;$('stop').hidden=true;$('files').disabled=$('bk').disabled=$('per').disabled=false;drawRev();drawTray();const nd=todoNow().o.length,why={};for(const r of rev)for(const x of doubts(r))why[x.k]=(why[x.k]||0)+1;
- L.read.secs+=Math.round((Date.now()-began)/1000);L.recipes={removed:0,...L.recipes,found:rev.length,flagged:nd,why};flush();
- $('st').textContent=(msg?msg+' ':'')+(rev.length?`Found ${rev.length} ${rev.length===1?'recipe':'recipes'}${done?', read by '+L.model:''}. ${nd?nd+' to look at below, then save.':'Save them below.'}`:msg?'':'No recipes found in those pictures.')};
-$('stop').onclick=()=>ctl?.abort();
-const why2=r=>{const d=doubts(r),i=rev.indexOf(r);return d.length?d.map(x=>`<b>${esc(x.m)}</b>`).join('')+(r.full?snips([['g'+i,r.full.ing],['s'+i,r.full.steps]]):''):'<b class="okd">Sorted</b>'};
-// Nothing is checked or shown until every picture is read, as a page still being read would look like a missing one
-// A clash is one thing to settle, however many rows it covers
-function todoNow(){const seen=new Set,o=[];rev.forEach((r,i)=>{if(seen.has(r))return;const at=places(r);for(const x of at.flatMap(p=>p.rs))seen.add(x);if(at.length||doubts(r).length)o.push([r,i,at])});return{o,seen}}
-function drawRev(){$('rev').hidden=busy||!rev.length&&!got.length;if(busy)return;survey();drawPages();const{o:nd,seen}=todoNow(),ok=[];rev.forEach((r,i)=>{if(!seen.has(r)&&!doubts(r).length)ok.push([r,i])});const dup=rev.filter(r=>sv.saved.has(key(revBook,r.t))).length;
- $('rh').textContent=`${rev.length} ${rev.length===1?'recipe':'recipes'} from ${bk(revBook)?.full||''}`;const full=(r,i,l)=>r.full?`${l?`<label for="g${i}">Ingredients in full</label>`:''}<textarea id="g${i}" data-f="ing" data-i="${i}" rows="6" aria-label="Full ingredients"${l&&/\[\?\]/.test(r.full.ing.join())?' class="pr"':''}>${esc(r.full.ing.join('\n'))}</textarea>${l?`<label for="s${i}">Method</label>`:''}<textarea id="s${i}" data-f="steps" data-i="${i}" rows="8" aria-label="Method"${l&&/\[\?\]/.test(r.full.steps.join())?' class="pr"':''}>${esc(r.full.steps.join('\n'))}</textarea>`:'';
- $('rows').innerHTML=(dup?`<p style="margin-top:12px">${dup} of these ${dup===1?'is':'are'} already in the book and will be merged, not added twice.</p>`:'')+(nd.length?`<h3>${nd.length} ${nd.length===1?'needs':'need'} a look</h3>`+nd.map(([r,i,at])=>{if(at.length)return`<div class="card"><div class="ct">${thumbs([...new Set(at.flatMap(o=>o.rs).flatMap(x=>x.src||[]))])}<div class="cd"><strong>${esc(r.t)}</strong><br>Listed on pages ${esc(span(at.map(o=>+o.p||o.p).sort((a,b)=>a-b)))}</div></div><div>${choices(at,revBook,r.t,`data-gr="${i}"`)}</div></div>`;const f=new Set(doubts(r).map(x=>x.f)),c=x=>f.has(x)?' pr':'';return`<div class="card"><div class="ct">${thumbs(r.src)}<div class="cd" id="d${i}">${why2(r)}</div></div><label class="f1" for="t${i}">Recipe</label>${r.full?'':`<label class="f2" for="p${i}">Page</label>`}<input id="t${i}" class="${r.full?'':'f1'}" data-f="t" data-i="${i}" value="${esc(r.t)}">${r.full?'':`<input id="p${i}" class="f2${c('p')}" data-f="p" data-i="${i}" value="${esc(r.p)}">`}<label for="i${i}">${r.full?'Ingredients to search by':'Ingredients'}</label><input id="i${i}" class="${c('i')}" data-f="i" data-i="${i}" value="${esc(r.i.join(', '))}">${full(r,i,true)}<div class="b"><button data-ok="${i}">Looks right</button><button class="pl" data-x="${i}">Remove this recipe</button></div></div>`}).join(''):'')
- +(ok.length?`<details id="fw"${fineOpen?' open':''}><summary>${nd.length?ok.length+(ok.length===1?' looks':' look')+' fine':ok.length===1?'It looks fine':'All '+ok.length+' look fine'}</summary>${ok.map(([r,i])=>`<div class="row"><input id="t${i}" data-f="t" data-i="${i}" aria-label="Recipe" value="${esc(r.t)}"><input id="p${i}" data-f="p" data-i="${i}" aria-label="Page" value="${esc(r.p)}"><button data-x="${i}" aria-label="Remove ${esc(r.t)}">×</button><input id="i${i}" class="in" data-f="i" data-i="${i}" aria-label="Ingredients" placeholder="Ingredients" value="${esc(r.i.join(', '))}">${full(r,i)}</div>`).join('')}</details>`:'');
- $('save').hidden=!rev.length;$('save').textContent=nd.length?`Save all ${rev.length}, keep ${nd.length} flagged`:'Save these recipes';if($('fw'))$('fw').ontoggle=()=>fineOpen=$('fw').open;fin()}
-$('rows').oninput=e=>{const d=e.target.dataset;const r=rev[d.i];if(!r)return;r.ed=true;if(d.f==='ing'||d.f==='steps')r.full[d.f]=lines(e.target.value);else r[d.f]=d.f==='i'?list(e.target.value):e.target.value.trim();survey();const x=$('d'+d.i);if(x)x.innerHTML=why2(r)};
-$('rows').onclick=e=>{if(jump(e)||peek(e))return;const c=e.target.closest('[data-gr]');if(c&&!busy){settleNew(+c.dataset.gr,c.dataset.pg);drawRev();($('rows').querySelector('.card button:not([data-z])')||$('save')).focus({preventScroll:true});return}const{x,ok}=e.target.dataset;if(busy)return;if(x){rev.splice(+x,1);lg().recipes.removed=(L.recipes.removed||0)+1;drawRev()}if(ok){rev[+ok].ok=true;lg().recipes.cleared=(L.recipes.cleared||0)+1;drawRev();($('rows').querySelector('.card input')||$('save')).focus({preventScroll:true})}};
-const finish=how=>{if(L){L.outcome=how;flush();L=null}letGo()};
-$('bin').onclick=()=>{if(busy)return;finish('discarded');rev=[];revRefs={};drawRev();$('st').textContent='Discarded.'};
-$('save').onclick=async()=>{if(!db)return;if(busy){$('st').textContent='Still reading. Save once it has finished.';$('st').scrollIntoView({block:'center'});return}$('save').disabled=true;rev=rev.filter(r=>r.t.trim());survey();const tot=rev.length,more=got.length?join():[],rs=rev.map(r=>{const d=doubts(r).filter(x=>x.k!=='twice').map(x=>x.m),o={t:r.t,p:r.p,i:r.i,q:r.q||''};if(r.ps)o.ps=r.ps;if(r.full)o.full=r.full;if(d.length||r.ok)o.look=d;return o}),nd=todoNow().o.length,all=[...rev],over=rev.filter(r=>r.over).map(r=>r.over),made=[];
- let idx=got.map(({n,first,last,from,to,kind,k})=>({n,first,last,from,to,kind,k:String(k)+'-'+(L?.at||Date.now())}));Object.assign(lg().recipes,{edited:rev.filter(r=>r.ed).length,saved:tot,savedFlagged:nd});
- try{const z=rs.some(r=>r.full)?20:300;let at=0;while(at<rs.length){const d={book:revBook,recipes:[...rs.slice(at,at+z),...(at?[]:more)],refs:revRefs,added:Date.now()};if(idx.length)d.idx=idx;made.push((await db.collection('batches').add(d)).id);revRefs={};idx=[];const gone=all.slice(at,at+z);at+=z;rev=rev.filter(r=>!gone.includes(r));got=[]}
-  for(const k of over)await strip(k,made);
-  finish('saved');rev=[];drawRev();$('st').textContent=`Saved ${tot} ${tot===1?'recipe':'recipes'}. ${nd?`${nd} still flagged, under "${NL}" at the top.`:'Ready to search.'}`}catch(x){$('st').textContent=why(x);drawRev()}$('save').disabled=false;$('st').scrollIntoView({block:'center'})};
-// backup
-const clean=({id,...d})=>d;let saver=null;
-$('dl').onclick=async()=>{if(!loaded)return;const n=new Date,day=[n.getFullYear(),n.getMonth()+1,n.getDate()].map(x=>String(x).padStart(2,'0')).join('-');
- try{await saver.save({filename:`shelf-life-backup-${day}.json`,data:JSON.stringify({app:'Shelf Life',version:1,saved:n.toISOString(),books:Object.fromEntries(books.map(b=>[b.id,clean(b)])),batches:Object.fromEntries(batches.map(b=>[b.id,clean(b)]))},null,1)});$('bo').textContent=`Backup made: ${books.length} books and ${recs.length} recipes.`}
- catch(e){$('bo').textContent=e.code==='declined'?'Backup cancelled.':e.code==='host_unavailable'?'This app cannot save files. Open the page in a browser to download the backup.':'The backup did not download. Try again in a minute.'}};
-$('rs').onclick=()=>$('rf').click();
-$('rf').onchange=async()=>{const f=$('rf').files[0];$('rf').value='';if(!f||!loaded)return;let d;try{d=JSON.parse(await f.text());if(!['Shelf Life','Use it up'].includes(d.app)||!d.books||!d.batches)throw 0}catch{$('bo').textContent='That is not a backup from this page.';return}
- $('rs').disabled=true;let n=0,c={books:new Set(books.map(b=>b.id)),batches:new Set(batches.map(b=>b.id))};
- try{for(const k of['books','batches'])for(const[i,v]of Object.entries(d[k])){if(c[k].has(i)||!/^[\w.~:@+-]+$/.test(i)||!v||typeof v!=='object')continue;await db.doc(k+'/'+i).set(v);$('bo').textContent=`Restoring: ${++n} added`;await nap(120)}$('bo').textContent=n?'Restored. Everything missing is back.':'Nothing was missing, so nothing changed.'}catch(x){$('bo').textContent=why(x)}$('rs').disabled=false};
-// ideas
-$('ask').onsubmit=async e=>{e.preventDefault();const c=found().filter(x=>!pick||x.r.book===pick).slice(0,30);$('askb').disabled=true;$('out').innerHTML='<p style="margin-top:12px">Thinking...</p>';
- try{const d=await askJ('ideas',`Two people at home want to use up: ${chips.join(', ')}. ${$('mood').value?'They also said: '+$('mood').value+'. ':''}UK kitchen.
-Recipes from their own cookbooks that match, numbered:
-${c.map((x,i)=>`${i+1}. ${x.r.t} (${bk(x.r.book).full}; known ingredients: ${x.r.i.join(', ')||'not listed'})`).join('\n')||'none'}
-Pick up to 3 that best use things up, using only the numbers above, and suggest 1 or 2 simple ideas of your own not from the books. You only know the titles and listed ingredients, so don't claim details of a recipe.
-Reply with only JSON: {"picks":[{"n":1,"why":"one short sentence"}],"own":[{"title":"","how":"one or two sentences"}]}`);
-  const ps=(d.picks||[]).filter(p=>c[p.n-1]);$('out').innerHTML=(ps.length?'<h3 style="margin-top:18px">From your books</h3><ul>'+ps.map(p=>{const r=c[p.n-1].r;return`<li><b>${esc(r.t)}</b>, ${esc(bk(r.book).full)}${r.p?' p.'+esc(pgs(r)):''}<br>${esc(p.why)}</li>`}).join('')+'</ul>':'')+((d.own||[]).length?'<h3 style="margin-top:18px">Claude\'s own ideas</h3><ul>'+d.own.map(o=>`<li><b>${esc(o.title)}</b><br>${esc(o.how)}</li>`).join('')+'</ul>':'')+`<p class="soft sm">Suggested by ${esc(usedAI)}.</p>`}
- catch(x){$('out').textContent=errs[x.code]&&x.code!=='invalid_json'?errs[x.code]:'No ideas came back. Try again.';if(x.code==='not_granted')$('out').textContent='Ideas need your permission to use Claude.'}$('askb').disabled=false};
-function boot(s){chips=s.chips||[];meth=M[s.meth]?s.meth:'Anything';rev=s.rev||[];revBook=s.revBook||'';revRefs=s.revRefs||{};got=s.got||[];ord=s.ord||null;found2=s.found2||[];L=s.L||null;more1=s.more1||'';tid=Math.max(0,...got.map(g=>g.id),...rev.flatMap(r=>r.src||[]));draw();go()}
-async function go(){const cl=window.claude;if(!cl?.use){$('head').textContent='Open this page in Claude to see your books';return}
- cl.use('sample').then(async s=>{sample=s;const l=s&&await s.limits().catch(()=>null);$('ph').hidden=!l?.images;maxI=l?.images?.maxCount||1;if(!l?.images)$('st').textContent='Reading photos and video is not available here, but you can still type recipes in.';draw()});
- const t=setTimeout(()=>{if(!loaded)$('head').textContent='Still trying to reach your recipes'},10000);
- cl.use('downloads').then(d=>{saver=d;$('dl').hidden=!d});
- db=await cl.use('db');$('bu').hidden=!db;if(!db){clearTimeout(t);$('head').textContent='Sign in to Claude to see the recipes';return}
- let a=false,b=false;const ok=()=>{if(a&&b){clearTimeout(t);loaded=true}fresh();if((rev.length||got.length)&&!$('rows').contains(document.activeElement))drawRev()},bad=()=>{clearTimeout(t);$('head').textContent='Lost the connection to your recipes';$('sub').textContent='Reload the page to try again.'};
- db.collection('books').onSnapshot(s=>{books=s.docs.map(d=>({...d.data(),id:d.id})).sort((x,y)=>x.order-y.order);a=true;ok()},bad);
- db.collection('batches').onSnapshot(s=>{batches=s.docs.map(d=>({...d.data(),id:d.id}));b=true;ok()},bad)}
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({chips,meth,rev,revBook,revRefs,got,ord,found2,L,more1}));hot?.ready?hot.ready(d=>boot(d||{})):boot(hot?.data||{});
-}
-</script></body></html>
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <title>Shelf Life</title>
+    <link rel="artifact-thumbnail" href="thumb.png" />
+    <meta
+      name="claude:search"
+      content="Shelf Life is a household recipe finder for a shelf of cookbooks. Its logo is a carrot standing between book spines. Type the ingredients that need using up and it shows which recipes use them, with the book and page number, on a drawn shelf of coloured book spines. People add new books, and add recipes by filming or photographing index pages or whole recipe cards, open saved recipes in full, and can ask Claude for meal ideas. Also called a cookbook index, leftovers finder or fridge search."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Rubik:wght@400;500;700&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header id="top">
+      <div class="w">
+        <div id="brand">
+          <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+            <path d="M5 17h11v37H5z" fill="#e0447f" />
+            <path d="M5 22h11v3H5zM5 46h11v3H5z" fill="#fff" opacity=".55" />
+            <path d="M17 11h11v43H17z" fill="#ffcb2e" />
+            <path d="M20 17h5v20h-5z" fill="#0b4d4d" />
+            <path
+              d="M38 21C36 13 32 10 30 9c1 4 3 9 6 12zM39 20c-1-8 0-13 2-17 3 5 3 11 0 17zM41 21c2-6 6-9 10-10-1 5-4 9-8 11z"
+              fill="#8fd16a"
+            />
+            <path d="M31 24c0-4 4-5 9-5s9 1 9 5c0 9-5 23-9 30-4-7-9-21-9-30z" fill="#ff8a2b" />
+            <path d="M40 19c5 0 9 1 9 5 0 9-5 23-9 30 2-10 3-24 0-35z" fill="#e96f14" />
+            <path
+              d="M32 29h6M43 35h4M35 41h4"
+              stroke="#b9500a"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+            <path d="m50.500 19.500 8.700 1.800-6.900 32.700h-8.800z" fill="#cfe9e4" />
+            <path d="m49.700 25 8.600 1.800-.6 2.900-8.600-1.800z" fill="#0b4d4d" opacity=".6" />
+            <path d="M1 54h62v6H1z" fill="#a96a35" />
+            <path d="M1 54h62v2H1z" fill="#d59a5e" /></svg
+          ><b>Shelf Life</b
+          ><span id="stamp" aria-hidden="true">Best before<strong id="sd8"></strong></span>
+        </div>
+        <h1>What needs using up?</h1>
+        <form id="find">
+          <input
+            id="q"
+            autocomplete="off"
+            enterkeyhint="search"
+            aria-label="Ingredient"
+            placeholder="Courgette, feta, half a tin of coconut milk"
+          /><button class="go">Add</button>
+        </form>
+        <div id="chips"></div>
+        <div id="quick"></div>
+        <div id="shelf" aria-label="Your recipe books"></div>
+      </div>
+      <div id="plank"></div>
+    </header>
+    <main class="w">
+      <div id="meth" role="group" aria-label="Type of book"></div>
+      <h2 id="head">Loading your books</h2>
+      <p id="sub" class="soft"></p>
+      <div id="bb" hidden></div>
+      <section id="ideas" hidden>
+        <h3>Not sure what to pick?</h3>
+        <p class="soft sm">
+          Claude chooses from the matches below, and can suggest something off-book.
+        </p>
+        <form id="ask">
+          <input
+            id="mood"
+            aria-label="Anything else to know"
+            placeholder="Something quick, no oven, feeds two"
+          /><button class="go" id="askb">Get ideas</button>
+        </form>
+        <div id="out" aria-live="polite"></div>
+      </section>
+      <div id="res"></div>
+      <button id="more" hidden>Show more</button>
+    </main>
+    <section id="add">
+      <div class="w g">
+        <div>
+          <h2>Add recipes from a book</h2>
+          <div class="seg" role="group" aria-label="What you are adding">
+            <button id="mi" aria-pressed="true">Index pages</button
+            ><button id="mw" aria-pressed="false">Whole recipes</button>
+          </div>
+          <div id="hi">
+            <p>Film the index in one go with your phone camera, then choose the video here.</p>
+            <ol>
+              <li>
+                Turn your phone sideways to film two facing pages at once, or film one page at a
+                time.
+              </li>
+              <li>Keep a little table showing above and below, so no lines are cut off.</li>
+              <li>Hold still for two or three seconds before each turn.</li>
+              <li>If a page is missed, add a photo of it in any order, even after saving.</li>
+            </ol>
+          </div>
+          <div id="hw" hidden>
+            <p>
+              For Gousto cards and family recipes. Claude copies out the ingredients and method, so
+              the recipe opens here in full.
+            </p>
+            <ol>
+              <li>Film or photograph the cards in order.</li>
+              <li>Say if each recipe has one side or two.</li>
+              <li>If a side is missed, tap + on the picture before it to add a photo there.</li>
+              <li>Check handwriting closely. Unclear words show as [?].</li>
+            </ol>
+          </div>
+          <div class="bar"><i id="pb" style="width: 0"></i></div>
+          <p id="pt" class="sm"></p>
+        </div>
+        <div>
+          <label for="bk" style="margin-top: 0">Book</label
+          ><select id="bk"></select>
+          <p id="bn" class="sm" style="margin-top: 6px"></p>
+          <p>
+            <button class="pl" id="nb">Add a new book</button>
+            <button class="pl" id="xb">Edit this book</button>
+          </p>
+          <div id="ph">
+            <div id="sd" hidden>
+              <label for="per">Pictures per recipe</label
+              ><select id="per">
+                <option value="1">1 - a single page or side</option>
+                <option value="2">2 - front and back</option>
+              </select>
+            </div>
+            <label for="files">Video or photos</label
+            ><input id="files" type="file" accept="video/*,image/*" multiple />
+            <div id="vh" hidden></div>
+            <p id="tw" class="sm" style="margin-top: 10px; font-weight: 700" hidden></p>
+            <div id="tray"></div>
+          </div>
+          <p id="gp" class="sm" style="margin-top: 12px; font-weight: 700" hidden></p>
+          <p id="st" aria-live="polite" style="margin: 12px 0"></p>
+          <button id="read" hidden></button> <button id="retry" hidden>Try that video again</button>
+          <button id="stop" hidden>Stop</button>
+          <button class="pl" id="one">Type one in instead</button>
+          <button class="pl" id="fin"></button>
+        </div>
+      </div>
+      <div class="w" id="rev" hidden>
+        <h2 style="margin: 24px 0 10px" id="rh"></h2>
+        <div id="pgs" class="pb" hidden></div>
+        <div id="rows"></div>
+        <p style="margin-top: 14px">
+          <button id="save">Save these recipes</button> <button class="pl" id="bin">Discard</button>
+        </p>
+      </div>
+    </section>
+    <section id="wl" class="w">
+      <details>
+        <summary>Check what a search covers</summary>
+        <form id="wf">
+          <input id="wq" aria-label="Word to check" placeholder="cheese" /><button class="go">
+            Check
+          </button>
+        </form>
+        <p id="wo" aria-live="polite"></p>
+        <h3 style="margin-top: 24px">Added for home cooking</h3>
+        <p class="soft sm" style="margin-top: 6px">
+          These fill gaps in the open list. Searching the word in bold also finds the rest.
+        </p>
+        <div id="mt"></div>
+        <p class="soft sm" style="margin-top: 18px">
+          Food groupings use data from
+          <a href="https://world.openfoodfacts.org">Open Food Facts</a>, adapted and available under
+          the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>.
+        </p>
+      </details>
+      <div
+        id="bu"
+        hidden
+        style="margin-top: 22px; border-top: 1px solid var(--line); padding-top: 20px"
+      >
+        <h2 style="font-size: 20px">Backup</h2>
+        <p class="soft sm" style="margin: 6px 0 12px">
+          Saves every book and recipe to a file. Restoring adds back anything missing and leaves
+          everything else alone.
+        </p>
+        <button id="dl" hidden>Download a backup</button>
+        <button id="rs">Restore from a backup</button
+        ><input
+          id="rf"
+          type="file"
+          accept=".json,application/json"
+          hidden
+          aria-label="Backup file"
+        />
+        <p id="bo" class="sm" aria-live="polite" style="margin-top: 10px"></p>
+        <p class="soft sm" style="margin-top: 14px">
+          Each scan also saves a short log to help fix problems later: how many pictures were found,
+          removed and read, page numbers, and any errors. It never includes pictures.
+        </p>
+      </div>
+    </section>
+    <dialog id="dlg">
+      <form id="ef" method="dialog">
+        <h2 id="eh">Edit recipe</h2>
+        <div id="en" class="nb" hidden></div>
+        <label
+          id="el"
+          hidden
+          style="display: flex; gap: 10px; align-items: center; min-height: 44px"
+          ><input type="checkbox" id="ek" /> Nothing is wrong, remove the flag</label
+        ><label for="eb">Book</label
+        ><select id="eb"></select
+        ><label for="et">Recipe</label><input id="et" required /><label for="ep">Page</label
+        ><input id="ep" inputmode="numeric" /><label for="ei"
+          >Ingredients, separated by commas</label
+        ><textarea id="ei" rows="3"></textarea
+        ><label for="ef1">Full ingredients, one per line (optional)</label
+        ><textarea id="ef1" rows="3"></textarea
+        ><label for="ef2">Method, one step per line (optional)</label
+        ><textarea id="ef2" rows="3"></textarea><label for="ef3">Created by (optional)</label
+        ><input id="ef3" maxlength="200" /><label for="ef4">Tips (optional)</label
+        ><input id="ef4" maxlength="500" />
+        <p id="em" class="sm" role="alert"></p>
+        <div class="b">
+          <button class="go" id="es">Save</button><button type="button" id="ec">Cancel</button
+          ><button type="button" id="ed">Delete</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="pd">
+      <div id="pz"><img id="pi" alt="Captured page, enlarged" /></div>
+      <div class="b">
+        <button id="pc" class="go">Close</button><button id="pr">Remove this picture</button>
+      </div>
+    </dialog>
+    <dialog id="bd">
+      <form id="bf">
+        <h2 id="bh"></h2>
+        <label for="b1">Title</label><input id="b1" required maxlength="120" /><label for="b2"
+          >Name on the spine (optional)</label
+        ><input id="b2" maxlength="24" placeholder="Short version for the shelf" /><label for="b5"
+          >Series (optional)</label
+        ><input id="b5" list="sl" maxlength="60" placeholder="Pinch of Nom" /><datalist
+          id="sl"
+        ></datalist
+        ><label for="b6">To do on this book (optional)</label
+        ><textarea
+          id="b6"
+          rows="3"
+          maxlength="300"
+          placeholder="Add the recipes on pages 40-52"
+        ></textarea
+        ><label for="b3">Type of cooking</label
+        ><select id="b3"></select
+        ><label for="b4">What it is</label
+        ><select id="b4">
+          <option value="">A book with an index</option>
+          <option value="1">Printed recipe cards</option>
+          <option value="2">Handwritten or our own recipes</option></select
+        ><label>Spine colour</label>
+        <div id="sw" role="group" aria-label="Spine colour"></div>
+        <p id="bm" class="sm" role="alert" style="margin-top: 10px"></p>
+        <div class="b">
+          <button class="go" id="bs">Save</button><button type="button" id="bc">Cancel</button
+          ><button type="button" id="bx">Remove book</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="vd">
+      <h2 id="vt"></h2>
+      <p id="vm" class="soft" style="margin-top: 6px"></p>
+      <p id="vn" class="nb" hidden></p>
+      <h3 style="margin-top: 18px">Ingredients</h3>
+      <ul id="vi"></ul>
+      <h3>Method</h3>
+      <ol id="vs"></ol>
+      <p id="vp"></p>
+      <div class="b"><button id="vc" class="go">Close</button></div>
+    </dialog>
+    <script type="module" src="js/main.js"></script>
+  </body>
+</html>

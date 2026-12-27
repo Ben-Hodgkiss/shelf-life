@@ -11,3 +11,7 @@ fixtures/real/
 *.jpeg
 .DS_Store
 node_modules/
+playwright-report/
+test-results/
+# The one film in the repo shows made-up index pages
+!tests/browser/fixtures/index.webm
