@@ -6,6 +6,10 @@ export const state = {
   books: [],
   batches: [],
   recipes: [],
+  // favourites, not for us and own tags, by recipe ID
+  marks: {},
+  // the ID of whoever is using the app
+  me: '',
   chips: [],
   // tags chosen, such as Cuisine:Thai
   choices: [],

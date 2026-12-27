@@ -51,16 +51,17 @@ Not here. Recipes live in the artifact's database and must never be committed, b
 | --- | --- |
 | `books` | One document per book: title, series, type, spine colour, a to-do note |
 | `batches` | Recipes, one document per scan or edit. Each recipe has an ID that never changes, and tags |
+| `marks` | What the household says about a recipe, by its ID: favourite, not for us, tags added or taken off. Saves who by as an ID, never a name |
 | `originals` | Copies of scans from before they were corrected by hand |
 | `scans` | A log of each scan: counts, page numbers and errors, never pictures |
 
 ## Use of Claude
 
-Models are set in the `models` table in `js/services/claude.js`. Claude reads index pages, recipe cards and handwriting, and suggests meals. Search and finding pages in a video use no AI.
+Models are set in the `models` table in `js/services/claude.js`. Claude reads index pages, recipe cards and handwriting, chooses tags for new recipes from a fixed list, and suggests meals. Search and finding pages in a video use no AI.
 
 ## Planned
 
-- Favourites, categories and tags, "use up the rest", in season
+- "Use up the rest" and in season
 
 ## Licences
 

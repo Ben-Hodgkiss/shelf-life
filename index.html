@@ -78,6 +78,11 @@
           <div id="quick"></div>
           <button class="link" data-view="choose">See everything</button>
         </section>
+        <section id="favourites" hidden>
+          <h2>Your favourites</h2>
+          <div id="fav-list"></div>
+          <button class="link" id="fav-all" data-pick="Favourites:Favourites" hidden></button>
+        </section>
       </main>
     </div>
     <div id="choose" hidden>
@@ -271,6 +276,21 @@
         <div id="books"></div>
         <button class="link" id="all-books" hidden></button>
       </section>
+      <section class="w" id="extras">
+        <div id="untagged" hidden>
+          <div class="look-top">
+            <b id="untagged-count"></b><button id="tag-now">Add tags</button>
+          </div>
+          <p id="untagged-note" class="soft sm" role="status">
+            Without tags, filters may miss them.
+          </p>
+        </div>
+        <details id="hidden" hidden>
+          <summary></summary>
+          <p class="soft sm">Left out of every search.</p>
+          <div id="hidden-list"></div>
+        </details>
+      </section>
       <section id="wl" class="w">
         <div id="bu" hidden>
           <h2 style="font-size: 20px">Backup</h2>
@@ -401,7 +421,27 @@
         <h2 id="card-title"></h2>
         <div class="where"><span id="card-book"></span><span id="card-page"></span></div>
       </div>
+      <div id="card-marks">
+        <div class="pair"><button id="card-fav"></button><button id="card-hide"></button></div>
+        <p id="card-who" class="soft sm"></p>
+        <p id="card-note" class="sm" role="alert"></p>
+      </div>
       <div id="card-body"></div>
+      <div id="card-tags">
+        <h3>Tags</h3>
+        <div class="tags" id="tag-list"></div>
+        <form id="tag-form">
+          <input
+            id="tag-new"
+            list="tag-ideas"
+            maxlength="30"
+            autocomplete="off"
+            aria-label="Add a tag"
+            placeholder="Add a tag"
+          /><datalist id="tag-ideas"></datalist><button>Add</button>
+        </form>
+        <p class="soft sm" id="tag-help">Yellow ones are yours.</p>
+      </div>
     </dialog>
     <script type="module" src="js/main.js"></script>
   </body>

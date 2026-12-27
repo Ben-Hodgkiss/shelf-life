@@ -5,6 +5,7 @@ import { NEEDS_LOOK } from '../lib/flags.js';
 import { identity } from '../lib/identity.js';
 import { bookById, recipeKey } from '../lib/library.js';
 import { removeRecipe, saveError } from '../services/store.js';
+import { tagBatches } from '../services/tagger.js';
 import { saveScanLog, scanLog } from '../services/scan-log.js';
 import {
   alphabetNotes,
@@ -253,6 +254,16 @@ $('bin').onclick = () => {
   $('st').textContent = 'Discarded.';
 };
 
+// The recipes are already saved, so if this fails they just wait under Manage books for another go
+const tagInBackground = async (made) => {
+  const saved = $('st').textContent;
+  $('st').textContent = saved + ' Choosing tags for the new ones.';
+  try {
+    await tagBatches(made);
+  } catch {}
+  if ($('st').textContent.startsWith(saved)) $('st').textContent = saved;
+};
+
 $('save').onclick = async () => {
   if (!state.db) return;
   if (state.busy) {
@@ -325,6 +336,7 @@ $('save').onclick = async () => {
     drawReview();
     $('st').textContent =
       `Saved ${tot} ${tot === 1 ? 'recipe' : 'recipes'}. ${nd ? `${nd} still flagged, under "${NEEDS_LOOK}" at the top of this page.` : 'Ready to search.'}`;
+    if (state.sample) tagInBackground(made);
   } catch (x) {
     $('st').textContent = saveError(x);
     drawReview();

@@ -2,11 +2,15 @@
 import { state } from './state.js';
 import { pageSpan, phrase, words } from './text.js';
 import { MISSING_HEADING, NO_INGREDIENTS, NO_PAGE, UNREADABLE, hasUnread } from './flags.js';
+import { applyMarks } from './marks.js';
 import { searchable } from './search.js';
 
 export const recipeKey = (b, t) => b + '|' + words(t).join(' ');
 
 export const bookById = (id) => state.books.find((b) => b.id === id);
+
+// Everything except recipes marked as not for us
+export const visibleRecipes = () => state.recipes.filter((r) => !r.hidden);
 
 export function buildRecipes() {
   const m = new Map();
@@ -61,6 +65,7 @@ export function buildRecipes() {
         )
           r.i.push(x);
   for (const r of state.recipes) r.L = [searchable(r.t, true), ...r.i.map((x) => searchable(x))];
+  applyMarks();
 }
 
 export const pageText = (r) => (r.ps ? r.ps.join(', ') : r.p);

@@ -1,15 +1,18 @@
 // The home page: use something up, choose what you fancy, or take a book off the shelf.
 import { state } from '../lib/state.js';
 import { esc } from '../lib/text.js';
+import { visibleRecipes } from '../lib/library.js';
 import { quickPicks, suits, tagOf } from '../lib/tags.js';
 import { $ } from './dom.js';
-import { addIngredients } from './results.js';
+import { addIngredients, recipeRow } from './results.js';
 import { show } from './views.js';
+
+const fewFavourites = 5;
 
 // The ingredients the books use most, as a way in
 function commonIngredients() {
   const n = {};
-  for (const r of state.recipes)
+  for (const r of visibleRecipes())
     for (const x of new Set(r.i.map((y) => y.toLowerCase()))) n[x] = (n[x] || 0) + 1;
   return Object.entries(n)
     .sort((a, b) => b[1] - a[1])
@@ -19,11 +22,13 @@ function commonIngredients() {
 }
 
 export function drawHome() {
+  const recipes = visibleRecipes(),
+    favourites = recipes.filter((r) => r.fav).sort((a, b) => b.fav.at - a.fav.at);
   const count = (n) => n.toLocaleString('en-GB');
   $('count').textContent = !state.loaded
     ? ''
-    : state.recipes.length
-      ? `${count(state.recipes.length)} recipes in ${state.books.length} books`
+    : recipes.length
+      ? `${count(recipes.length)} recipes in ${state.books.length} books`
       : 'Your shelf is empty. Tap Manage books to add your first book.';
   const left = $('shelf').scrollLeft;
   $('shelf').innerHTML = state.books
@@ -37,9 +42,18 @@ export function drawHome() {
     .map((x) => `<button data-q="${esc(x)}">${esc(x)}</button>`)
     .join('');
   $('quick').innerHTML = quickPicks
-    .filter((c) => state.recipes.some((r) => suits(r, [c])))
+    .filter((c) => recipes.some((r) => suits(r, [c])))
     .map((c) => `<button data-pick="${esc(c)}">${esc(tagOf(c))}</button>`)
     .join('');
+  $('favourites').hidden = !recipes.length;
+  $('fav-list').innerHTML = favourites.length
+    ? favourites
+        .slice(0, fewFavourites)
+        .map((r) => recipeRow({ r }))
+        .join('')
+    : '<p class="soft">Open a recipe and tap Favourite, and it will be kept here.</p>';
+  $('fav-all').hidden = favourites.length <= fewFavourites;
+  $('fav-all').textContent = `See all ${favourites.length} favourites`;
 }
 
 $('find').onsubmit = (e) => {

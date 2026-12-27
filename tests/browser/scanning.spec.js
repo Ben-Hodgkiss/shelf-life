@@ -162,3 +162,30 @@ test('leaving while pictures are being read is held back', async ({ app }) => {
   await app.page.evaluate((reply) => window.finish(reply), pages[0]);
   await expect(app.page.locator('#rh')).toContainText('2 recipes');
 });
+
+test('new recipes are given tags from the fixed list once they are saved', async ({ app }) => {
+  await app.open();
+  await app.scan('attic');
+  await app.read(
+    ['page-1.png'],
+    [pages[0], { 1: ['Pudding or cake', 'Made up'], 2: ['Soup', 'Beans and pulses'] }],
+  );
+  await app.page.click('#save');
+  await expect(app.page.locator('#st')).toHaveText('Saved 2 recipes. Ready to search.');
+  const all = await app.stored();
+  expect(all.find((r) => r.t === 'Apple kites').tags).toEqual(['Pudding or cake']);
+  expect(all.find((r) => r.t === 'Bean parade').tags).toEqual(['Soup', 'Beans and pulses']);
+  await expect(app.page.locator('#untagged')).toBeHidden();
+});
+
+test('if tagging fails the recipes are still saved, and can be tagged later', async ({ app }) => {
+  await app.open();
+  await app.scan('attic');
+  await app.read(['page-1.png'], [pages[0], { error: 'rate_limited' }, { 1: ['Bake'], 2: [] }]);
+  await app.page.click('#save');
+  await expect(app.page.locator('#untagged-count')).toHaveText('2 recipes have no tags');
+  await expect(app.page.locator('#st')).toHaveText('Saved 2 recipes. Ready to search.');
+  await app.page.click('#tag-now');
+  await expect(app.page.locator('#untagged')).toBeHidden();
+  expect((await app.stored()).find((r) => r.t === 'Apple kites').tags).toEqual(['Bake']);
+});

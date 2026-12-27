@@ -2,7 +2,7 @@
 // The page sees window.fake: db (what is stored), answer (what Claude replies), saved (files downloaded).
 (() => {
   const seed = window.SEED || {};
-  const db = { books: {}, batches: {}, scans: {}, ...structuredClone(seed) };
+  const db = { books: {}, batches: {}, scans: {}, marks: {}, ...structuredClone(seed) };
   const watchers = [];
   let made = 0;
   const fake = (window.fake = { db, asked: [], saved: [], failNext: '', answer: () => ({}) });
@@ -54,6 +54,7 @@
       ({
         db: { doc, collection },
         sample,
+        user: { id: async () => 'me', profiles: async () => ({ her: { name: 'Robin Pond' } }) },
         downloads: { save: async (file) => void fake.saved.push(file) },
       })[name],
   };

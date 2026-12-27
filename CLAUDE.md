@@ -25,6 +25,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - Update the existing artifact. Never create a new one, because the recipes belong to the existing one.
 - Only app files go to the artifact: `index.html`, `styles.css`, `words.json`, `thumb.png` and everything in `js/`. Leave out this file, the README, tests and settings.
 - Send every changed file in one update, and remove any the app no longer uses, so old and new code never mix.
+- The page uses `db`, `sample` (with images), `downloads` and `user` (with names). Declare a new one before updating to code that needs it.
 - An update reloads the page for anyone who has it open. Pictures not yet read are lost, so check nobody is part way through a scan.
 
 ## Recipe data
@@ -33,6 +34,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - Test data must use made-up recipes.
 - Before changing saved recipes, copy the original document to the `originals` collection.
 - Backups made when the app was called "Use it up" must still restore.
+- Favourites, "not for us" and the household's tags live in `marks`, never on the recipe. Changing a recipe's own `tags` must not touch them.
 - A recipe keeps its ID and tags through every edit, settled flag and rescan. Use `identity()` whenever one is written.
 
 ## Things that are easy to break
@@ -51,8 +53,8 @@ Run `npm test` before pushing. It covers search, scanning, review, save, edit, a
 
 ## Decisions
 
-- Redesign order after the new home page: favourites, "not for us" and our own tags, then "use up the rest" and in season.
-- Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list. Tapping a recipe opens a card.
+- Still to come from the redesign: "use up the rest" and in season.
+- Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.
 - Plain UK English in the app.
