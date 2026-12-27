@@ -1,19 +1,9 @@
 // Matching recipes to ingredients, and putting them in order.
 import { state } from './state.js';
 import { phrasesIn, stem, words } from './text.js';
-import { NEEDS_LOOK } from './flags.js';
 import { byProducts, cutWords, fillerWords, notThese, searchPlan } from './foods.js';
 import { bookById } from './library.js';
-
-export const filters = {
-  Anything: [],
-  'Air fryer': ['Air fryer'],
-  'Slow cooker': ['Slow cooker'],
-  Quick: ['Quick'],
-  'One-pot': ['One-pot'],
-  'Meat-free': ['Vegetarian', 'Vegan'],
-  Budget: ['Budget'],
-};
+import { suits } from './tags.js';
 
 export const searchable = (t, title) => {
   const w = words(t);
@@ -84,15 +74,9 @@ function foldSides(out, x, i) {
   return out;
 }
 
-export const findRecipes = () =>
-  state.recipes
-    .filter(
-      (r) =>
-        state.filter === 'Anything' ||
-        (state.filter === NEEDS_LOOK
-          ? r.look.length
-          : filters[state.filter].includes(bookById(r.book).theme)),
-    )
+// Recipes that use any of the ingredients chosen, best match first
+export const matchRecipes = (recipes) =>
+  recipes
     .map((r) => {
       let n = 0;
       const near = [];
@@ -104,7 +88,14 @@ export const findRecipes = () =>
       });
       return { r, h, n, near };
     })
-    .filter((x) => !state.chips.length || x.h.length)
+    .filter((x) => !state.chips.length || x.h.length);
+
+export const findRecipes = () =>
+  matchRecipes(
+    state.recipes.filter(
+      (r) => (!state.pickedBook || r.book === state.pickedBook) && suits(r, state.choices),
+    ),
+  )
     .reduce(foldSides, [])
     .sort(
       (a, b) =>

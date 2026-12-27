@@ -1,9 +1,8 @@
 // Starts the app: connects to the database, and puts back anything unsaved after a reload.
 import { state } from './lib/state.js';
 import { loadFoods } from './lib/foods.js';
-import { filters } from './lib/search.js';
 import { $ } from './ui/dom.js';
-import { drawHome, refresh } from './ui/home.js';
+import { draw, firstView, refresh, searching } from './ui/views.js';
 import { drawReview } from './ui/review.js';
 import './ui/add.js';
 import './ui/reading.js';
@@ -18,13 +17,15 @@ fetch('words.json')
   .then((r) => (r.ok ? r.json() : Promise.reject()))
   .then((rows) => {
     loadFoods(rows);
-    drawHome();
+    draw();
   })
   .catch(() => {});
 
 function boot(s) {
   state.chips = s.chips || [];
-  state.filter = filters[s.meth] ? s.meth : 'Anything';
+  state.choices = s.choices || [];
+  state.pickedBook = s.pickedBook || '';
+  state.scanOpen = !!s.scanOpen;
   state.review = s.rev || [];
   state.reviewBook = s.revBook || '';
   state.reviewRefs = s.revRefs || {};
@@ -38,14 +39,23 @@ function boot(s) {
     ...state.indexPages.map((g) => g.id),
     ...state.review.flatMap((r) => r.src || []),
   );
-  drawHome();
+  state.view = firstView(s.view || (state.review.length ? 'manage' : 'home'));
+  if (state.view === 'results' && !searching()) state.view = 'home';
+  draw();
   connect();
 }
+
+// What to say while the recipes are not there yet, or when they cannot be reached
+const notice = (text, more = '') => {
+  $('notice').hidden = !text;
+  $('notice-head').textContent = text;
+  $('notice-more').textContent = more;
+};
 
 async function connect() {
   const cl = window.claude;
   if (!cl?.use) {
-    $('head').textContent = 'Open this page in Claude to see your books';
+    notice('Open this page in Claude to see your books');
     return;
   }
   cl.use('sample').then(async (s) => {
@@ -56,10 +66,10 @@ async function connect() {
     if (!l?.images)
       $('st').textContent =
         'Reading photos and video is not available here, but you can still type recipes in.';
-    drawHome();
+    draw();
   });
   const t = setTimeout(() => {
-    if (!state.loaded) $('head').textContent = 'Still trying to reach your recipes';
+    if (!state.loaded) notice('Still trying to reach your recipes');
   }, 10000);
   cl.use('downloads').then((d) => {
     state.fileSaver = d;
@@ -69,7 +79,7 @@ async function connect() {
   $('bu').hidden = !state.db;
   if (!state.db) {
     clearTimeout(t);
-    $('head').textContent = 'Sign in to Claude to see the recipes';
+    notice('Sign in to Claude to see the recipes');
     return;
   }
   let a = false,
@@ -78,6 +88,7 @@ async function connect() {
       if (a && b) {
         clearTimeout(t);
         state.loaded = true;
+        notice('');
       }
       refresh();
       if (
@@ -88,8 +99,7 @@ async function connect() {
     },
     bad = () => {
       clearTimeout(t);
-      $('head').textContent = 'Lost the connection to your recipes';
-      $('sub').textContent = 'Reload the page to try again.';
+      notice('Lost the connection to your recipes', 'Reload the page to try again.');
     };
   state.db.collection('books').onSnapshot((s) => {
     state.books = s.docs.map((d) => ({ ...d.data(), id: d.id })).sort((x, y) => x.order - y.order);
@@ -107,7 +117,10 @@ const hot = window.claude?.hot;
 
 hot?.snapshot?.(() => ({
   chips: state.chips,
-  meth: state.filter,
+  choices: state.choices,
+  pickedBook: state.pickedBook,
+  scanOpen: state.scanOpen,
+  view: state.view,
   rev: state.review,
   revBook: state.reviewBook,
   revRefs: state.reviewRefs,

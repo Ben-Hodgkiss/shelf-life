@@ -1,4 +1,4 @@
-import { expect, test } from './open.js';
+import { expect, fixture, test } from './open.js';
 import { indexReply } from './recipes.js';
 
 const pages = [
@@ -31,7 +31,7 @@ const photos = ['page-1.png', 'page-2.png', 'page-3.png'];
 
 test('photos in any order are read, joined up, checked and saved', async ({ app }) => {
   await app.open();
-  await app.page.selectOption('#bk', 'attic');
+  await app.scan('attic');
   await app.read(['page-2.png', 'page-3.png', 'page-1.png'], [pages[1], pages[2], pages[0]]);
   await expect(app.page.locator('#pgs')).toContainText(
     'Index pages 260-262 read. None missing in between.',
@@ -47,14 +47,14 @@ test('photos in any order are read, joined up, checked and saved', async ({ app 
 
 test('a missing page is pointed out', async ({ app }) => {
   await app.open();
-  await app.page.selectOption('#bk', 'attic');
+  await app.scan('attic');
   await app.read(['page-1.png', 'page-3.png'], [pages[0], pages[2]]);
   await expect(app.page.locator('#pgs')).toContainText('Missing page 261');
 });
 
 test('scanning a recipe again keeps its ID and tags', async ({ app }) => {
   await app.open();
-  await app.page.selectOption('#bk', 'attic');
+  await app.scan('attic');
   await app.read(['page-1.png'], [indexReply([['Umbrella noodles', '8', ['lime'], '']], ['260'])]);
   await app.page.click('#save');
   await expect(app.page.locator('#st')).toContainText('Saved 1 recipe');
@@ -68,7 +68,7 @@ test('a recipe listed on two pages is settled with one tap, and keeps its ID and
   app,
 }) => {
   await app.open();
-  await app.page.selectOption('#bk', 'attic');
+  await app.scan('attic');
   await app.read(['page-1.png'], [indexReply([['Umbrella noodles', '80', ['lime'], '']], ['260'])]);
   await expect(app.page.locator('#rows')).toContainText('Which page is right?');
   await app.page.click('#rows [data-pg="80"]');
@@ -81,7 +81,7 @@ test('a recipe listed on two pages is settled with one tap, and keeps its ID and
 
 test('a picture Claude cannot read stays in the tray to try again', async ({ app }) => {
   await app.open();
-  await app.page.selectOption('#bk', 'attic');
+  await app.scan('attic');
   await app.read(['page-1.png'], [{ error: 'image_rejected' }]);
   await expect(app.page.locator('#tray figure')).toHaveCount(1);
   await expect(app.page.locator('#st')).toContainText('could not be read');
@@ -89,7 +89,7 @@ test('a picture Claude cannot read stays in the tray to try again', async ({ app
 
 test('a recipe card is copied out in full, with unclear words shown', async ({ app }) => {
   await app.open();
-  await app.page.selectOption('#bk', 'cards');
+  await app.scan('cards');
   const card = {
     title: 'Puddle pancakes',
     serves: '2',
@@ -114,10 +114,11 @@ test('a recipe card is copied out in full, with unclear words shown', async ({ a
 
 test('an unsaved review survives the page reloading', async ({ app }) => {
   await app.open();
-  await app.page.selectOption('#bk', 'attic');
+  await app.scan('attic');
   await app.read(photos, pages);
   const unsaved = await app.page.evaluate(() => JSON.parse(JSON.stringify(fake.unsaved())));
   await app.open(undefined, unsaved);
+  await expect(app.page.locator('#manage')).toBeVisible();
   await expect(app.page.locator('#rh')).toHaveText('6 recipes from Suppers from the Attic');
   await app.page.click('#save');
   await expect(app.page.locator('#st')).toContainText('Saved 6 recipes');
@@ -125,7 +126,7 @@ test('an unsaved review survives the page reloading', async ({ app }) => {
 
 test('the scan log never holds pictures or recipes', async ({ app }) => {
   await app.open();
-  await app.page.selectOption('#bk', 'attic');
+  await app.scan('attic');
   await app.read(photos, pages);
   await app.page.click('#save');
   await expect(app.page.locator('#st')).toContainText('Saved');
@@ -139,7 +140,25 @@ test('the scan log never holds pictures or recipes', async ({ app }) => {
 test('each page in a film is found once', async ({ app, browserName }) => {
   test.skip(browserName === 'webkit', 'Safari on Linux cannot play the test film');
   await app.open();
-  await app.page.selectOption('#bk', 'attic');
+  await app.scan('attic');
   await app.page.setInputFiles('#files', new URL('fixtures/index.webm', import.meta.url).pathname);
   await expect(app.page.locator('#st')).toContainText('3 pictures ready', { timeout: 60000 });
+});
+
+test('leaving while pictures are being read is held back', async ({ app }) => {
+  await app.open();
+  await app.scan('attic');
+  await app.page.evaluate(() => {
+    fake.answer = () => new Promise((done) => (window.finish = done));
+  });
+  await app.page.setInputFiles('#files', fixture('page-1.png'));
+  await app.page.click('#read');
+  await app.page.waitForFunction(() => window.finish);
+  await app.page.click('#manage .back');
+  await expect(app.page.locator('#manage')).toBeVisible();
+  await expect(app.page.locator('#st')).toContainText('Still reading');
+  await app.page.goBack();
+  await expect(app.page.locator('#manage')).toBeVisible();
+  await app.page.evaluate((reply) => window.finish(reply), pages[0]);
+  await expect(app.page.locator('#rh')).toContainText('2 recipes');
 });

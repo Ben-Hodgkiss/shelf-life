@@ -1,11 +1,14 @@
 // Values shared between files. Anything that changes while the app is open and is used in more than one place lives here.
 
 export const state = {
+  // which screen is showing: home, choose, results or manage
+  view: 'home',
   books: [],
   batches: [],
   recipes: [],
   chips: [],
-  filter: 'Anything',
+  // tags chosen, such as Cuisine:Thai
+  choices: [],
   pickedBook: '',
   limit: 40,
   review: [],
@@ -16,7 +19,7 @@ export const state = {
   reading: null,
   editing: null,
   loaded: false,
-  // a finished book opened from the shelf to add more
+  // a finished book opened under Your books to add more
   reopenedBook: '',
   lastModel: '',
   tray: [],
@@ -34,6 +37,13 @@ export const state = {
   extraLooks: 0,
   foundAgain: [],
   fineOpen: false,
+  // what is opened up on the Manage books page
+  scanOpen: false,
+  fixesOpen: false,
+  allBooks: false,
+  openBook: '',
+  // groups of tags showing all of their tags
+  openGroups: [],
   log: null,
   fileSaver: null,
 };

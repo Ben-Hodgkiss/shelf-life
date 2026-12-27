@@ -10,6 +10,7 @@ const restore = (app, backup) =>
 
 test('a backup holds everything, including IDs and tags', async ({ app }) => {
   await app.open();
+  await app.manage();
   await app.page.click('#dl');
   await expect(app.page.locator('#bo')).toHaveText('Backup made: 4 books and 7 recipes.');
   const { books, batches } = await app.page.evaluate(() => JSON.parse(fake.saved[0].data));
@@ -22,16 +23,18 @@ for (const name of ['Shelf Life', 'Use it up'])
     delete seed.batches.b1;
     seed.batches.b2.recipes[0].p = '9';
     await app.open(seed);
+    await app.manage();
     await restore(app, { app: name, version: 1, ...library() });
     await expect(app.page.locator('#bo')).toHaveText('Restored. Everything missing is back.');
     const all = await app.stored();
     expect(all).toHaveLength(7);
     expect(all.find((r) => r.id === 'r2attic1').p).toBe('9');
-    expect(all.find((r) => r.id === 'r1pond01').tags).toEqual(['Pie']);
+    expect(all.find((r) => r.id === 'r1pond01').tags).toEqual(['Pie or pastry']);
   });
 
 test('any other file is turned away', async ({ app }) => {
   await app.open();
+  await app.manage();
   await restore(app, { hello: 1 });
   await expect(app.page.locator('#bo')).toHaveText('That is not a backup from this page.');
 });

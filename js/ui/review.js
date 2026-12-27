@@ -16,7 +16,7 @@ import {
 } from '../scan/index-pages.js';
 import { doubts, findings, needsChecking, settlePage, survey } from '../scan/checks.js';
 import { $ } from './dom.js';
-import { pageChoices } from './home.js';
+import { pageChoices } from './page-choice.js';
 import { drawBookStatus, showPicture } from './add.js';
 import { releasePictures } from './reading.js';
 
@@ -324,7 +324,7 @@ $('save').onclick = async () => {
     state.review = [];
     drawReview();
     $('st').textContent =
-      `Saved ${tot} ${tot === 1 ? 'recipe' : 'recipes'}. ${nd ? `${nd} still flagged, under "${NEEDS_LOOK}" at the top.` : 'Ready to search.'}`;
+      `Saved ${tot} ${tot === 1 ? 'recipe' : 'recipes'}. ${nd ? `${nd} still flagged, under "${NEEDS_LOOK}" at the top of this page.` : 'Ready to search.'}`;
   } catch (x) {
     $('st').textContent = saveError(x);
     drawReview();

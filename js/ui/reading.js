@@ -62,8 +62,7 @@ export function releasePictures() {
 
 $('read').onclick = async () => {
   const b = bookById($('bk').value);
-  if (!b && state.tray.length)
-    $('st').textContent = 'Tap a book on the shelf first, or add a new one.';
+  if (!b && state.tray.length) $('st').textContent = 'Choose a book first, or add a new one.';
   if (!b || !state.sample || !state.tray.length || state.busy) return;
   if (state.review.length && state.reviewBook !== b.id) {
     $('st').textContent = 'Save or discard the recipes below before starting another book.';

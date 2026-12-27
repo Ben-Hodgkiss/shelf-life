@@ -1,4 +1,4 @@
-// Opening, adding or editing one recipe.
+// Adding or editing one recipe.
 import { state } from '../lib/state.js';
 import { esc, splitLines, splitList } from '../lib/text.js';
 import { NO_INGREDIENTS, NO_PAGE, UNREADABLE, hasUnread, joinFlags } from '../lib/flags.js';
@@ -7,32 +7,6 @@ import { bookById, pageText, recipeKey } from '../lib/library.js';
 import { removeRecipe, saveError } from '../services/store.js';
 import { $ } from './dom.js';
 import { jumpToWord, unreadableWords } from './review.js';
-
-export function openRecipe(r) {
-  const f = r.full;
-  $('vt').textContent = r.t;
-  $('vm').textContent = [
-    bookById(r.book).full,
-    r.p && 'p.' + pageText(r),
-    f.serves && 'Serves ' + f.serves,
-    f.time,
-    f.by && 'By ' + f.by,
-  ]
-    .filter(Boolean)
-    .join(', ');
-  for (const [id, a] of [
-    ['vi', f.ing],
-    ['vs', f.steps],
-  ])
-    $(id).innerHTML = (a || []).map((x) => `<li>${esc(x)}</li>`).join('');
-  $('vn').hidden = !r.look.length;
-  $('vn').textContent = joinFlags(r.look) + '. Tap Edit on the recipe to sort it.';
-  $('vp').textContent = f.tip ? 'Tip: ' + f.tip : '';
-  $('vd').showModal();
-  $('vd').scrollTop = 0;
-}
-
-$('vc').onclick = () => $('vd').close();
 
 export function openEditor(r, book) {
   state.editing = r || null;

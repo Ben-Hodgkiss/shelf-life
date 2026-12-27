@@ -4,7 +4,7 @@ import { esc, phrase } from '../lib/text.js';
 import { bookById, guessSeries, isHandwritten, isWholeRecipes, seriesOf } from '../lib/library.js';
 import { saveError } from '../services/store.js';
 import { $ } from './dom.js';
-import { drawHome } from './home.js';
+import { draw } from './views.js';
 import { drawBookOptions, drawBookStatus, setMode } from './add.js';
 
 const colours =
@@ -134,8 +134,10 @@ $('bf').onsubmit = async (e) => {
         ? ''
         : 'Book updated.'
       : `${full} is on the shelf. Add its recipes here.`;
+    if (!editingBook) state.scanOpen = true;
     $('bd').close();
-    drawHome();
+    draw();
+    if (!editingBook) $('add').scrollIntoView();
   } catch (x) {
     $('bm').textContent = saveError(x);
   }
@@ -153,6 +155,7 @@ $('bx').onclick = async () => {
       await state.db.doc('batches/' + b.id).delete();
     await state.db.doc('books/' + editingBook.id).delete();
     if (state.pickedBook === editingBook.id) state.pickedBook = '';
+    if (state.openBook === editingBook.id) state.openBook = '';
     $('st').textContent = 'Book removed.';
     $('bd').close();
   } catch (x) {

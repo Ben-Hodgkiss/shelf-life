@@ -25,7 +25,7 @@ Everything else in the top folder is settings for the checks. None of it goes to
 | `js/lib` | Rules with no screen: words, foods, search, recipe IDs | Only itself |
 | `js/services` | Claude, the database and the scan log | `lib` |
 | `js/scan` | Finding pages in pictures and film, and checking what was read | `lib`, `services`, and `ui` to show progress |
-| `js/ui` | One file for each part of the screen | Everything |
+| `js/ui` | One file for each screen or part of one. `views.js` moves between them | Everything |
 
 `js/main.js` starts the app. Values that several files share are in `js/lib/state.js`. The linter enforces the first two rows.
 
@@ -60,7 +60,6 @@ Models are set in the `models` table in `js/services/claude.js`. Claude reads in
 
 ## Planned
 
-- Make finding recipes the main page, and move adding books to its own page
 - Favourites, categories and tags, "use up the rest", in season
 
 ## Licences
