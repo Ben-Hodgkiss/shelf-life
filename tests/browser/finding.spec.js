@@ -201,3 +201,16 @@ test('no screen is wider than a phone, and no button is narrower than its words'
   await app.page.click('#wl summary');
   await check();
 });
+
+test('the Share button is on Manage books, and hidden where Claude does not offer it', async ({
+  app,
+}) => {
+  await app.open();
+  await app.manage();
+  const share = app.page.locator('#manage claude-share');
+  await expect(share).toHaveCount(1);
+  await expect(share).toBeHidden();
+  // Claude shows it by taking off "hidden"
+  await share.evaluate((tag) => tag.removeAttribute('hidden'));
+  await expect(share.locator('button')).toBeVisible();
+});

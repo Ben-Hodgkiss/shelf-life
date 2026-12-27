@@ -25,7 +25,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - Update the existing artifact. Never create a new one, because the recipes belong to the existing one.
 - Only app files go to the artifact: `index.html`, `styles.css`, `words.json`, `thumb.png` and everything in `js/`. Leave out this file, the README, tests and settings.
 - Send every changed file in one update, and remove any the app no longer uses, so old and new code never mix.
-- The page uses `db`, `sample` (with images), `downloads` and `user` (with names). Declare a new one before updating to code that needs it.
+- The page uses `db`, `sample` (with images), `downloads`, `user` (with names) and `ui` (`claims: "all"`). `ui` hides Claude's own row of buttons, so the Share button on Manage books is the only one. Keep it. Declare a new one before updating to code that needs it.
 - An update reloads the page for anyone who has it open. Pictures not yet read are lost, so check nobody is part way through a scan.
 
 ## Recipe data
