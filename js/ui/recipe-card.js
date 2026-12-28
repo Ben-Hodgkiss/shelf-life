@@ -4,18 +4,30 @@ import { esc } from '../lib/text.js';
 import { joinFlags } from '../lib/flags.js';
 import { bookById, pageText } from '../lib/library.js';
 import { addTag, ownTags, removeTag, tidyTag } from '../lib/marks.js';
+import { usedElsewhere } from '../lib/surprise.js';
 import { isKnownTag, tagGroups } from '../lib/tags.js';
 import { nameOf } from '../services/people.js';
 import { saveError, saveMark } from '../services/store.js';
 import { $ } from './dom.js';
 import { openEditor } from './recipe-dialogs.js';
 import { heart } from './results.js';
-import { draw } from './views.js';
+import { clearSearch, draw, show } from './views.js';
 
 let open = '';
 const current = () => state.recipes.find((r) => r.k === open);
 
-export function openRecipe(r) {
+// Each ingredient, to tap for other recipes that use it. One that nothing else uses is only words
+const useUp = (r) =>
+  `<div class="tags use-up">${r.i
+    .map((x) =>
+      usedElsewhere(r, x)
+        ? `<button data-use="${esc(x)}">${esc(x)}</button>`
+        : `<span>${esc(x)}</span>`,
+    )
+    .join('')}</div>`;
+
+// "another" is for a recipe picked at random, which can be swapped for the next
+export function openRecipe(r, another = false) {
   if (!r) return;
   open = r.k;
   const f = r.full,
@@ -32,16 +44,27 @@ export function openRecipe(r) {
     (r.look.length ? `<p class="nb">${esc(joinFlags(r.look))}. Tap Edit to sort it.</p>` : '') +
     (about?.length ? `<p>${esc(about.join(', '))}</p>` : '') +
     (f
-      ? `<h3>Ingredients</h3>${list('ul', f.ing)}<h3>Method</h3>${list('ol', f.steps)}${f.tip ? `<p>Tip: ${esc(f.tip)}</p>` : ''}`
-      : `<h3>What’s in it</h3><p>${r.i.length ? esc(r.i.join(', ')) : 'The index does not say.'}</p><p class="soft sm">From the index, so check the book for the rest.</p>`);
+      ? `<h3>Ingredients</h3>${list('ul', f.ing)}<h3>Method</h3>${list('ol', f.steps)}${f.tip ? `<p>Tip: ${esc(f.tip)}</p>` : ''}${r.i.length ? `<h3>Use up the rest</h3><p class="soft sm">Tap one to see what else uses it.</p>${useUp(r)}` : ''}`
+      : `<h3>What’s in it</h3>${r.i.length ? `<p class="soft sm">Tap one to see what else uses it.</p>${useUp(r)}` : '<p>The index does not say.</p>'}<p class="soft sm">From the index, so check the book for the rest.</p>`);
   drawMarks();
   $('card-note').textContent = '';
   $('tag-new').value = '';
-  $('vd').showModal();
+  $('card-another').hidden = !another;
+  if (!$('vd').open) $('vd').showModal();
   $('vd').scrollTop = 0;
 }
 
 $('card-back').onclick = () => $('vd').close();
+
+$('card-body').onclick = (e) => {
+  const use = e.target.closest('button')?.dataset.use;
+  if (!use) return;
+  clearSearch();
+  state.chips = [use.toLowerCase()];
+  $('vd').close();
+  show('results');
+  window.scrollTo(0, 0);
+};
 
 $('card-edit').onclick = () => {
   $('vd').close();
@@ -117,4 +140,7 @@ $('tag-form').onsubmit = (e) => {
 };
 
 // Whatever changed on the card shows in the list behind it
-$('vd').addEventListener('close', () => draw());
+$('vd').addEventListener('close', () => {
+  $('vd').classList.remove('dealt');
+  draw();
+});

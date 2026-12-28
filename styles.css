@@ -226,6 +226,10 @@ h2:focus {
 #count:empty {
   display: none;
 }
+.ends {
+  display: flex;
+  justify-content: space-between;
+}
 #shelf {
   display: flex;
   gap: 3px;
@@ -630,6 +634,26 @@ main {
 }
 #card-body {
   padding-bottom: 0;
+}
+.use-up {
+  margin: 8px 0 12px;
+}
+.use-up span {
+  align-self: center;
+  padding: 0 6px;
+}
+#card-another {
+  background: #fff;
+  color: #10282a;
+}
+.dealt > * {
+  animation: deal 0.25s ease-out;
+}
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateX(40px) rotate(2deg);
+  }
 }
 #card-tags {
   padding: 20px 18px 32px;
