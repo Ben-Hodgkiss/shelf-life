@@ -5,6 +5,7 @@ import { bookById, isHandwritten } from '../lib/library.js';
 import { askClaude, claudeErrors } from '../services/claude.js';
 import { cardPrompt, indexPrompt } from '../services/prompts.js';
 import { saveScanLog, scanLog } from '../services/scan-log.js';
+import { splitPictures } from '../scan/split.js';
 import { filmPages, secondLook } from '../scan/video.js';
 import {
   inferPageNumbers,
@@ -16,38 +17,6 @@ import { doubts, mergeFound, needsChecking } from '../scan/checks.js';
 import { $ } from './dom.js';
 import { drawTray, picturesPerRecipe } from './add.js';
 import { drawReview } from './review.js';
-
-async function splitPicture(f) {
-  try {
-    const im = await createImageBitmap(f),
-      out = [],
-      wide = im.width > im.height && state.maxImages >= 4 * picturesPerRecipe();
-    for (const y of [0, 0.46])
-      for (const x of wide ? [0, 0.46] : [0]) {
-        const w = im.width * (wide ? 0.54 : 1),
-          h = im.height * 0.54,
-          k = Math.min(1, 1500 / Math.max(w, h)),
-          c = document.createElement('canvas');
-        c.width = w * k;
-        c.height = h * k;
-        c.getContext('2d').drawImage(
-          im,
-          im.width * x,
-          im.height * y,
-          w,
-          h,
-          0,
-          0,
-          c.width,
-          c.height,
-        );
-        out.push(await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92)));
-      }
-    return out;
-  } catch {
-    return [f];
-  }
-}
 
 export function releasePictures() {
   for (const t of state.pictures.values()) URL.revokeObjectURL(t.url);
@@ -114,9 +83,10 @@ $('read').onclick = async () => {
       while (next < jobs.length && !halt) {
         const j = jobs[next++];
         try {
-          let im = [];
-          for (const t of j) im.push(...(await splitPicture(t.blob)));
-          if (im.length > state.maxImages) im = j.map((t) => t.blob).slice(0, state.maxImages);
+          const im = await splitPictures(
+            j.map((t) => t.blob),
+            picturesPerRecipe(),
+          );
           scanLog().read.sent += j.length;
           const d = await askClaude(
               W1 ? (isHandwritten(b) ? 'hand' : 'cards') : 'index',

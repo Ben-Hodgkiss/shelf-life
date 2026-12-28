@@ -15,6 +15,20 @@ Copy it out for their private recipe collection. Reply with only a JSON array ho
 - Never guess. Put [?] for any word or number you can't read, and "" or [] for anything not shown.
 - If there is no recipe, reply [].`;
 
+// One recipe, named, from a photo of its page in a book
+export const pagePrompt = (b, title, page, n) =>
+  `${n > 1 ? `These images show ${n} photos` : 'These images show one photo'} of a page or pages in a cookbook the person owns, "${b}". Some images may be overlapping parts of the same photo. The index lists the recipe they want as "${title}"${page ? ` on page ${page}` : ''}. The title on the page may be worded differently.
+Copy that recipe out for their private recipe collection, ignoring any other recipe that shows. Reply with only JSON:
+{"title":"","same":true,"serves":"","time":"","ingredients":["200g chicken thighs"],"key":["chicken"],"steps":["..."],"tips":"","check":""}
+- "title": as printed on the page. "same": false if this is clearly a different recipe from "${title}", else true. If theirs is not there, copy out the main recipe that is.
+- "ingredients": each line as written, with its quantity, in order. Put a sub-heading such as "For the sauce" on a line of its own, ending with a colon.
+- "key": plain names of the main ingredients for searching, without quantities, salt, pepper, oil or water.
+- "steps": the method in order, one string per step.
+- "serves" and "time": as printed, such as "4" and "35 minutes". "tips": any tips or notes for this recipe. Leave out nutrition figures and introductions.
+- "check": if part of the recipe is cut off or missing, or a quantity looks wrong, say so in one short sentence, else "". Never fix it yourself.
+- Never guess. Put [?] for any word or number you can't read, and "" or [] for anything not shown.
+- If there is no recipe, reply {"ingredients":[],"steps":[]}.`;
+
 export const indexPrompt = (
   b,
 ) => `These images are overlapping sections of one picture from the index or contents of the cookbook "${b}", in order: top left, top right, bottom left, bottom right (or top then bottom if there are two). It may show one page or two facing pages. Read each page down its columns in turn, and don't count anything twice where sections overlap.

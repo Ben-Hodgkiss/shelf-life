@@ -9,6 +9,7 @@ import { isKnownTag, tagGroups } from '../lib/tags.js';
 import { nameOf } from '../services/people.js';
 import { saveError, saveMark } from '../services/store.js';
 import { $ } from './dom.js';
+import { offerPageScan } from './page-scan.js';
 import { openEditor } from './recipe-dialogs.js';
 import { heart } from './results.js';
 import { clearSearch, draw, show } from './views.js';
@@ -47,6 +48,7 @@ export function openRecipe(r, another = false) {
       ? `<h3>Ingredients</h3>${list('ul', f.ing)}<h3>Method</h3>${list('ol', f.steps)}${f.tip ? `<p>Tip: ${esc(f.tip)}</p>` : ''}${r.i.length ? `<h3>Use up the rest</h3><p class="soft sm">Tap one to see what else uses it.</p>${useUp(r)}` : ''}`
       : `<h3>What’s in it</h3>${r.i.length ? `<p class="soft sm">Tap one to see what else uses it.</p>${useUp(r)}` : '<p>The index does not say.</p>'}<p class="soft sm">From the index, so check the book for the rest.</p>`);
   drawMarks();
+  offerPageScan(r);
   $('card-note').textContent = '';
   $('tag-new').value = '';
   $('card-another').hidden = !another;
@@ -142,5 +144,6 @@ $('tag-form').onsubmit = (e) => {
 // Whatever changed on the card shows in the list behind it
 $('vd').addEventListener('close', () => {
   $('vd').classList.remove('dealt');
+  offerPageScan(null);
   draw();
 });

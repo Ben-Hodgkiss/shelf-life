@@ -27,6 +27,8 @@ export const state = {
   reading: null,
   editing: null,
   loaded: false,
+  // a recipe read from its page but not saved yet, so a reload does not lose it
+  draft: null,
   // a finished book opened under Your books to add more
   reopenedBook: '',
   lastModel: '',

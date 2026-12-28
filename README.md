@@ -76,7 +76,9 @@ Not here. Recipes live in the artifact's database and must never be committed, b
 
 ## Use of Claude
 
-Models are set in the `models` table in `js/services/claude.js`. Claude reads index pages, recipe cards and handwriting, chooses tags for new recipes from a fixed list, and suggests meals. Search and finding pages in a video use no AI.
+Models are set in the `models` table in `js/services/claude.js`. Claude reads index pages, recipe cards, handwriting and single recipe pages photographed from a recipe's card, chooses tags for new recipes from a fixed list, and suggests meals. Search and finding pages in a video use no AI.
+
+Photos are only ever held in memory while they are read. They go to Claude and are then dropped. Only the text is saved, once someone has checked it.
 
 ## Planned
 
