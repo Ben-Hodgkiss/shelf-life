@@ -81,7 +81,10 @@
         <section id="fancy">
           <h2>I really fancy…</h2>
           <div id="quick"></div>
-          <button class="link" data-view="choose">See everything</button>
+          <div class="ends">
+            <button class="link" data-view="choose">See everything</button
+            ><button class="link" data-surprise>Surprise me</button>
+          </div>
         </section>
         <section id="favourites" hidden>
           <h2>Your favourites</h2>
@@ -461,9 +464,10 @@
                 stroke-linejoin="round"
               /></svg
             >Back</button
+          ><button id="card-another" data-surprise hidden>Another</button
           ><button class="link" id="card-edit">Edit</button>
         </div>
-        <h2 id="card-title"></h2>
+        <h2 id="card-title" aria-live="polite"></h2>
         <div class="where"><span id="card-book"></span><span id="card-page"></span></div>
       </div>
       <div id="card-marks">

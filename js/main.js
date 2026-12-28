@@ -10,6 +10,7 @@ import './ui/reading.js';
 import './ui/book-dialog.js';
 import './ui/recipe-dialogs.js';
 import './ui/ideas.js';
+import './ui/surprise.js';
 import './ui/coverage.js';
 import './ui/backup.js';
 

@@ -36,7 +36,12 @@ test('more can be added from the results', async ({ app }) => {
   await app.search('feta');
   await app.page.fill('#q2', 'courgette');
   await app.page.press('#q2', 'Enter');
-  await expect(app.page.locator('#chips button')).toHaveText(['feta ×', 'courgette ×', 'Filters']);
+  await expect(app.page.locator('#chips button')).toHaveText([
+    'feta ×',
+    'courgette ×',
+    'Filters',
+    'Surprise me',
+  ]);
 });
 
 test('plurals find the same recipes', async ({ app }) => {
@@ -77,8 +82,8 @@ test('a recipe opens as a card, with its tags', async ({ app }) => {
   await app.page.click('#res .r');
   const card = app.page.locator('#vd');
   await expect(card).toContainText('page 12');
-  await expect(card).toContainText('feta, courgette');
-  await expect(card.locator('.tags')).toHaveText('Pie or pastry ×');
+  await expect(card.locator('.use-up > *')).toHaveText(['feta', 'courgette']);
+  await expect(card.locator('#tag-list')).toHaveText('Pie or pastry ×');
   await app.page.click('#card-back');
   await expect(card).toBeHidden();
 });

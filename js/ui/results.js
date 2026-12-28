@@ -56,6 +56,8 @@ export function drawResults() {
   if (!state.loaded) return;
   const all = findRecipes(),
     { chips } = state;
+  if (all.length > 1)
+    $('chips').innerHTML += '<button data-surprise class="more">Surprise me</button>';
   $('picks').hidden = !state.sample || !all.length || !(chips.length || state.choices.length);
   $('more').hidden = all.length <= state.limit;
   $('none').hidden = !!all.length;
@@ -97,7 +99,7 @@ $('find2').onsubmit = (e) => {
 
 $('chips').onclick = (e) => {
   const d = e.target.closest('button')?.dataset;
-  if (!d || d.view) return;
+  if (!d || d.view || 'surprise' in d) return;
   if (d.c) state.chips.splice(+d.c, 1);
   if (d.t) state.choices = state.choices.filter((_, i) => i !== +d.t);
   if ('book' in d) state.pickedBook = '';

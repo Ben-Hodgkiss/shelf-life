@@ -66,7 +66,7 @@ Models are set in the `models` table in `js/services/claude.js`. Claude reads in
 
 The list of ideas is on the Ideas page in the app, where either of us can add to it. This holds the detail for the ones we have looked into. Nothing here is being built yet.
 
-- **Use up the rest:** from a recipe card, find other recipes that use what is left over.
+- **Use up the rest, the full version:** work out what a recipe will leave over, and suggest what to cook next. The simple version is built: tap an ingredient on a recipe card to see what else uses it.
 - **Aldi Super 6:** show the fruit and veg on offer, with the dates, and the recipes that use them. This replaces the earlier idea of showing what is in season.
 
 ### Aldi Super 6: what we know so far
