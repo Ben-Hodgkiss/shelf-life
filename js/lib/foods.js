@@ -31,7 +31,6 @@ export const homeCooking = {
   meat: 'beef, pork, lamb, chicken, turkey, duck, mince, sausage',
   cabbage: 'slaw, coleslaw',
   onion: 'shallot',
-  tomato: 'passata',
   aubergine: 'parmigiana, moussaka, baba ganoush',
   seed: 'pumpkin seed, sunflower seed, sesame seed, poppy seed',
   cheese: 'boursin, philadelphia, burrata, pecorino, quark, macaroni cheese',
@@ -49,6 +48,8 @@ const unlinked = [
   ['bread', 'tortilla wrap'],
   ['flatbread', 'tortilla wrap'],
   ['kidney bean', 'cannellini bean'],
+  ['tomato', 'passata'],
+  ['tomato', 'tinned tomatoes'],
   ['pepper', 'peppercorn'],
   ['pepper', 'black pepper'],
 ];
@@ -79,6 +80,7 @@ const sameFood = [
   'mac and cheese, macaroni cheese, mac n cheese, mac cheese',
   'ketchup, tomato ketchup',
   'tomato puree, tomato paste',
+  'passata, tomato passata',
   'hoisin, hoisin sauce',
   'teriyaki, teriyaki sauce',
   'cocoa, cocoa powder',
@@ -86,6 +88,12 @@ const sameFood = [
   'pine nut, pine kernel',
   'pak choi, chinese leaf',
 ];
+
+// Not the same, but worth showing below. Many indexes say "tomatoes" when they mean a tin
+const closeTo = {
+  'tinned tomatoes': 'tomato, passata',
+  passata: 'tinned tomatoes',
+};
 
 const ukSense = { pepper: 'bell pepper', peppers: 'bell pepper' }; // UK sense
 
@@ -268,6 +276,8 @@ export function searchPlan(c) {
           )
         : [],
     );
+  for (const [food, close] of Object.entries(closeTo))
+    if (mainNameOf(phrase(food)) === n) for (const x of close.split(',')) above.add(phrase(x));
   return (planCache[c] = { raw, core, wide, above, main: known && n });
 }
 
