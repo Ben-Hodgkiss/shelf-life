@@ -1,7 +1,15 @@
 // Matching recipes to ingredients, and putting them in order.
 import { state } from './state.js';
 import { phrasesIn, stem, words } from './text.js';
-import { byProducts, cutWords, fillerWords, notThese, searchPlan } from './foods.js';
+import {
+  byProducts,
+  cutWords,
+  fillerWords,
+  mainNameOf,
+  noMeat,
+  notThese,
+  searchPlan,
+} from './foods.js';
 import { bookById, visibleRecipes } from './library.js';
 import { suits } from './tags.js';
 
@@ -21,9 +29,20 @@ function matchPart(x, p) {
     (notThese[w] || '').split(' ').some((y) => y && x.w.has(stem(y)) && !p.raw.includes(stem(y))) ||
     (!x.title && [...x.w].some((y) => byProducts.has(y) && !p.raw.includes(y)));
   const direct = (ws) => ws.length && ws.every((w) => x.w.has(w) && !bar(w));
-  if (direct(p.raw)) return 1;
-  if (x.title || !bar(p.raw[0]))
-    for (const g of x.g) if (g !== p.raw.join(' ') && p.wide.has(g)) return 1;
+  if (direct(p.raw) || (!x.title && p.main && mainNameOf(x.full) === p.main)) return 1;
+  // "Cherry tomatoes" are not cherries, and vegetarian sausages are not pork
+  const lookalike = (g) => {
+    const ws = g.split(' ');
+    return ws.some((w) =>
+      (notThese[w] || '').split(' ').some((y) => {
+        const s = y && stem(y);
+        return s && x.w.has(s) && !ws.includes(s) && !p.raw.includes(s);
+      }),
+    );
+  };
+  const meatless = !x.title && [...x.w].some((w) => noMeat.has(w));
+  if ((x.title || !bar(p.raw[0])) && !(meatless && !direct(p.core)))
+    for (const g of x.g) if (g !== p.raw.join(' ') && p.wide.has(g) && !lookalike(g)) return 1;
   if (p.core.length < p.raw.length && direct(p.core)) return 0.5;
   return !x.title && (p.above.has(x.full) || p.above.has(x.bare)) ? 0.5 : 0;
 }

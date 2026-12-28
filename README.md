@@ -44,6 +44,21 @@ npm test
 
 That runs the linter, the formatter and all the tests. GitHub runs the same checks on every pull request. `npm run format` tidies the layout of the code, and `npm start` serves the page, but it cannot show recipes outside Claude.
 
+## How ingredients are matched
+
+`words.json` is a borrowed list of foods and which are kinds of others, so leave it as it is. Our own changes sit on top:
+
+| To | Change |
+| --- | --- |
+| Treat one word, two words and a hyphen as the same ("sundried", "sun-dried") | `oneOrTwo` in `js/lib/text.js` |
+| Accept another spelling ("chili") | `spellings` in `js/lib/text.js` |
+| Give one food several names ("cream cheese", "soft cheese") | `sameFood` in `js/lib/foods.js` |
+| Add a kind of food (tacos count as wraps) | `homeCooking` in `js/lib/foods.js` |
+| Break a link in `words.json` that does not help (peppercorns are not peppers) | `unlinked` in `js/lib/foods.js` |
+| Keep apart foods that share a word (cherry tomatoes are not cherries) | `notThese` in `js/lib/foods.js` |
+
+Add each new one to `tests/unit/foods.test.js`. One change can affect many searches, so compare results before and after.
+
 ## Where the recipes are
 
 Not here. Recipes live in the artifact's database and must never be committed, because most come from published books and recipe cards. That includes backups, scans, videos and test data made from real recipes. `.gitignore` blocks the usual ones.

@@ -28,3 +28,9 @@ test('text from outside can never become markup', () => {
   assert.ok(!/[<>"']/.test(esc(`<img src=x onerror="alert('x')">`)));
   assert.equal(esc(null), '');
 });
+
+test('possessives and hyphens make no difference', () => {
+  assert.deepEqual(words('Shepherd’s pie'), words('shepherds pie'));
+  assert.deepEqual(words('Sun-dried'), words('sundried'));
+  assert.deepEqual(words('Fish, cakes and tea'), ['fish', 'cake', 'and', 'tea']);
+});

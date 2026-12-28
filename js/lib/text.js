@@ -11,6 +11,45 @@ export const stem = (w) =>
         .replace(/(o|ch|sh|ss|x)es$/, '$1')
         .replace(/([^s])s$/, '$1');
 
+// Written as one word or two, with or without a hyphen: "sun-dried", "sun dried" and "sundried"
+const oneOrTwo =
+  'sun dried, butter bean, bean sprout, fish cake, fish finger, hot dog, hot pot, tray bake, flat bread, chick pea, sweet corn, bread crumb, meat ball, butter milk, butter nut, mange tout, corn flour, corn flake, pop corn, stir fry, five spice, lemon grass, water cress, pan cake, cheese cake, ginger bread, crab stick, horse radish'
+    .split(', ')
+    .map((x) => x.split(' '));
+const joins = new Map(oneOrTwo.map(([a, b]) => [a + ' ' + b, a + b]));
+const joining = new RegExp(
+  `\\b(${[...new Set(oneOrTwo.map((x) => x[0]))].join('|')})[^a-z0-9,&]+(${[...new Set(oneOrTwo.map((x) => x[1]))].join('|')})`,
+  'g',
+);
+
+// Other spellings, and common slips
+const spellings = {
+  chili: 'chilli',
+  chilis: 'chilli',
+  chilies: 'chilli',
+  chile: 'chilli',
+  haloumi: 'halloumi',
+  mozarella: 'mozzarella',
+  mozzarela: 'mozzarella',
+  brocolli: 'broccoli',
+  brocoli: 'broccoli',
+  spagetti: 'spaghetti',
+  parmesean: 'parmesan',
+  bulghur: 'bulgur',
+  kofte: 'kofta',
+  barbecue: 'bbq',
+  barbeque: 'bbq',
+  piri: 'peri',
+  daal: 'dal',
+  dhal: 'dal',
+  dahl: 'dal',
+  choy: 'choi',
+  bok: 'pak',
+  sour: 'soured',
+  worcester: 'worcestershire',
+  nan: 'naan',
+};
+
 export const words = (s) =>
   String(s)
     .toLowerCase()
@@ -18,9 +57,11 @@ export const words = (s) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\b(pumpkin|sunflower|sesame|poppy|mustard) seeds?\b/g, '$1seed')
     .replace(/\bchocolate chips?\b/g, 'chocolatechip')
+    .replace(joining, (all, a, b) => joins.get(a + ' ' + b) || all)
+    .replace(/(\w)['’](\w)/g, '$1$2')
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
-    .map(stem);
+    .map((w) => stem(spellings[w] || w));
 
 export const phrase = (t) => words(t).join(' ');
 
