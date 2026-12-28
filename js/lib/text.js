@@ -48,6 +48,14 @@ const spellings = {
   sour: 'soured',
   worcester: 'worcestershire',
   nan: 'naan',
+  arrabiata: 'arrabbiata',
+  linguini: 'linguine',
+  portabella: 'portobello',
+  peperonata: 'pepperonata',
+  pastitsio: 'pastichio',
+  caramelized: 'caramelised',
+  whiskey: 'whisky',
+  peshawari: 'peshwari',
 };
 
 export const words = (s) =>
@@ -57,6 +65,11 @@ export const words = (s) =>
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/\b(pumpkin|sunflower|sesame|poppy|mustard) seeds?\b/g, '$1seed')
     .replace(/\bchocolate chips?\b/g, 'chocolatechip')
+    // Tinned tomatoes are kept apart from fresh ones
+    .replace(
+      /\b(tinned|canned|chopped|tins? of|cans? of)( (chopped|plum|cherry))* tomato(es)?\b/g,
+      'tinnedtomato',
+    )
     .replace(joining, (all, a, b) => joins.get(a + ' ' + b) || all)
     .replace(/(\w)['’](\w)/g, '$1$2')
     .split(/[^a-z0-9]+/)

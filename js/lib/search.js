@@ -119,8 +119,8 @@ export const findRecipes = () =>
     .sort(
       (a, b) =>
         b.h.length - a.h.length ||
+        !!a.near.length - !!b.near.length ||
         !!b.r.fav - !!a.r.fav ||
-        b.n - a.n ||
         bookById(a.r.book).order - bookById(b.r.book).order ||
         (parseInt(a.r.p) || 0) - (parseInt(b.r.p) || 0),
     );

@@ -260,3 +260,19 @@ test('books stay on the shelf, and long names stay on their spines', async ({ ap
   );
   expect(spilled).toEqual([]);
 });
+
+test('recipes that only come close are counted apart, below the rest', async ({ app }) => {
+  const seed = library();
+  const [pie, , toast] = seed.batches.b1.recipes;
+  pie.i = ['cheese'];
+  toast.i = ['feta'];
+  seed.marks = { r1pond01: { fav: { by: 'me', at: 1 } } };
+  pie.t = 'Lighthouse pie';
+  await app.open(seed);
+  await app.search('feta');
+  await expect(app.page.locator('#res h2')).toHaveText([
+    '1 uses feta',
+    '1 uses something close to feta',
+  ]);
+  expect(await app.titles()).toEqual(['Postman’s cheddar toast', 'Lighthouse pie']);
+});

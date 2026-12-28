@@ -17,9 +17,11 @@ export function recipeRow({ r, h = [], near = [], with: sides }) {
   return `<button class="r" data-r="${esc(r.k)}"><i style="background:${esc(b.color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft sm">${esc(b.full)}</span>${uses.length ? `<span class="sm uses">Uses ${esc(uses.join(', '))}</span>` : ''}${near.length ? `<span class="soft sm">Close match for ${esc(near.join(', '))}</span>` : ''}${sides ? `<span class="soft sm">With ${esc(sides.join(', ').toLowerCase())}</span>` : ''}</span><span class="pg">${r.fav ? heart : ''}${r.p ? `<small>p.</small>${esc(pageText(r))}` : r.full ? '<small>Saved in full</small>' : '<small>No page</small>'}</span></button>`;
 }
 
-// "2 use leeks and feta", "9 use one of them"
-function heading(n, uses, chips) {
+// "2 use leeks and feta", "9 use one of them", and apart from those, "4 use something close to leeks"
+function heading(n, uses, chips, close) {
   const verb = n === 1 ? 'uses' : 'use';
+  if (close && chips.length === 1) return `${n} ${verb} something close to ${chips[0]}`;
+  if (close) return `${n} ${verb} ${uses === 1 ? 'something' : uses + ' things'} close`;
   if (uses === chips.length)
     return chips.length < 3 ? `${n} ${verb} ${chips.join(' and ')}` : `${n} ${verb} all ${uses}`;
   return `${n} ${verb} ${uses === 1 ? 'one' : uses} of them`;
@@ -67,13 +69,14 @@ export function drawResults() {
       ? ''
       : `${all.length.toLocaleString('en-GB')} ${all.length === 1 ? 'recipe' : 'recipes'}`;
   $('head').hidden = !$('head').textContent;
-  let last = 0,
+  let last = '',
     html = '';
+  const kind = (x) => x.h.length + (x.near.length ? ' close' : '');
   for (const x of all.slice(0, state.limit)) {
-    if (chips.length && x.h.length !== last) {
-      last = x.h.length;
-      const n = all.filter((y) => y.h.length === last).length;
-      html += `<h2>${esc(heading(n, last, chips))}</h2>`;
+    if (chips.length && kind(x) !== last) {
+      last = kind(x);
+      const n = all.filter((y) => kind(y) === last).length;
+      html += `<h2>${esc(heading(n, x.h.length, chips, !!x.near.length))}</h2>`;
     }
     html += recipeRow(x);
   }

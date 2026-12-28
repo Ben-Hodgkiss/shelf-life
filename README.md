@@ -51,10 +51,11 @@ That runs the linter, the formatter and all the tests. GitHub runs the same chec
 | To | Change |
 | --- | --- |
 | Treat one word, two words and a hyphen as the same ("sundried", "sun-dried") | `oneOrTwo` in `js/lib/text.js` |
-| Accept another spelling ("chili") | `spellings` in `js/lib/text.js` |
+| Accept another spelling, or a slip in what is typed ("chili", "brocolli") | `spellings` in `js/lib/text.js` |
 | Give one food several names ("cream cheese", "soft cheese") | `sameFood` in `js/lib/foods.js` |
 | Add a kind of food (tacos count as wraps) | `homeCooking` in `js/lib/foods.js` |
 | Break a link in `words.json` that does not help (peppercorns are not peppers) | `unlinked` in `js/lib/foods.js` |
+| Show one food below another as a close match (passata for tinned tomatoes) | `closeTo` in `js/lib/foods.js` |
 | Keep apart foods that share a word (cherry tomatoes are not cherries) | `notThese` in `js/lib/foods.js` |
 
 Add each new one to `tests/unit/foods.test.js`. One change can affect many searches, so compare results before and after.

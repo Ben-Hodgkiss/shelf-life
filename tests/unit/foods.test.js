@@ -22,6 +22,9 @@ const same = [
   ['goat’s cheese', "goat's cheese", 'goats cheese', 'goat cheese'],
   ['chilli', 'chillies', 'chili', 'chilies'],
   ['halloumi', 'haloumi'],
+  ['linguine', 'linguini'],
+  ['portobello mushrooms', 'portabella mushrooms'],
+  ['whisky', 'whiskey'],
   ['pak choi', 'bok choy', 'pak choy'],
   ['crème fraîche', 'creme fraiche'],
   ['lentil dal', 'lentil dhal', 'lentil daal'],
@@ -34,6 +37,7 @@ const same = [
   ['spring onions', 'scallions'],
   ['tortilla wraps', 'tortillas', 'wraps'],
   ['cocoa', 'cocoa powder'],
+  ['tinned tomatoes', 'chopped tomatoes', 'half a tin of tomatoes', 'canned tomatoes'],
   ['kidney beans', 'red kidney beans'],
   ['ginger', 'root ginger'],
 ];
@@ -47,6 +51,10 @@ test('a food is found however it is spelt or named', () => {
 test('foods that only look alike are kept apart', () => {
   for (const [search, ingredient] of [
     ['tomatoes', 'sun-dried tomatoes'],
+    ['tomatoes', 'tinned tomatoes'],
+    ['tomatoes', 'chopped tomatoes'],
+    ['tomatoes', 'passata'],
+    ['tomato purée', 'passata'],
     ['sun-dried tomatoes', 'tomatoes'],
     ['cherries', 'cherry tomatoes'],
     ['plums', 'baby plum tomatoes'],
@@ -75,6 +83,13 @@ test('foods that only look alike are kept apart', () => {
     ['chilli', 'salsa'],
   ])
     assert.equal(score(ingredient, search), 0, `${search} should not find ${ingredient}`);
+});
+
+test('tinned tomatoes also show plain tomatoes and passata, as close matches', () => {
+  assert.equal(score('tomatoes', 'tinned tomatoes'), 0.5);
+  assert.equal(score('passata', 'half a tin of tomatoes'), 0.5);
+  assert.equal(score('tinned tomatoes', 'passata'), 0.5);
+  assert.equal(score('tomatoes', 'passata'), 0);
 });
 
 test('the wider family still counts', () => {
