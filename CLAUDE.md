@@ -46,7 +46,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - **iPhone video** is unreliable, so `filmPages()` tries several ways to open a file. Keep them all.
 - **Text from scans, the database or Claude** is never markup. Escape it with `esc()`.
 - **Leaving Manage books** is held back while pictures are being read, because a hidden video stops playing.
-- **`claude.hot`** keeps an unsaved review when the page reloads. Add any new review state to it.
+- **`claude.hot`** keeps an unsaved review, and a recipe read from its page but not saved yet, when the page reloads. Add any new review state to it.
 
 ## Testing
 
@@ -59,6 +59,7 @@ Run `npm test` before pushing. It covers search, scanning, review, save, edit, a
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - "Surprise me" gives every recipe the same chance and repeats none until all have been seen. Without a search it leaves out sauces, dips and drinks. It never shows one marked not for us.
+- "Photograph the page" on a recipe card fills in the edit form and never saves by itself, as amounts can be misread. It is only offered when the full recipe is not there yet. Photos of finished dishes are a separate idea, for later.
 - Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.
 - Fun touches are welcome if they take up no extra room, never get in the way, and stay still when a phone is set to reduce motion. The stamp always goes back to the date.
 - Birthdays and family names stay in the database, never in this repo.

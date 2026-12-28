@@ -2,7 +2,7 @@
 import { state } from '../lib/state.js';
 
 // Scan log: counts and page numbers only, never pictures or recipe text
-const version = '2026-12-27';
+const version = '2026-12-28';
 
 const deviceName = () => {
   const u = navigator.userAgent,
@@ -29,6 +29,13 @@ export const scanLog = () =>
     index: {},
     recipes: {},
   });
+
+// One recipe read from its page, on the recipe card
+export const logPageScan = (x) =>
+  state.db
+    ?.collection('scans')
+    .add({ at: Date.now(), ver: version, dev: deviceName(), mode: 'page', ...x })
+    .catch(() => {});
 
 let logQueue = Promise.resolve();
 

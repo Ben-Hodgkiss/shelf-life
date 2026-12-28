@@ -11,6 +11,7 @@ import './ui/book-dialog.js';
 import './ui/recipe-dialogs.js';
 import './ui/ideas.js';
 import './ui/surprise.js';
+import { resumeDraft } from './ui/page-scan.js';
 import './ui/coverage.js';
 import './ui/backup.js';
 
@@ -35,6 +36,7 @@ function boot(s) {
   state.pageOrder = s.ord || null;
   state.foundAgain = s.found2 || [];
   state.log = s.L || null;
+  state.draft = s.draft || null;
   state.reopenedBook = s.more1 || '';
   state.lastPictureId = Math.max(
     0,
@@ -89,12 +91,15 @@ async function connect() {
     b = false,
     c = false;
   const ok = () => {
+      let first = false;
       if (a && b && c) {
         clearTimeout(t);
+        first = !state.loaded;
         state.loaded = true;
         notice('');
       }
       refresh();
+      if (first && state.draft) resumeDraft();
       if (
         (state.review.length || state.indexPages.length) &&
         !$('rows').contains(document.activeElement)
@@ -156,6 +161,7 @@ hot?.snapshot?.(() => ({
   ord: state.pageOrder,
   found2: state.foundAgain,
   L: state.log,
+  draft: state.draft,
   more1: state.reopenedBook,
 }));
 

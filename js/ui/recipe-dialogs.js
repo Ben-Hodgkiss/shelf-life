@@ -8,38 +8,57 @@ import { removeRecipe, saveError } from '../services/store.js';
 import { $ } from './dom.js';
 import { jumpToWord, unreadableWords } from './review.js';
 
-export function openEditor(r, book) {
+// "found" is what was just read from a photo of the recipe's page, to check before saving
+export function openEditor(r, book, found) {
   state.editing = r || null;
+  justRead = !!found;
+  const full = found?.full || r?.full;
   savedCopyId = null;
-  $('eh').textContent = r ? 'Edit recipe' : 'Add a recipe';
+  $('eh').textContent = found ? 'Check the recipe' : r ? 'Edit recipe' : 'Add a recipe';
   $('eb').value = r ? r.book : book || $('bk').value || state.books[0]?.id;
   $('et').value = r ? r.t : '';
   $('ep').value = r ? r.p : '';
-  $('ei').value = r ? r.i.join(', ') : '';
-  $('ef1').value = (r?.full?.ing || []).join('\n');
-  $('ef2').value = (r?.full?.steps || []).join('\n');
-  $('ef3').value = r?.full?.by || '';
-  $('ef4').value = r?.full?.tip || '';
+  $('ei').value = (found?.i || r?.i || []).join(', ');
+  $('ef1').value = (full?.ing || []).join('\n');
+  $('ef2').value = (full?.steps || []).join('\n');
+  $('ef3').value = full?.by || '';
+  $('ef4').value = full?.tip || '';
+  $('ef5').value = full?.serves || '';
+  $('ef6').value = full?.time || '';
+  // Room to read a whole recipe without scrolling inside a small box
+  for (const id of ['ef1', 'ef2']) {
+    const lines = splitLines($(id).value).reduce((n, x) => n + Math.ceil(x.length / 32), 1);
+    $(id).rows = Math.min(16, Math.max(3, lines));
+  }
   $('em').textContent = '';
   const lk = r?.look || [];
-  $('en').hidden = $('el').hidden = !lk.length;
+  $('en').hidden = !lk.length && !found;
+  $('el').hidden = !lk.length;
   $('el').style.display = lk.length ? 'flex' : 'none';
   $('ek').checked = false;
-  $('en').innerHTML = lk.length
-    ? `<b>${esc(joinFlags(lk))}</b>${r.multi ? '<br>Put the right one in Page and save.' : ''}${
-        r.full
-          ? unreadableWords([
-              ['ef1', r.full.ing],
-              ['ef2', r.full.steps],
-            ])
-          : ''
-      }`
-    : '';
-  $('ed').hidden = !r;
+  $('en').innerHTML = [
+    found &&
+      '<p>Check this against the book, above all the amounts. Nothing is saved until you tap Save.</p>',
+    ...(found?.notes || []).map((x) => `<p><b>${esc(x)}</b></p>`),
+    lk.length && `<b>${esc(joinFlags(lk))}</b>`,
+    r?.multi && '<br>Put the right one in Page and save.',
+    (lk.length || found) &&
+      full &&
+      unreadableWords([
+        ['ef1', full.ing],
+        ['ef2', full.steps],
+      ]),
+  ]
+    .filter(Boolean)
+    .join('');
+  $('ed').hidden = !r || !!found;
   $('ed').textContent = 'Delete';
+  $('dlg').returnValue = '';
   $('dlg').showModal();
+  $('dlg').scrollTop = 0;
 }
 
+let justRead = false;
 let savedCopyId = null; // the edited copy, so trying again reuses it
 
 $('ef').onsubmit = async (e) => {
@@ -60,6 +79,8 @@ $('ef').onsubmit = async (e) => {
       steps: st,
       by: $('ef3').value.trim(),
       tip: $('ef4').value.trim(),
+      serves: $('ef5').value.trim(),
+      time: $('ef6').value.trim(),
     };
   if (!r.i.length && g.length) r.i = g;
   const lk = state.editing?.look || [];
@@ -76,6 +97,9 @@ $('ef').onsubmit = async (e) => {
               ? false
               : !/ (page|Page) |^Page /.test(' ' + x) || r.p === state.editing.p,
     );
+  // Marks from before do not cover words that could not be read just now
+  if (justRead && r.look && hasUnread(r.full || {}) && !r.look.includes(UNREADABLE))
+    r.look.push(UNREADABLE);
   if (state.editing?.ps && r.p === state.editing.p) r.ps = state.editing.ps;
   if (!state.db) {
     $('em').textContent = 'Sign in to Claude to save.';
@@ -106,7 +130,7 @@ $('ef').onsubmit = async (e) => {
       $('es').disabled = false;
       return;
     }
-    $('dlg').close();
+    $('dlg').close('saved');
   } catch (x) {
     $('em').textContent = saveError(x);
   }
