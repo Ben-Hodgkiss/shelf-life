@@ -67,7 +67,7 @@ Models are set in the `models` table in `js/services/claude.js`. Claude reads in
 The list of ideas is on the Ideas page in the app, where either of us can add to it. This holds the detail for the ones we have looked into. Nothing here is being built yet.
 
 - **Use up the rest, the full version:** work out what a recipe will leave over, and suggest what to cook next. The simple version is built: tap an ingredient on a recipe card to see what else uses it.
-- **Aldi Super 6:** show the fruit and veg on offer, with the dates, and the recipes that use them. This replaces the earlier idea of showing what is in season.
+- **Aldi Super 6 and Lidl Pick of the Week:** show the fruit and veg on offer at each, with the dates, and the recipes that use them. Build both or neither, as we shop at both. Morrisons is only for topping up, so it is left out. This replaces the earlier idea of showing what is in season.
 
 ### Aldi Super 6: what we know so far
 
@@ -79,11 +79,25 @@ Needed before Thursday, which is shopping day. The dates must always be shown, t
 - **Reading it:** the leaflet is pictures and needs a real browser. The app cannot read other websites, so a scheduled task would have to save the list to the database.
 - **Prices** can vary by store, and Scotland has its own leaflet.
 
+### Lidl Pick of the Week: what we know so far
+
+Checked on 28 December 2026.
+
+- **How often:** weekly, usually Thursday to Wednesday.
+- **When it appears:** the list for Thursday 31 December was already up on Monday 28 December.
+- **Where it is:** on Lidl's website, such as <https://www.lidl.co.uk/c/store/pick-of-the-week/a10089584>. Lidl uses the same addresses again for later weeks, so always check the dates on the page.
+- **Reading it:** the items, prices and dates are text, not pictures, but they only load in a real browser and as the page is scrolled.
+- **What to leave out:** it can include meat and poultry, and some items are listed twice, once for Scotland with different dates. Use the England and Wales ones.
+- **Prices:** the ones seen all needed Lidl Plus.
+
+### Before building either
+
 Still to find out:
 
-- which day the next leaflet appears, and whether it always has the Super 6 when a new one starts that week
-- whether a scheduled task can open the leaflet and save to the database without being approved each time
-- whether adding a screenshot of the leaflet by hand is needed as a backup
+- which day Aldi's next leaflet appears, and whether it always has the Super 6 when a new one starts that week
+- whether a scheduled task can open both shops' pages and save to the database without being approved each time
+- how to find the address of Lidl's next list each week
+- whether adding a screenshot by hand is needed as a backup
 
 ## Licences
 
