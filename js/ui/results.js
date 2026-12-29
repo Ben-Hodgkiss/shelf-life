@@ -11,10 +11,13 @@ import { draw, searching, show } from './views.js';
 export const heart =
   '<svg class="heart" viewBox="0 0 24 24" role="img" aria-label="Favourite"><path d="M12 21C5 15.5 2.5 12 2.5 8.3A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.300C21.500 12 19 15.500 12 21z"/></svg>';
 
+export const bookmark =
+  '<svg class="bookmark" viewBox="0 0 24 24" role="img" aria-label="On the shortlist"><path d="M6 3h12v18l-6-5-6 5z"/></svg>';
+
 export function recipeRow({ r, h = [], near = [], with: sides }) {
   const b = bookById(r.book),
     uses = h.filter((c) => !near.includes(c));
-  return `<button class="recipe-row" data-recipe="${esc(r.k)}"><i style="background:${esc(b.color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft small">${esc(b.full)}</span>${uses.length ? `<span class="small uses">Uses ${esc(uses.join(', '))}</span>` : ''}${near.length ? `<span class="soft small">Close match for ${esc(near.join(', '))}</span>` : ''}${sides ? `<span class="soft small">With ${esc(sides.join(', ').toLowerCase())}</span>` : ''}</span><span class="page-number">${r.fav ? heart : ''}${r.p ? `<small>p.</small>${esc(pageText(r))}` : r.full ? '<small>Saved in full</small>' : '<small>No page</small>'}</span></button>`;
+  return `<button class="recipe-row" data-recipe="${esc(r.k)}"><i style="background:${esc(b.color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft small">${esc(b.full)}</span>${uses.length ? `<span class="small uses">Uses ${esc(uses.join(', '))}</span>` : ''}${near.length ? `<span class="soft small">Close match for ${esc(near.join(', '))}</span>` : ''}${sides ? `<span class="soft small">With ${esc(sides.join(', ').toLowerCase())}</span>` : ''}</span><span class="page-number">${r.shortlisted ? bookmark : ''}${r.fav ? heart : ''}${r.p ? `<small>p.</small>${esc(pageText(r))}` : r.full ? '<small>Saved in full</small>' : '<small>No page</small>'}</span></button>`;
 }
 
 // "2 use leeks and feta", "9 use one of them", and apart from those, "4 use something close to leeks"

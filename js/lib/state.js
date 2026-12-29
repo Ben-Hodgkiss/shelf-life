@@ -6,7 +6,7 @@ export const state = {
   books: [],
   batches: [],
   recipes: [],
-  // favourites, not for us and own tags, by recipe ID
+  // favourites, the shortlist, not for us and own tags, by recipe ID
   marks: {},
   // odds and ends kept in the database, such as birthdays
   settings: {},

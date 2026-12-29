@@ -152,6 +152,13 @@ const batchFor = (book, text, n) => ({
 
 const favourites = { 'Lighthouse feta pie': 'me', 'Umbrella noodles': 'her', 'Puddle cake': 'me' };
 
+// Newest first on the home page
+const shortlisted = {
+  'Lantern chickpea curry': 'her',
+  'Lighthouse feta pie': 'me',
+  'Ladder-top pasta': 'me',
+};
+
 const ideas = [
   ['A shopping list from the recipes we pick', 'next', { me: true, her: true }],
   ['Photos of what we cooked', 'idea', { her: true }],
@@ -176,8 +183,14 @@ export function demoLibrary() {
     batches,
     marks: Object.fromEntries(
       all
-        .filter((r) => favourites[r.t])
-        .map((r, n) => [r.id, { fav: { by: favourites[r.t], at: added(n).at } }]),
+        .filter((r) => favourites[r.t] || shortlisted[r.t])
+        .map((r, n) => [
+          r.id,
+          {
+            ...(favourites[r.t] && { fav: { by: favourites[r.t], at: added(n).at } }),
+            ...(shortlisted[r.t] && { shortlist: { by: shortlisted[r.t], at: added(n).at } }),
+          },
+        ]),
     ),
     ideas: Object.fromEntries(
       ideas.map(([text, list, likes], n) => [

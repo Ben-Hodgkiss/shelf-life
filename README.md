@@ -22,7 +22,7 @@ npm run demo
 
 Then open <http://localhost:8765/demo.html>. It is the real app with a shelf of made-up books. It needs no Claude account, and nothing leaves your computer except a request to Google for the fonts.
 
-- Searching, tags, favourites, recipe cards and editing all work. Changes are lost when you reload the page.
+- Searching, tags, favourites, the shortlist, recipe cards and editing all work. Changes are lost when you reload the page.
 - Claude is not used. Scanning, tags for new recipes and meal ideas give ready-made replies, whatever picture you choose.
 
 ## Files

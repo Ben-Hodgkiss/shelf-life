@@ -3,7 +3,7 @@ import { state } from '../lib/state.js';
 import { esc } from '../lib/text.js';
 import { joinFlags } from '../lib/flags.js';
 import { bookById, pageText } from '../lib/library.js';
-import { addTag, ownTags, removeTag, tidyTag } from '../lib/marks.js';
+import { addTag, ownTags, removeTag, shortlist, shortlistLimit, tidyTag } from '../lib/marks.js';
 import { BARE_BONES, FULL_RECIPE, MAIN_INGREDIENTS } from '../lib/quality.js';
 import { usedElsewhere } from '../lib/surprise.js';
 import { isKnownTag, tagGroups } from '../lib/tags.js';
@@ -13,7 +13,7 @@ import { $ } from './dom.js';
 import { levelBar } from './level-bar.js';
 import { offerPageScan } from './page-scan.js';
 import { openEditor } from './recipe-dialogs.js';
-import { heart } from './results.js';
+import { bookmark, heart } from './results.js';
 import { clearSearch, draw, show } from './views.js';
 
 let open = '';
@@ -108,26 +108,40 @@ $('card-edit').onclick = () => {
   openEditor(current());
 };
 
-// The heart, "Not for us" and the tags
+const notForUs =
+  '<svg class="no-entry" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M6 6l12 12"/></svg>';
+
+// Who put it on the shortlist or in the favourites. Names take a moment to look up
+async function drawWho({ k, fav, shortlisted, hidden }) {
+  $('card-who').textContent = hidden ? 'Left out of every search.' : '';
+  if (hidden) return;
+  const find = (stamped) => stamped && nameOf(stamped.by).catch(() => ''),
+    [lister, fan] = await Promise.all([find(shortlisted), find(fav)]),
+    now = current();
+  if (open !== k || !now) return;
+  $('card-who').textContent = [
+    lister && now.shortlisted && `${lister} shortlisted this.`,
+    fan && now.fav && `${fan} added this to your favourites.`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
+// The shortlist, the heart, "Not for us" and the tags
 function drawMarks() {
   const r = current(),
     can = !!(r?.id && state.db);
   $('card-marks').hidden = $('card-tags').hidden = !can;
   if (!can) return;
-  const { fav, hidden } = r;
+  const { fav, hidden, shortlisted } = r;
+  $('card-shortlist').innerHTML = `${bookmark}Shortlist`;
+  $('card-shortlist').setAttribute('aria-pressed', !!shortlisted);
   $('card-stamp').hidden = !hidden;
-  $('card-fav').innerHTML = `${heart}${fav ? 'Favourite' : 'Add to favourites'}`;
+  $('card-fav').innerHTML = `${heart}Favourite`;
   $('card-fav').setAttribute('aria-pressed', !!fav);
-  $('card-hide').textContent = hidden ? 'Bring back' : 'Not for us';
+  $('card-hide').innerHTML = `${notForUs}${hidden ? 'Bring back' : 'Not for us'}`;
   $('card-hide').setAttribute('aria-pressed', !!hidden);
-  $('card-who').textContent = hidden ? 'Left out of every search.' : '';
-  if (fav && !hidden)
-    nameOf(fav.by)
-      .catch(() => '')
-      .then((name) => {
-        if (open === r.k && current()?.fav && name)
-          $('card-who').textContent = `${name} added this to your favourites.`;
-      });
+  drawWho(r);
   $('tag-list').innerHTML = r.shown
     .map(
       (t) =>
@@ -157,10 +171,18 @@ async function mark(change) {
 
 const stamp = () => ({ by: state.me, at: Date.now() });
 
+$('card-shortlist').onclick = () => {
+  if (current().shortlisted) mark({ shortlist: null });
+  else if (shortlist().length < shortlistLimit) mark({ shortlist: stamp(), hide: null });
+  else
+    $('card-note').textContent =
+      `The shortlist is full, at ${shortlistLimit}. Take one off on the home page first.`;
+};
+
 $('card-fav').onclick = () => mark(current().fav ? { fav: null } : { fav: stamp(), hide: null });
 
 $('card-hide').onclick = () =>
-  mark(current().hidden ? { hide: null } : { hide: stamp(), fav: null });
+  mark(current().hidden ? { hide: null } : { hide: stamp(), fav: null, shortlist: null });
 
 $('tag-list').onclick = (e) => {
   const tag = e.target.closest('button')?.dataset.tag;

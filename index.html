@@ -98,10 +98,26 @@
             ><button class="link" data-surprise>Surprise me</button>
           </div>
         </section>
-        <section id="favourites" hidden>
-          <h2>Your favourites</h2>
-          <div id="fav-list"></div>
-          <button class="link" id="fav-all" data-pick="Favourites:Favourites" hidden></button>
+        <section id="kept" aria-label="Recipes you have kept" hidden>
+          <div class="kept-tabs">
+            <button id="tab-shortlist">Shortlist <span id="count-shortlist"></span></button
+            ><button id="tab-favourites">Favourites <span id="count-favourites"></span></button>
+          </div>
+          <div id="kept-shortlist" hidden>
+            <p id="shortlist-note" role="status" hidden>
+              <span id="shortlist-said"></span>
+              <button class="link" id="shortlist-undo">Undo</button>
+            </p>
+            <div id="shortlist-list"></div>
+            <div class="ends">
+              <button class="link" id="shortlist-more" hidden></button
+              ><button class="link" id="shortlist-clear" hidden>Clear all</button>
+            </div>
+          </div>
+          <div id="kept-favourites" hidden>
+            <div id="fav-list"></div>
+            <button class="link" id="fav-all" data-pick="Favourites:Favourites" hidden></button>
+          </div>
         </section>
         <button class="link" id="to-ideas" data-view="ideas">Got an idea for the app?</button>
       </main>
@@ -478,7 +494,10 @@
         <div class="where"><span id="card-book"></span><span id="card-page"></span></div>
       </div>
       <div id="card-marks">
-        <div class="pair"><button id="card-fav"></button><button id="card-hide"></button></div>
+        <div class="mark-buttons">
+          <button id="card-shortlist"></button><button id="card-fav"></button
+          ><button id="card-hide"></button>
+        </div>
         <p id="card-who" class="soft small"></p>
         <p id="card-note" class="small" role="alert"></p>
       </div>
