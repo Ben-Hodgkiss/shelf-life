@@ -68,7 +68,7 @@ Names say what things are. The exceptions are the short field names in the datab
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - "Surprise me" gives every recipe the same chance and repeats none until all have been seen. Without a search it leaves out sauces, dips and drinks. It never shows one marked not for us.
 - "Photograph the page" on a recipe card fills in the edit form and never saves by itself, as amounts can be misread. It is only offered when the full recipe is not there yet. Photos of finished dishes are a separate idea, for later.
-- Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.
+- Cheaper models for simple jobs, but no lower than Sonnet on low effort. Haiku missed too many tags. See the `models` table in `js/services/claude.js`.
 - Fun touches are welcome if they take up no extra room, never get in the way, and stay still when a phone is set to reduce motion. The stamp always goes back to the date.
 - Birthdays and family names stay in the database, never in this repo.
 - Plain UK English in the app.
