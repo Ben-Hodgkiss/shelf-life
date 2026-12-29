@@ -44,14 +44,20 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - **Index headings:** an ingredient's list can run on to the next page. Pages must be in the right order before headings are joined.
 - **Ingredient words:** one new rule can change dozens of searches. See "How ingredients are matched" in `README.md`, and compare every ingredient before and after.
 - **Neighbouring index pages** share many recipes. That does not make them duplicates.
-- **iPhone video** is unreliable, so `filmPages()` tries several ways to open a file. Keep them all.
+- **iPhone video** is unreliable, so `withVideo()` tries several ways to open a file. Keep them all.
 - **Text from scans, the database or Claude** is never markup. Escape it with `esc()`.
 - **Leaving Manage books** is held back while pictures are being read, because a hidden video stops playing.
-- **`claude.hot`** keeps an unsaved review, and a recipe read from its page but not saved yet, when the page reloads. Add any new review state to it.
+- **`claude.hot`** keeps an unsaved review, and a recipe read from its page but not saved yet, when the page reloads. Add any new review state to the `unsaved` list in `js/main.js`, and to `start()`.
 
 ## Testing
 
 Run `npm test` before pushing. It covers search, scanning, review, save, edit, and backup and restore, at 390px wide with a stand-in for `window.claude`. Add a test for anything new and for any bug fixed. The tests cannot cover a real iPhone or Claude's real replies.
+
+The linter limits how long and how tangled a function can be. If one fails, split it up. Do not raise the limit or switch it off.
+
+## Names
+
+Names say what things are. The exceptions are the short field names in the database (`t`, `p`, `i`, `q`), which stay so that old backups restore. `specification/` explains them. Give new fields full names.
 
 ## Decisions
 

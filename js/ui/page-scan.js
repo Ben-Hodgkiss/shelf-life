@@ -7,8 +7,9 @@ import { askClaude, claudeErrors } from '../services/claude.js';
 import { pagePrompt } from '../services/prompts.js';
 import { logPageScan } from '../services/scan-log.js';
 import { checkPicture } from '../scan/frames.js';
+import { textList } from '../scan/replies.js';
 import { splitPictures } from '../scan/split.js';
-import { showPicture } from './add.js';
+import { showPicture } from './tray.js';
 import { $ } from './dom.js';
 import { openRecipe } from './recipe-card.js';
 import { openEditor } from './recipe-dialogs.js';
@@ -91,17 +92,15 @@ $('scan-shots').onclick = (e) => {
   drawShots();
 };
 
-const list = (x) => (Array.isArray(x) ? x.map(String).filter(Boolean) : []);
-
 function understand(d) {
   const x = Array.isArray(d) ? d[0] : d,
     text = (v) => String(v || '').trim(),
-    ing = list(x?.ingredients),
-    steps = list(x?.steps);
+    ing = textList(x?.ingredients),
+    steps = textList(x?.steps);
   if (!ing.length && !steps.length) throw { code: 'no_recipe' };
   return {
     full: { serves: text(x.serves), time: text(x.time), ing, steps, by: '', tip: text(x.tips) },
-    key: list(x.key),
+    key: textList(x.key),
     notes: [
       x.same === false &&
         `The page says "${text(x.title)}". Check it is the right recipe before saving.`,

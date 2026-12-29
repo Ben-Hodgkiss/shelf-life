@@ -28,7 +28,7 @@ Everything else in the top folder is settings for the checks. None of it goes to
 | `js/scan` | Finding pages in pictures and film, and checking what was read | `lib`, `services`, and `ui` to show progress |
 | `js/ui` | One file for each screen or part of one. `views.js` moves between them | Everything |
 
-`js/main.js` starts the app. Values that several files share are in `js/lib/state.js`. The linter enforces the first two rows.
+`js/main.js` starts the app. Values that several files share are in `js/lib/state.js`. The linter enforces the first two rows, and stops any function getting too long or tangled.
 
 The browser loads these files directly, so there is still no build step.
 

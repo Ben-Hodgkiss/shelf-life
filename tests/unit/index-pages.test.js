@@ -9,18 +9,18 @@ import {
   orderByLetter,
 } from '../../js/scan/index-pages.js';
 
-const page = (id, n, more = {}) => ({
+const page = (id, numbers, more = {}) => ({
   id,
-  n,
-  c: 1,
-  k: 1,
-  fid: 'film',
+  numbers,
+  pagesInPicture: 1,
+  group: 1,
+  filmId: 'film',
   kind: 'index',
   first: [],
   last: '',
   from: '',
   to: '',
-  ts: [],
+  titles: [],
   ...more,
 });
 const scan = (indexPages, review = []) =>
@@ -34,14 +34,14 @@ const scan = (indexPages, review = []) =>
   });
 
 test('gaps between pages are found', () => {
-  assert.deepEqual(missingPages([page(1, [260]), page(2, [263])]).miss, [261, 262]);
+  assert.deepEqual(missingPages([page(1, [260]), page(2, [263])]).missing, [261, 262]);
   assert.deepEqual(missingPages([page(1, [260]), page(2, [290])]).jumps, [[260, 290]]);
 });
 
 test('an unnumbered page between two others is worked out', () => {
   scan([page(1, [260]), page(2, []), page(3, [262])]);
   inferPageNumbers();
-  assert.deepEqual(state.indexPages[1].n, [261]);
+  assert.deepEqual(state.indexPages[1].numbers, [261]);
 });
 
 test('a heading running over the page reaches the recipes on the next one, in any order', () => {
@@ -54,10 +54,13 @@ test('a heading running over the page reaches the recipes on the next one, in an
 });
 
 test('neighbouring pages that share recipes are not treated as the same page', () => {
-  const ts = ['a', 'b', 'c', 'd', 'e'];
+  const titles = ['a', 'b', 'c', 'd', 'e'];
   const soup = { t: 'Trumpet soup', p: '5', i: [] };
   scan(
-    [page(1, [260], { last: 'carrot', ts }), page(2, [261], { first: ['Trumpet soup'], ts })],
+    [
+      page(1, [260], { last: 'carrot', titles }),
+      page(2, [261], { first: ['Trumpet soup'], titles }),
+    ],
     [soup],
   );
   joinHeadings();
@@ -68,7 +71,7 @@ test('if the page before was not read, the recipe is marked', () => {
   const soup = { t: 'Trumpet soup', p: '5', i: [] };
   scan([page(1, [250]), page(2, [261], { first: ['Trumpet soup'] })], [soup]);
   joinHeadings();
-  assert.equal(soup.gap, true);
+  assert.equal(soup.headingMissing, true);
 });
 
 test('pages without numbers are put in alphabetical order, or asked about', () => {

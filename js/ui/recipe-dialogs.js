@@ -6,7 +6,7 @@ import { identity } from '../lib/identity.js';
 import { bookById, pageText, recipeKey } from '../lib/library.js';
 import { removeRecipe, saveError } from '../services/store.js';
 import { $ } from './dom.js';
-import { jumpToWord, unreadableWords } from './review.js';
+import { jumpToWord, unreadableWords } from './unread-words.js';
 
 let justRead = false,
   // the edited copy, so trying again reuses it
@@ -21,15 +21,9 @@ export function openEditor(recipe, bookId, found) {
   justRead = !!found;
   const full = found?.full || recipe?.full,
     flags = recipe?.look || [];
-  $('recipe-heading').textContent = found
-    ? 'Check the recipe'
-    : recipe
-      ? 'Edit recipe'
-      : 'Add a recipe';
+  $('recipe-heading').textContent = heading(recipe, found);
   $('recipe-book').value = recipe?.book || bookId || $('scan-book').value || state.books[0]?.id;
-  $('recipe-title').value = recipe?.t || '';
-  $('recipe-page').value = recipe?.p || '';
-  $('recipe-main-ingredients').value = (found?.i || recipe?.i || []).join(', ');
+  fillMainFields(recipe, found);
   fillFullRecipe(full);
   $('recipe-warning').hidden = !flags.length && !found;
   $('recipe-warning').innerHTML = warnings(recipe, flags, full, found);
@@ -41,6 +35,17 @@ export function openEditor(recipe, bookId, found) {
   $('recipe-dialog').returnValue = '';
   $('recipe-dialog').showModal();
   $('recipe-dialog').scrollTop = 0;
+}
+
+function heading(recipe, found) {
+  if (found) return 'Check the recipe';
+  return recipe ? 'Edit recipe' : 'Add a recipe';
+}
+
+function fillMainFields(recipe, found) {
+  $('recipe-title').value = recipe?.t || '';
+  $('recipe-page').value = recipe?.p || '';
+  $('recipe-main-ingredients').value = (found?.i || recipe?.i || []).join(', ');
 }
 
 function fillFullRecipe(full) {

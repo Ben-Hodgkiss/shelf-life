@@ -103,8 +103,8 @@ test('a recipe card is copied out in full, with unclear words shown', async ({ a
   };
   await app.read(['page-1.png'], [[card]]);
   await expect(app.page.locator('#review-recipes')).toContainText('Some words could not be read');
-  await app.page.fill('#g0', '200g flour');
-  await expect(app.page.locator('#d0')).toHaveText('Sorted');
+  await app.page.fill('#review-ing-0', '200g flour');
+  await expect(app.page.locator('#review-doubts-0')).toHaveText('Sorted');
   await app.page.click('#save-recipes');
   await expect(app.page.locator('#scan-status')).toContainText('Ready to search');
   expect((await app.stored()).find((r) => r.t === 'Puddle pancakes').full.ing).toEqual([
@@ -195,4 +195,74 @@ test('if tagging fails the recipes are still saved, and can be tagged later', as
   await app.page.click('#tag-now');
   await expect(app.page.locator('#untagged')).toBeHidden();
   expect((await app.stored()).find((r) => r.t === 'Apple kites').tags).toEqual(['Bake']);
+});
+
+test('a page missed in a film is looked for again', async ({ app, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari on Linux cannot play the test film');
+  await app.open();
+  await app.scan('attic');
+  await app.page.setInputFiles('#picture-files', fixture('index.webm'));
+  await expect(app.page.locator('#scan-status')).toContainText('3 pictures ready', {
+    timeout: 60000,
+  });
+  // Page 261 is left out. The second look finds it
+  const page = (title, number) => indexReply([[title, '5', ['leek'], '']], [number]);
+  await app.replies([
+    page('Apple kites', '260'),
+    page('Bean parade', '262'),
+    page('Yam fireworks', '263'),
+    page('Hat soup', '261'),
+  ]);
+  await app.page.click('#read-pictures');
+  await expect(app.page.locator('#review-index-pages')).toContainText(
+    'Found 261 by looking at the video again.',
+    { timeout: 60000 },
+  );
+  await expect(app.page.locator('#review-index-pages')).toContainText('Index pages 260-263 read.');
+  await expect(app.page.locator('#review-heading')).toContainText('4 recipes');
+});
+
+test('pictures of recipe cards can be put in order before they are read', async ({ app }) => {
+  await app.open();
+  await app.scan('cards');
+  await app.page.setInputFiles('#picture-files', photos.map(fixture));
+  await expect(app.page.locator('#tray figure')).toHaveCount(3);
+  const order = () =>
+    app.page.locator('#tray .preview').evaluateAll((all) => all.map((x) => x.dataset.enlarge));
+  await app.page.click('#tray [data-later="1"]');
+  expect(await order()).toEqual(['2', '1', '3']);
+  await app.page.click('#tray [data-earlier="3"]');
+  expect(await order()).toEqual(['2', '3', '1']);
+  await app.page.click('#tray [data-remove="3"]');
+  expect(await order()).toEqual(['2', '1']);
+});
+
+test('index pages without numbers can be put in order by hand, then numbered', async ({ app }) => {
+  const page = (title, from, to) => indexReply([[title, '5', ['leek'], '']], [''], { from, to });
+  await app.open();
+  await app.scan('attic');
+  await app.read(
+    ['page-1.png', 'page-2.png'],
+    [page('Apple kites', 'apple', 'date'), page('Hat soup', 'bean', 'feta')],
+  );
+  const panel = app.page.locator('#review-index-pages');
+  await expect(panel).toContainText('Is this the right order?');
+  await panel.locator('[data-by="1"]').first().click();
+  await expect(panel).toContainText('In the order you chose.');
+  const first = panel.locator('input').first();
+  await first.fill('260');
+  await first.blur();
+  await expect(panel).toContainText('Index page 260 read.');
+});
+
+test('if saving fails the review stays, and saving again adds nothing twice', async ({ app }) => {
+  await app.open();
+  await app.scan('attic');
+  await app.read(['page-1.png'], [pages[0]]);
+  await app.page.evaluate(() => (fake.failNext = 'add'));
+  await app.page.click('#save-recipes');
+  await expect(app.page.locator('#review-heading')).toContainText('2 recipes');
+  await app.page.click('#save-recipes');
+  await expect(app.page.locator('#scan-status')).toContainText('Saved 2 recipes');
+  expect((await app.stored()).filter((r) => r.t === 'Apple kites')).toHaveLength(1);
 });

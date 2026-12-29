@@ -119,6 +119,6 @@ export const pageSpan = (a) => {
     const l = r[r.length - 1];
     l && n === l[1] + 1 ? (l[1] = n) : r.push([n, n]);
   }
-  const t = r.map(([a, b]) => (a === b ? '' + a : a + '-' + b));
+  const t = r.map(([from, to]) => (from === to ? '' + from : from + '-' + to));
   return t.length > 1 ? t.slice(0, -1).join(', ') + ' and ' + t[t.length - 1] : t[0] || '';
 };
