@@ -15,14 +15,6 @@ For the stamp and the hint in the search box. The real ones must never be in thi
 | --- | --- | --- | --- |
 | `list` | list of birthday | yes | One for each person or pet |
 
-## tags
-
-A copy of the fixed list of tags. The app does not read it. The list it uses is in `js/lib/tags.js`.
-
-| Field | Type | Needed | What it is |
-| --- | --- | --- | --- |
-| `groups` | map of list of text | yes | Each group, such as Cuisine, and its tags |
-
 ## birthday
 
 | Field | Type | Needed | What it is |

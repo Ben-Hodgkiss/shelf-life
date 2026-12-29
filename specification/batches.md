@@ -17,10 +17,10 @@ Recipes, kept in the groups they were saved in: one document for each scan, and 
 | --- | --- | --- | --- |
 | `book` | text | yes | ID of the [book](books.md) these are from |
 | `recipes` | list of recipe | yes | The recipes |
-| `added` | date | yes | When it was saved. The first few, from before scanning, are 0 |
+| `added` | date | yes | When it was saved |
 | `refs` | map of list of text | no | Ingredients whose index entry only gave page numbers, each with its pages. Every recipe on those pages gets the ingredient |
 | `idx` | list of index page | no | The index pages this scan read, to spot missing ones and join lists that run over a page |
-| `source` | text | no | Where it came from, if not a scan or typing. Only on the first few, which are now empty |
+| `source` | text | no | Where it came from, if not a scan or typing. Only in old backups |
 
 ## recipe
 
