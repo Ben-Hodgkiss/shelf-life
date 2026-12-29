@@ -7,7 +7,8 @@ const models = {
   index: { model: 'claude-sonnet-5-6', modelTier: 'default', effort: 'medium' },
   cards: { model: 'claude-sonnet-5-6', modelTier: 'default', effort: 'medium' },
   hand: { model: 'claude-opus-5-6', modelTier: 'complex', effort: 'medium' },
-  tags: { model: 'claude-haiku-5-5', modelTier: 'quick' },
+  // Haiku was tried first, but missed tags that filters rely on, such as Pork for bacon
+  tags: { model: 'claude-sonnet-5-6', modelTier: 'default', effort: 'low' },
   ideas: { model: 'claude-haiku-5-5', modelTier: 'quick' },
 };
 
