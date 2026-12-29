@@ -23,4 +23,6 @@ createServer(async (request, response) => {
     response.statusCode = 404;
     response.end('Not found');
   }
-}).listen(port, '127.0.0.1', () => console.log(`http://localhost:${port}`));
+}).listen(port, '127.0.0.1', () =>
+  console.log(`Open http://localhost:${port}/${process.argv[2] || ''}`),
+);

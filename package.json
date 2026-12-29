@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "start": "node tests/serve.js",
+    "demo": "node tests/serve.js demo.html",
     "screenshots": "node tests/screenshots/take.js",
     "lint": "eslint .",
     "format": "prettier --write .",
