@@ -2,7 +2,7 @@
 
 A private household recipe finder, run as a Claude artifact. `README.md` explains what each file and database collection is for.
 
-- Live app: https://claude.ai/artifact/N6hvD6J5r7cVQJM1YruPZ9
+- The live app is the artifact called Shelf Life in Ben's Claude account. List his artifacts to find it. Never put its link in this repo.
 - There is no server and no build step. claude.ai hosts the page and its database.
 - Code is split by job. See "How the code is laid out" in `README.md`, and keep to it.
 

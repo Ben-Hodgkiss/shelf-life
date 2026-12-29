@@ -97,7 +97,7 @@ export const splitLines = (s) =>
     .map((x) => x.trim())
     .filter(Boolean);
 
-// "Orzo bake" and "Aubergine, tomato & orzo bake" on the same page are one recipe
+// "Barley bake" and "Aubergine, turnip & barley bake" on the same page are one recipe
 export const titleKey = (t) =>
   [...new Set(words(t))]
     .filter((w) => !['with', 'and', 'the', 'in'].includes(w))
