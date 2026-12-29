@@ -62,6 +62,8 @@ const notice = (text, more = '') => {
 
 async function connect() {
   if (!window.claude?.use) {
+    // The public copy of the code has no recipes of its own, so show the demo
+    if (location.hostname.endsWith('.github.io')) location.replace('demo.html');
     notice('Open this page in Claude to see your books');
     return;
   }

@@ -4,13 +4,15 @@ A household recipe finder for a shelf of cookbooks. Type in what needs using up 
 
 It runs as a Claude artifact: a single web page with a small database, both hosted on claude.ai.
 
+**[Try the demo](https://ben-hodgkiss.github.io/shelf-life/)**, with made-up books and recipes. There is nothing to install and no account needed.
+
 | Find something to cook | See what uses it | Open a recipe | Look after the books |
 | --- | --- | --- | --- |
 | ![Home page, with a shelf of books, a box for what needs using up, and kinds of food to pick from](docs/home.png) | ![Five recipes that use feta, each with its book and page number](docs/results.png) | ![A recipe card, showing its page, main ingredients and tags](docs/recipe.png) | ![Manage books, with buttons to scan or type in recipes and a list of books](docs/manage.png) |
 
 The books and recipes in these pictures are made up.
 
-## Try it on your own computer
+## Run the demo on your own computer
 
 You need [Node.js](https://nodejs.org) 22 or later. There is nothing else to install.
 

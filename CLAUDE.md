@@ -39,7 +39,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 
 - Never commit recipes, backups, scans, videos or page photos. Most recipes come from published books.
 - Test data must use made-up recipes.
-- The demo (`npm run demo`) uses the stand-in for Claude from the tests. If the app asks Claude something new, add a reply to `demo/replies.js`.
+- The demo (`npm run demo`) uses the stand-in for Claude from the tests. If the app asks Claude something new, add a reply to `demo/replies.js`. GitHub Pages puts it online from `main`, where the page moves on to the demo by itself.
 - Before changing saved recipes, copy the original document to the `originals` collection.
 - Backups made when the app was called "Use it up" must still restore.
 - Favourites, "not for us" and the household's tags live in `marks`, never on the recipe. Changing a recipe's own `tags` must not touch them.

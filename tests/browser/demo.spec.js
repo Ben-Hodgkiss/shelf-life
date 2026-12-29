@@ -55,3 +55,18 @@ test('a backup downloads as a file', async ({ page }) => {
   await page.locator('#backup-download').evaluate((button) => button.click());
   expect((await download).suggestedFilename()).toMatch(/^shelf-life-backup/);
 });
+
+test('on GitHub Pages the short address opens the demo', async ({ page }) => {
+  await page.route('https://someone.github.io/shelf-life/**', async (route) => {
+    const path = new URL(route.request().url()).pathname.replace('/shelf-life', '');
+    await route.fulfill({ response: await page.request.get('http://localhost:8765' + path) });
+  });
+  await page.goto('https://someone.github.io/shelf-life/');
+  await expect(page.locator('#demo-note')).toBeVisible();
+  await expect(page.locator('#home')).toContainText(/\d+ recipes in/);
+});
+
+test('anywhere else without Claude, the page says to open it there', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#notice')).toContainText('Open this page in Claude');
+});
