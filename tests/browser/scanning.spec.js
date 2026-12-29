@@ -1,5 +1,5 @@
 import { expect, fixture, test } from './open.js';
-import { indexReply } from './recipes.js';
+import { indexReply, library } from './recipes.js';
 
 const pages = [
   indexReply(
@@ -183,6 +183,75 @@ test('new recipes are given tags from the fixed list once they are saved', async
   expect(all.find((r) => r.t === 'Apple kites').tags).toEqual(['Pudding or cake']);
   expect(all.find((r) => r.t === 'Bean parade').tags).toEqual(['Soup', 'Beans and pulses']);
   await expect(app.page.locator('#untagged')).toBeHidden();
+  await expect(app.page.locator('#tagging')).toContainText('Tags chosen for 2 recipes');
+  await expect(app.page.locator('#tagging')).toContainText('You can leave the app now');
+});
+
+test('while tags are chosen, every screen says to keep the app open', async ({ app }) => {
+  await app.open();
+  await app.scan('attic');
+  await app.read(['page-1.png'], [pages[0]]);
+  await app.page.evaluate(() => {
+    fake.answer = () => new Promise((done) => (window.finish = done));
+  });
+  await app.page.click('#save-recipes');
+  const bar = app.page.locator('#tagging');
+  await expect(bar).toContainText('Choosing tags: 0 of 2');
+  await expect(bar).toContainText('Keep Shelf Life open until this finishes');
+  await app.home();
+  await expect(bar).toBeInViewport();
+  await app.page.evaluate(() => window.finish({ 1: ['Bake'], 2: [] }));
+  await expect(bar).toContainText('Tags chosen for 2 recipes');
+});
+
+test('tags are saved as they go, and carry on from there if stopped', async ({ app }) => {
+  const seed = library();
+  seed.batches.b5 = {
+    book: 'wobbly',
+    added: 1,
+    recipes: Array.from({ length: 50 }, (_, i) => ({
+      id: 'r5wob' + String(i).padStart(3, '0'),
+      t: 'Kite number ' + i,
+      p: '9',
+      i: ['leek'],
+      look: [],
+    })),
+  };
+  await app.open(seed);
+  const forty = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [i + 1, ['Soup']]));
+  await app.replies([forty, { error: 'upstream_error' }, forty]);
+  await app.manage();
+  await app.page.click('#tag-now');
+  const bar = app.page.locator('#tagging');
+  await expect(bar).toContainText('10 recipes still need tags');
+  const tagged = async () => (await app.stored()).filter((r) => /^Kite number/.test(r.t) && r.tags);
+  expect(await tagged()).toHaveLength(40);
+  await app.page.click('#tagging-again');
+  await expect(bar).toContainText('Tags chosen for 10 recipes');
+  expect(await tagged()).toHaveLength(50);
+});
+
+test('scanned ingredients are tidied to match the library when saved', async ({ app }) => {
+  await app.open();
+  await app.scan('attic');
+  const row = (title, ingredients) => [title, '40', ingredients, ''];
+  await app.read(
+    ['page-1.png'],
+    [
+      indexReply(
+        [row('Harbour salad', ['courgettes', 'Lentil', 'salad']), row('Yam pie', ['Feta cheese'])],
+        ['260'],
+      ),
+    ],
+  );
+  await app.page.click('#review-fine summary');
+  await app.page.fill('#review-i-1', 'Courgettes, Oddments');
+  await app.page.click('#save-recipes');
+  await expect(app.page.locator('#scan-status')).toContainText('Saved 2 recipes');
+  const saved = Object.fromEntries((await app.stored()).map((r) => [r.t, r.i]));
+  expect(saved['Harbour salad']).toEqual(['courgette', 'lentils']);
+  // Typed by hand, so left alone
+  expect(saved['Yam pie']).toEqual(['Courgettes', 'Oddments']);
 });
 
 test('if tagging fails the recipes are still saved, and can be tagged later', async ({ app }) => {
@@ -190,6 +259,8 @@ test('if tagging fails the recipes are still saved, and can be tagged later', as
   await app.scan('attic');
   await app.read(['page-1.png'], [pages[0], { error: 'rate_limited' }, { 1: ['Bake'], 2: [] }]);
   await app.page.click('#save-recipes');
+  await expect(app.page.locator('#tagging')).toContainText('2 recipes still need tags');
+  await expect(app.page.locator('#tagging')).toContainText('usage limit');
   await expect(app.page.locator('#untagged-count')).toHaveText('2 recipes have no tags');
   await expect(app.page.locator('#scan-status')).toHaveText('Saved 2 recipes. Ready to search.');
   await app.page.click('#tag-now');

@@ -113,7 +113,11 @@ export function drawReview() {
   $('save-recipes').textContent = toCheck.length
     ? `Save all ${count}, keep ${toCheck.length} flagged`
     : 'Save these recipes';
-  if ($('review-fine')) $('review-fine').ontoggle = () => (state.fineOpen = $('review-fine').open);
+  // It can still tell us once it has gone, if the review was saved straight after
+  if ($('review-fine'))
+    $('review-fine').ontoggle = ({ target }) => {
+      if (target.isConnected) state.fineOpen = target.open;
+    };
   drawBookStatus();
 }
 
@@ -125,6 +129,7 @@ $('review-recipes').oninput = (e) => {
   recipe.edited = true;
   if (field === 'ing' || field === 'steps') recipe.full[field] = splitLines(typed);
   else recipe[field] = field === 'i' ? splitList(typed) : typed.trim();
+  if (field === 'i') recipe.ingredientsTyped = true;
   survey();
   const list = $(boxId('doubts', index));
   if (list) list.innerHTML = doubtList(recipe, index);

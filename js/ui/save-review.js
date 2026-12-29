@@ -3,14 +3,15 @@ import { state } from '../lib/state.js';
 import { NEEDS_LOOK } from '../lib/flags.js';
 import { identity } from '../lib/identity.js';
 import { recipeKey } from '../lib/library.js';
+import { tidyIngredients, usualWording } from '../lib/tidy.js';
 import { removeRecipe, saveError } from '../services/store.js';
-import { tagBatches } from '../services/tagger.js';
 import { saveScanLog, scanLog } from '../services/scan-log.js';
 import { joinHeadings, toStored } from '../scan/index-pages.js';
 import { doubts, sortReview, survey } from '../scan/checks.js';
 import { $ } from './dom.js';
 import { releasePictures } from './reading.js';
 import { drawReview } from './review.js';
+import { chooseTagsFor } from './tagging.js';
 
 const say = (text) => ($('scan-status').textContent = text);
 
@@ -35,18 +36,8 @@ $('discard-recipes').onclick = () => {
   say('Discarded.');
 };
 
-// The recipes are already saved, so if this fails they just wait under Manage books for another go
-async function tagInBackground(batchIds) {
-  const saved = $('scan-status').textContent;
-  say(saved + ' Choosing tags for the new ones.');
-  try {
-    await tagBatches(batchIds);
-  } catch {}
-  if ($('scan-status').textContent.startsWith(saved)) say(saved);
-}
-
 // A recipe as it is stored. The rest of what the review knows about it is only for checking
-function toSave(recipe) {
+function toSave(recipe, wording) {
   const key = recipe.replaces || recipeKey(state.reviewBook, recipe.t),
     // Two pages for one recipe is left out, as the app works that out from the pages themselves
     flags = doubts(recipe).filter((doubt) => doubt.kind !== 'twice'),
@@ -54,7 +45,8 @@ function toSave(recipe) {
       ...identity(state.recipes.find((r) => r.k === key)),
       t: recipe.t,
       p: recipe.p,
-      i: recipe.i,
+      // Anything typed by hand stays as it was typed
+      i: recipe.ingredientsTyped ? recipe.i : tidyIngredients(recipe.i, recipe.t, wording),
       q: recipe.q || '',
     };
   if (recipe.ps) saved.ps = recipe.ps;
@@ -66,11 +58,15 @@ function toSave(recipe) {
 // Saves a part at a time. Each part leaves the review as it is saved, so trying again after an error adds nothing twice.
 // The first part also takes the index pages, and additions to recipes saved earlier
 async function saveParts(additions) {
-  const waiting = state.review.map((recipe) => [recipe, toSave(recipe)]),
+  const wording = usualWording(),
+    waiting = state.review.map((recipe) => [recipe, toSave(recipe, wording)]),
     most = waiting.some(([recipe]) => recipe.full) ? mostTogether.whole : mostTogether.index,
     batchIds = [];
   let indexPages = state.indexPages.map((page) => toStored(page, state.log?.at || Date.now())),
-    extra = additions;
+    extra = additions.map((recipe) => ({
+      ...recipe,
+      i: tidyIngredients(recipe.i, recipe.t, wording),
+    }));
   while (waiting.length) {
     const part = waiting.splice(0, most),
       batch = {
@@ -117,7 +113,7 @@ $('save-recipes').onclick = async () => {
     say(
       `Saved ${count} ${count === 1 ? 'recipe' : 'recipes'}. ${flagged ? `${flagged} still flagged, under "${NEEDS_LOOK}" at the top of this page.` : 'Ready to search.'}`,
     );
-    if (state.sample) tagInBackground(batchIds);
+    if (state.sample) chooseTagsFor(batchIds);
   } catch (error) {
     say(saveError(error));
     drawReview();

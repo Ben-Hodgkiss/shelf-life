@@ -57,6 +57,7 @@ That runs the linter, the formatter and all the tests. GitHub runs the same chec
 | Break a link in `words.json` that does not help (peppercorns are not peppers) | `unlinked` in `js/lib/foods.js` |
 | Show one food below another as a close match (passata for tinned tomatoes) | `closeTo` in `js/lib/foods.js` |
 | Keep apart foods that share a word (cherry tomatoes are not cherries) | `notThese` in `js/lib/foods.js` |
+| Leave out a dish or a heading that is not an ingredient when a scan is saved | `dishes` and `notFood` in `js/lib/tidy.js` |
 
 Add each new one to `tests/unit/foods.test.js`. One change can affect many searches, so compare results before and after.
 

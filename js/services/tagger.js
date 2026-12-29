@@ -3,44 +3,66 @@ import { state } from '../lib/state.js';
 import { identity } from '../lib/identity.js';
 import { bookById } from '../lib/library.js';
 import { isKnownTag } from '../lib/tags.js';
+import { withTimeout } from '../lib/wait.js';
 import { askClaude } from './claude.js';
 import { tagPrompt } from './prompts.js';
 
-const atOnce = 80;
+// Saved after each group, so stopping part way only loses the group being done
+const atOnce = 40;
+
+// A phone that has been put away can lose the reply without saying so
+const longestWait = 120000;
+
+export const needsTags = (recipe) => recipe?.t && !recipe.tags;
 
 export const batchesWithoutTags = () =>
-  state.batches.filter((b) => bookById(b.book) && b.recipes?.some((r) => r?.t && !r.tags));
+  state.batches.filter((b) => bookById(b.book) && b.recipes?.some(needsTags));
 
-// Tags every recipe without any in these batches, and says how many it did
-export async function tagBatches(ids) {
-  let done = 0;
+async function chooseTags(book, recipes) {
+  const reply = await withTimeout(
+      askClaude('tags', tagPrompt(book, recipes)),
+      longestWait,
+      'no reply',
+    ),
+    chosen = new Map();
+  recipes.forEach((recipe, i) => {
+    const tags = reply?.[i + 1];
+    if (Array.isArray(tags))
+      chosen.set(recipe.t, [...new Set(tags.filter(isKnownTag))].slice(0, 8));
+  });
+  return chosen;
+}
+
+// Reads the batch again first, in case it was changed while Claude was thinking
+async function saveTags(place, chosen) {
+  const now = await place.get();
+  if (!now.exists || !chosen.size) return;
+  await place.update({
+    recipes: now
+      .data()
+      .recipes.map((r) =>
+        needsTags(r) && chosen.has(r.t) ? { ...identity(r), ...r, tags: chosen.get(r.t) } : r,
+      ),
+  });
+}
+
+// Tags every recipe without any in these batches. "progress" is told how many are done, and out of how many
+export async function tagBatches(ids, progress) {
+  const jobs = [];
   for (const id of ids) {
     const place = state.db.doc('batches/' + id),
-      before = await place.get();
-    if (!before.exists) continue;
-    const book = bookById(before.data().book),
-      todo = before.data().recipes.filter((r) => r.t && !r.tags),
-      chosen = new Map();
-    for (let i = 0; i < todo.length; i += atOnce) {
-      const some = todo.slice(i, i + atOnce),
-        reply = await askClaude('tags', tagPrompt(book, some));
-      some.forEach((r, n) => {
-        const tags = reply?.[n + 1];
-        if (Array.isArray(tags)) chosen.set(r.t, [...new Set(tags.filter(isKnownTag))].slice(0, 8));
-      });
-    }
-    if (!chosen.size) continue;
-    // Read it again, in case it was changed while Claude was thinking
-    const now = await place.get();
-    if (!now.exists) continue;
-    await place.update({
-      recipes: now
-        .data()
-        .recipes.map((r) =>
-          !r.tags && chosen.has(r.t) ? { ...identity(r), ...r, tags: chosen.get(r.t) } : r,
-        ),
-    });
-    done += chosen.size;
+      batch = await place.get(),
+      recipes = batch.exists ? batch.data().recipes.filter(needsTags) : [];
+    while (recipes.length)
+      jobs.push({ place, book: bookById(batch.data().book), some: recipes.splice(0, atOnce) });
   }
-  return done;
+  const total = jobs.reduce((count, job) => count + job.some.length, 0);
+  let done = 0;
+  if (total) progress(done, total);
+  for (const { place, book, some } of jobs) {
+    const chosen = await chooseTags(book, some);
+    await saveTags(place, chosen);
+    done += chosen.size;
+    progress(done, total);
+  }
 }

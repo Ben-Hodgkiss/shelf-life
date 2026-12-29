@@ -43,6 +43,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - **Edits:** write the new version before removing the old one, so a dropped connection cannot lose a recipe.
 - **Index headings:** an ingredient's list can run on to the next page. Pages must be in the right order before headings are joined.
 - **Ingredient words:** one new rule can change dozens of searches. See "How ingredients are matched" in `README.md`, and compare every ingredient before and after.
+- **Tidying on save** (`js/lib/tidy.js`) may change how a scanned ingredient is written, but never so that a search stops finding it. Anything typed by hand is left alone.
 - **Neighbouring index pages** share many recipes. That does not make them duplicates.
 - **iPhone video** is unreliable, so `withVideo()` tries several ways to open a file. Keep them all.
 - **Text from scans, the database or Claude** is never markup. Escape it with `esc()`.
