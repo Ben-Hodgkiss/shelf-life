@@ -47,7 +47,7 @@ export async function removeRecipe(k, keep) {
   }
 }
 
-// Save a favourite, a "not for us" or a change of tags. It shows straight away, and is undone if it will not save
+// Save a favourite, a place on the shortlist, a "not for us" or a change of tags. It shows straight away, and is undone if it will not save
 let marking = Promise.resolve();
 export function saveMark(id, change) {
   const before = state.marks[id],

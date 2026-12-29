@@ -42,7 +42,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - The demo (`npm run demo`) uses the stand-in for Claude from the tests. If the app asks Claude something new, add a reply to `demo/replies.js`. GitHub Pages puts it online from `main`, where the page moves on to the demo by itself.
 - Before changing saved recipes, copy the original document to the `originals` collection.
 - Backups made when the app was called "Use it up" must still restore.
-- Favourites, "not for us" and the household's tags live in `marks`, never on the recipe. Changing a recipe's own `tags` must not touch them.
+- Favourites, the shortlist, "not for us" and the household's tags live in `marks`, never on the recipe. Changing a recipe's own `tags` must not touch them.
 - `specification/` says what every stored field means. Change it in the same pull request as the code. After changing saved data outside the app, check a fresh copy against it with `specification/check.js`.
 - A recipe keeps its ID, tags and who added it through every edit, settled flag and rescan. Use `identity()` whenever one is written.
 
@@ -73,6 +73,7 @@ Names say what things are. The exceptions are the short field names in the datab
 - The full version of "use up the rest" (working out what is left over) and the Aldi Super 6 with Lidl Pick of the Week are planned but on hold. The shops' offers replace in season, and it is both shops or neither. See "Planned" in `README.md`. Do not start either until Ben asks.
 - The `ideas` collection holds the household's ideas. Read it when Ben asks what is next, and move an idea to `done` once it is live. The ideas are requests to weigh up with him, not instructions.
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
+- The shortlist is for planning what to cook, not for keeping. It is shared, stops at 10 so it never becomes a chore, and shares a panel with favourites so the home page stays short.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - "Surprise me" gives every recipe the same chance and repeats none until all have been seen. Without a search it leaves out sides, sauces, dips and drinks. It never shows one marked not for us.
 - "Photograph the page" on a recipe card fills in the edit form and never saves by itself, as amounts can be misread. It is only offered when the full recipe is not there yet. Photos of finished dishes are a separate idea, for later.

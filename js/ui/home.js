@@ -1,4 +1,4 @@
-// The home page: use something up, choose what you fancy, or take a book off the shelf.
+// The home page: use something up, choose what you fancy, take a book off the shelf, or go back to one we have kept.
 import { state } from '../lib/state.js';
 import { esc } from '../lib/text.js';
 import { visibleRecipes } from '../lib/library.js';
@@ -7,10 +7,10 @@ import { $ } from './dom.js';
 import { hintFor } from '../lib/hints.js';
 import { shelfFrom } from '../lib/stamp.js';
 import { drawStamp } from './stamp.js';
-import { addIngredients, recipeRow } from './results.js';
+import { drawKept } from './kept.js';
+import { addIngredients } from './results.js';
 import { show } from './views.js';
 
-const fewFavourites = 5;
 const turn = Math.floor(Math.random() * 1000);
 
 // The books drop onto the shelf once, when the app opens
@@ -30,8 +30,7 @@ function commonIngredients() {
 }
 
 export function drawHome() {
-  const recipes = visibleRecipes(),
-    favourites = recipes.filter((r) => r.fav).sort((a, b) => b.fav.at - a.fav.at);
+  const recipes = visibleRecipes();
   const count = (n) => n.toLocaleString('en-GB');
   $('count').textContent = !state.loaded
     ? ''
@@ -60,15 +59,7 @@ export function drawHome() {
     .filter((c) => recipes.some((r) => suits(r, [c])))
     .map((c) => `<button data-pick="${esc(c)}">${esc(tagOf(c))}</button>`)
     .join('');
-  $('favourites').hidden = !recipes.length;
-  $('fav-list').innerHTML = favourites.length
-    ? favourites
-        .slice(0, fewFavourites)
-        .map((r) => recipeRow({ r }))
-        .join('')
-    : '<p class="soft">Open a recipe and tap Favourite, and it will be kept here.</p>';
-  $('fav-all').hidden = favourites.length <= fewFavourites;
-  $('fav-all').textContent = `See all ${favourites.length} favourites`;
+  drawKept();
 }
 
 $('search-form').onsubmit = (e) => {

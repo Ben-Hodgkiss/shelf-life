@@ -98,7 +98,7 @@ test('a favourite that will not save is put back, and says so', async ({ app }) 
   await app.page.evaluate(() => (fake.failNext = 'set'));
   await app.page.click('#card-fav');
   await expect(app.page.locator('#card-note')).toContainText('did not save');
-  await expect(app.page.locator('#card-fav')).toHaveText('Add to favourites');
+  await expect(app.page.locator('#card-fav')).toHaveAttribute('aria-pressed', 'false');
 });
 
 test('a tag is never treated as markup', async ({ app }) => {
@@ -111,4 +111,98 @@ test('a tag is never treated as markup', async ({ app }) => {
   await app.page.click('text=Filters');
   await expect(app.page.locator('#groups')).toContainText('<img');
   expect(await app.page.locator('img:not(#picture-enlarged)').count()).toBe(0);
+});
+
+const shortlisted = (count) => {
+  const seed = library(),
+    all = Object.values(seed.batches).flatMap((batch) => batch.recipes);
+  while (all.length < count) {
+    const n = all.length,
+      extra = {
+        id: 'rextra' + String(n).padStart(2, '0'),
+        t: `Spare pie ${n}`,
+        p: String(200 + n),
+      };
+    all.push({ ...extra, i: ['parsnip'], look: [], tags: [] });
+    seed.batches.b1.recipes.push(all[n]);
+  }
+  seed.marks = Object.fromEntries(
+    all.slice(0, count).map((r, at) => [r.id, { shortlist: { by: 'her', at } }]),
+  );
+  return seed;
+};
+
+test('a recipe is shortlisted from its card, then taken off when done', async ({ app }) => {
+  await app.open();
+  await expect(app.page.locator('#tab-favourites')).toHaveAttribute('aria-pressed', 'true');
+  await open(app, 'courgette', 'Rocket-shaped');
+  await app.page.click('#card-shortlist');
+  await expect(app.page.locator('#card-who')).toHaveText('You shortlisted this.');
+  await app.page.click('#card-back');
+  await expect(app.page.locator('#result-list .bookmark')).toHaveCount(1);
+  await app.home();
+  await expect(app.page.locator('#tab-shortlist')).toHaveText('Shortlist 1');
+  await expect(app.page.locator('#shortlist-list')).toContainText('Rocket-shaped');
+  await app.page.click('#shortlist-list >> text=Done');
+  await expect(app.page.locator('#shortlist-list')).toContainText('tap Shortlist');
+  expect((await marks(app)).r3wobbly.shortlist).toBe(null);
+});
+
+test('the shortlist can be cleared, and put back', async ({ app }) => {
+  await app.open(shortlisted(3));
+  const rows = app.page.locator('#shortlist-list .kept-row');
+  await expect(rows).toHaveCount(3);
+  const before = await rows.allTextContents();
+  await app.page.click('#shortlist-clear');
+  await expect(rows).toHaveCount(0);
+  await expect(app.page.locator('#shortlist-note')).toContainText('Took off 3 recipes.');
+  await app.page.click('#shortlist-undo');
+  await expect(rows).toHaveCount(3);
+  expect(await rows.allTextContents()).toEqual(before);
+  await expect(app.page.locator('#shortlist-note')).toBeHidden();
+});
+
+test('the shortlist stops at ten, and says why', async ({ app }) => {
+  const seed = shortlisted(11);
+  const [last] = Object.keys(seed.marks).slice(-1);
+  delete seed.marks[last];
+  await app.open(seed);
+  await open(app, 'parsnip', 'Spare pie 10');
+  await app.page.click('#card-shortlist');
+  await expect(app.page.locator('#card-note')).toContainText('The shortlist is full, at 10');
+  await expect(app.page.locator('#card-shortlist')).toHaveAttribute('aria-pressed', 'false');
+  expect((await marks(app))[last]).toBeUndefined();
+});
+
+test('favourites are one tap from the shortlist, and "not for us" comes off it', async ({
+  app,
+}) => {
+  await app.open(shortlisted(1));
+  await app.page.click('#tab-favourites');
+  await expect(app.page.locator('#fav-list')).toBeVisible();
+  await expect(app.page.locator('#kept-shortlist')).toBeHidden();
+  await app.page.click('#tab-shortlist');
+  await app.page.click('#shortlist-list .recipe-row');
+  await expect(app.page.locator('#card-who')).toHaveText('Robin shortlisted this.');
+  await app.page.click('#card-hide');
+  await app.page.click('#card-back');
+  await expect(app.page.locator('#shortlist-list .kept-row')).toHaveCount(0);
+});
+
+test('if Done will not save, the recipe goes back on the shortlist', async ({ app }) => {
+  await app.open(shortlisted(1));
+  await app.page.evaluate(() => (fake.failNext = 'update'));
+  await app.page.click('#shortlist-list >> text=Done');
+  await expect(app.page.locator('#shortlist-note')).toContainText('did not save');
+  await expect(app.page.locator('#shortlist-list .kept-row')).toHaveCount(1);
+});
+
+test('a long shortlist shows five until asked for the rest', async ({ app }) => {
+  await app.open(shortlisted(8));
+  const rows = app.page.locator('#shortlist-list .kept-row');
+  await expect(rows).toHaveCount(5);
+  await app.page.click('text=Show all 8');
+  await expect(rows).toHaveCount(8);
+  await app.page.click('text=Show fewer');
+  await expect(rows).toHaveCount(5);
 });

@@ -341,13 +341,72 @@ main {
   background: #c4175c;
   color: #fff;
 }
-#favourites {
+#kept {
   grid-column: 1/-1;
   padding: 14px 0 0;
 }
-#favourites h2 {
-  font-size: 24px;
+.kept-tabs {
+  display: flex;
+  gap: 22px;
   margin-bottom: 4px;
+}
+.kept-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-radius: 0;
+  background: none;
+  color: var(--soft);
+  font:
+    400 22px/1.2 Caprasimo,
+    Georgia,
+    serif;
+  border-bottom: 4px solid transparent;
+}
+.kept-tabs button[aria-pressed='true'] {
+  color: var(--ink);
+  border-color: var(--yel);
+}
+.kept-tabs span {
+  min-width: 26px;
+  padding: 0 8px;
+  border-radius: 99px;
+  background: var(--panel);
+  font:
+    700 14px/26px Rubik,
+    system-ui,
+    sans-serif;
+  text-align: center;
+}
+.kept-tabs span:empty {
+  display: none;
+}
+.kept-tabs button[aria-pressed='true'] span {
+  background: var(--yel);
+  color: #10282a;
+}
+.kept-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.kept-row .recipe-row {
+  border-bottom: 0;
+}
+.kept-row .bookmark,
+.kept-row .heart {
+  display: none;
+}
+#shortlist-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+#shortlist-note[hidden] {
+  display: none;
 }
 #fav-all {
   margin-top: 6px;
@@ -622,19 +681,45 @@ main {
 #card-marks {
   padding: 16px 18px 0;
 }
-.pair {
+.mark-buttons {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
-.pair button {
-  min-height: 52px;
+.mark-buttons button {
+  min-height: 66px;
   border-radius: 14px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding-inline: 8px;
+  gap: 5px;
+  padding: 8px 4px;
+  font-size: 15px;
+}
+.bookmark,
+.no-entry {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.page-number .bookmark {
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  fill: currentColor;
+  vertical-align: -3px;
+}
+#card-shortlist[aria-pressed='true'] {
+  background: var(--yel);
+  color: #10282a;
+}
+#card-shortlist[aria-pressed='true'] .bookmark {
+  fill: currentColor;
 }
 .heart {
   width: 22px;
