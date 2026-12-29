@@ -6,7 +6,9 @@ import { $ } from './ui/dom.js';
 import { draw, firstView, refresh, searching } from './ui/views.js';
 import { drawReview } from './ui/review.js';
 import './ui/add.js';
+import './ui/tray.js';
 import './ui/reading.js';
+import './ui/save-review.js';
 import './ui/book-dialog.js';
 import './ui/recipe-dialogs.js';
 import './ui/ideas.js';
@@ -24,26 +26,28 @@ fetch('words.json')
   })
   .catch(() => {});
 
-function boot(s) {
-  state.chips = s.chips || [];
-  state.choices = s.choices || [];
-  state.pickedBook = s.pickedBook || '';
-  state.scanOpen = !!s.scanOpen;
-  state.review = s.rev || [];
-  state.reviewBook = s.revBook || '';
-  state.reviewRefs = s.revRefs || {};
-  state.indexPages = s.got || [];
-  state.pageOrder = s.ord || null;
-  state.foundAgain = s.found2 || [];
-  state.log = s.L || null;
-  state.draft = s.draft || null;
-  state.reopenedBook = s.more1 || '';
+function start(before) {
+  Object.assign(state, {
+    chips: before.chips || [],
+    choices: before.choices || [],
+    pickedBook: before.pickedBook || '',
+    scanOpen: !!before.scanOpen,
+    review: before.review || [],
+    reviewBook: before.reviewBook || '',
+    reviewRefs: before.reviewRefs || {},
+    indexPages: before.indexPages || [],
+    pageOrder: before.pageOrder || null,
+    foundAgain: before.foundAgain || [],
+    log: before.log || null,
+    draft: before.draft || null,
+    reopenedBook: before.reopenedBook || '',
+  });
   state.lastPictureId = Math.max(
     0,
-    ...state.indexPages.map((g) => g.id),
-    ...state.review.flatMap((r) => r.src || []),
+    ...state.indexPages.map((page) => page.id),
+    ...state.review.flatMap((r) => r.pictureIds || []),
   );
-  state.view = firstView(s.view || (state.review.length ? 'manage' : 'home'));
+  state.view = firstView(before.view || (state.review.length ? 'manage' : 'home'));
   if (state.view === 'results' && !searching()) state.view = 'home';
   draw();
   connect();
@@ -57,112 +61,121 @@ const notice = (text, more = '') => {
 };
 
 async function connect() {
-  const cl = window.claude;
-  if (!cl?.use) {
+  if (!window.claude?.use) {
     notice('Open this page in Claude to see your books');
     return;
   }
-  cl.use('sample').then(async (s) => {
-    state.sample = s;
-    const l = s && (await s.limits().catch(() => null));
-    $('scan-pictures').hidden = !l?.images;
-    state.maxImages = l?.images?.maxCount || 1;
-    if (!l?.images)
-      $('scan-status').textContent =
-        'Reading photos and video is not available here, but you can still type recipes in.';
-    draw();
-  });
-  const t = setTimeout(() => {
-    if (!state.loaded) notice('Still trying to reach your recipes');
-  }, 10000);
-  cl.use('downloads').then((d) => {
-    state.fileSaver = d;
-    $('backup-download').hidden = !d;
+  window.claude.use('sample').then(findOutPictureLimits);
+  window.claude.use('downloads').then((downloads) => {
+    state.fileSaver = downloads;
+    $('backup-download').hidden = !downloads;
   });
   findMe().catch(() => {});
-  state.db = await cl.use('db');
+  const slow = setTimeout(() => {
+    if (!state.loaded) notice('Still trying to reach your recipes');
+  }, 10000);
+  state.db = await window.claude.use('db');
   $('backup').hidden = !state.db;
-  if (!state.db) {
-    clearTimeout(t);
+  if (state.db) followDatabase(() => clearTimeout(slow));
+  else {
+    clearTimeout(slow);
     notice('Sign in to Claude to see the recipes');
-    return;
   }
-  let a = false,
-    b = false,
-    c = false;
-  const ok = () => {
-      let first = false;
-      if (a && b && c) {
-        clearTimeout(t);
-        first = !state.loaded;
-        state.loaded = true;
-        notice('');
-      }
-      refresh();
-      if (first && state.draft) resumeDraft();
-      if (
-        (state.review.length || state.indexPages.length) &&
-        !$('review-recipes').contains(document.activeElement)
-      )
-        drawReview();
+}
+
+async function findOutPictureLimits(sample) {
+  state.sample = sample;
+  const limits = sample && (await sample.limits().catch(() => null)),
+    { images } = limits || {};
+  $('scan-pictures').hidden = !images;
+  state.maxImages = images?.maxCount || 1;
+  if (!images)
+    $('scan-status').textContent =
+      'Reading photos and video is not available here, but you can still type recipes in.';
+  draw();
+}
+
+const withIds = (snapshot) => snapshot.docs.map((doc) => ({ ...doc.data(), id: doc.id }));
+const byId = (snapshot) => Object.fromEntries(snapshot.docs.map((doc) => [doc.id, doc.data()]));
+
+// Keeps up with the database, including changes made on someone else's phone
+function followDatabase(stopWaiting) {
+  const waitingFor = new Set(['books', 'batches', 'marks']),
+    arrived = (name) => {
+      waitingFor.delete(name);
+      if (!waitingFor.size) stopWaiting();
+      libraryChanged(!waitingFor.size);
     },
-    bad = () => {
-      clearTimeout(t);
+    lost = () => {
+      stopWaiting();
       notice('Lost the connection to your recipes', 'Reload the page to try again.');
     };
-  state.db.collection('books').onSnapshot((s) => {
-    state.books = s.docs.map((d) => ({ ...d.data(), id: d.id })).sort((x, y) => x.order - y.order);
-    a = true;
-    ok();
-  }, bad);
-  state.db.collection('batches').onSnapshot((s) => {
-    state.batches = s.docs.map((d) => ({ ...d.data(), id: d.id }));
-    b = true;
-    ok();
-  }, bad);
-  const marks = (list) => {
-    state.marks = list;
-    c = true;
-    ok();
-  };
+  state.db.collection('books').onSnapshot((snapshot) => {
+    state.books = withIds(snapshot).sort((a, b) => a.order - b.order);
+    arrived('books');
+  }, lost);
+  state.db.collection('batches').onSnapshot((snapshot) => {
+    state.batches = withIds(snapshot);
+    arrived('batches');
+  }, lost);
+  // Without these the recipes are still worth showing
+  state.db.collection('marks').onSnapshot(
+    (snapshot) => {
+      state.marks = byId(snapshot);
+      arrived('marks');
+    },
+    () => arrived('marks'),
+  );
   state.db.collection('ideas').onSnapshot(
-    (s) => {
-      state.ideas = s.docs.map((d) => ({ ...d.data(), id: d.id }));
+    (snapshot) => {
+      state.ideas = withIds(snapshot);
       if (state.view === 'ideas') draw();
     },
     () => {},
   );
   state.db.collection('settings').onSnapshot(
-    (s) => {
-      state.settings = Object.fromEntries(s.docs.map((d) => [d.id, d.data()]));
+    (snapshot) => {
+      state.settings = byId(snapshot);
       if (state.view === 'home') draw();
     },
     () => {},
   );
-  // Without these the recipes are still worth showing
-  state.db.collection('marks').onSnapshot(
-    (s) => marks(Object.fromEntries(s.docs.map((d) => [d.id, d.data()]))),
-    () => marks(state.marks),
-  );
+}
+
+function libraryChanged(allHere) {
+  const first = allHere && !state.loaded;
+  if (allHere) {
+    state.loaded = true;
+    notice('');
+  }
+  refresh();
+  if (first && state.draft) resumeDraft();
+  const reviewing = state.review.length || state.indexPages.length;
+  // Drawing it again while someone is typing in it would lose their place
+  if (reviewing && !$('review-recipes').contains(document.activeElement)) drawReview();
 }
 
 const hot = window.claude?.hot;
 
-hot?.snapshot?.(() => ({
-  chips: state.chips,
-  choices: state.choices,
-  pickedBook: state.pickedBook,
-  scanOpen: state.scanOpen,
-  view: state.view,
-  rev: state.review,
-  revBook: state.reviewBook,
-  revRefs: state.reviewRefs,
-  got: state.indexPages,
-  ord: state.pageOrder,
-  found2: state.foundAgain,
-  L: state.log,
-  draft: state.draft,
-  more1: state.reopenedBook,
-}));
+// What to keep if the page reloads
+const unsaved = [
+  'chips',
+  'choices',
+  'pickedBook',
+  'scanOpen',
+  'view',
+  'review',
+  'reviewBook',
+  'reviewRefs',
+  'indexPages',
+  'pageOrder',
+  'foundAgain',
+  'log',
+  'draft',
+  'reopenedBook',
+];
 
-hot?.ready ? hot.ready((d) => boot(d || {})) : boot(hot?.data || {});
+hot?.snapshot?.(() => Object.fromEntries(unsaved.map((name) => [name, state[name]])));
+
+if (hot?.ready) hot.ready((before) => start(before || {}));
+else start(hot?.data || {});

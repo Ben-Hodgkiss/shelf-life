@@ -1,176 +1,214 @@
-// Things worth a second look before scanned recipes are saved.
+// Putting together what was read, and things worth a second look before scanned recipes are saved.
 import { state } from '../lib/state.js';
-import { titleKey, uniqueIngredients, words } from '../lib/text.js';
+import { phrase, titleKey, uniqueIngredients, words } from '../lib/text.js';
 import { MISSING_HEADING, NO_INGREDIENTS, NO_PAGE, UNREADABLE, hasUnread } from '../lib/flags.js';
 import { recipeKey } from '../lib/library.js';
 import { scanLog } from '../services/scan-log.js';
 import { joinHeadings } from './index-pages.js';
 
-export function mergeFound() {
-  state.review.sort((a, b) => words(b.t).length - words(a.t).length);
-  const out = [];
-  for (const r of state.review) {
-    const w = words(r.t),
-      o =
-        !r.full &&
-        r.p &&
-        out.find(
-          (x) =>
-            !x.full &&
-            ((x.p === r.p &&
-              w.every((y) =>
-                words(x.t).some(
-                  (z) =>
-                    z === y ||
-                    (Math.min(z.length, y.length) > 3 && (z.startsWith(y) || y.startsWith(z))),
-                ),
-              )) ||
-              (titleKey(x.t) === titleKey(r.t) && x.q && (x.q === r.p || x.p === r.q))),
-        );
-    if (o) {
-      o.q = o.q || r.q;
-      o.i.push(...r.i);
-      o.al = [...(o.al || []), r.t, ...(r.al || [])];
-      o.src = [...new Set([...(o.src || []), ...(r.src || [])])];
-    } else out.push(r);
+const together = (a, b) => [...new Set([...(a || []), ...(b || [])])];
+
+const sameTitle = (recipe, title) =>
+  phrase(recipe.t) === phrase(title) ||
+  (recipe.otherTitles || []).some((x) => phrase(x) === phrase(title));
+
+// An index lists a recipe under each of its ingredients, so the same one is found many times
+export function addFound(recipe) {
+  const same = state.review
+    .filter((r) => sameTitle(r, recipe.t))
+    .find(
+      (r) =>
+        recipe.full ||
+        !r.p ||
+        !recipe.p ||
+        r.p === recipe.p ||
+        r.p === recipe.q ||
+        r.q === recipe.p,
+    );
+  if (!same) {
+    state.review.push(recipe);
+    return;
   }
-  for (const r of out) r.i = uniqueIngredients(r.i);
-  state.review = out.sort((a, b) => (parseInt(a.p) || 0) - (parseInt(b.p) || 0));
+  same.p = same.p || recipe.p;
+  same.full = same.full || recipe.full;
+  same.pictureIds = together(same.pictureIds, recipe.pictureIds);
+  for (const x of recipe.i) if (!same.i.includes(x)) same.i.push(x);
 }
 
+const sameWord = (a, b) =>
+  a === b || (Math.min(a.length, b.length) > 3 && (a.startsWith(b) || b.startsWith(a)));
+
+// "Orzo bake" and "Aubergine, tomato and orzo bake" on the same page, or one title on two facing pages
+function sameRecipe(longer, shorter) {
+  if (longer.full) return false;
+  if (
+    longer.p === shorter.p &&
+    words(shorter.t).every((word) => words(longer.t).some((other) => sameWord(word, other)))
+  )
+    return true;
+  return (
+    titleKey(longer.t) === titleKey(shorter.t) &&
+    !!longer.q &&
+    (longer.q === shorter.p || longer.p === shorter.q)
+  );
+}
+
+export function mergeFound() {
+  state.review.sort((a, b) => words(b.t).length - words(a.t).length);
+  const kept = [];
+  for (const r of state.review) {
+    const same = !r.full && r.p && kept.find((x) => sameRecipe(x, r));
+    if (same) {
+      same.q = same.q || r.q;
+      absorb(same, r);
+    } else kept.push(r);
+  }
+  for (const r of kept) r.i = uniqueIngredients(r.i);
+  state.review = kept.sort((a, b) => (parseInt(a.p) || 0) - (parseInt(b.p) || 0));
+}
+
+function absorb(keep, other) {
+  keep.i.push(...other.i);
+  keep.otherTitles = [...(keep.otherTitles || []), other.t, ...(other.otherTitles || [])];
+  keep.pictureIds = together(keep.pictureIds, other.pictureIds);
+}
+
+// What was noticed across the whole scan, worked out by survey()
 export let findings = {
-  bags: new Map(),
-  far: new Map(),
+  // recipes in this scan, by the words of their title
+  byTitle: new Map(),
+  // recipes whose page is a long way from the rest, and what to say
+  farPages: new Map(),
+  // recipes already in this book, by key
   saved: new Map(),
-  old: new Map(),
   notes: [],
 };
 
 export function survey() {
-  const bags = new Map(),
-    far = new Map(),
-    saved = new Map(),
-    old = new Map(),
-    notes = [];
+  const byTitle = new Map();
   for (const r of state.review)
     if (!r.full) {
-      const k = titleKey(r.t);
-      bags.set(k, [...(bags.get(k) || []), r]);
+      const key = titleKey(r.t);
+      byTitle.set(key, [...(byTitle.get(key) || []), r]);
     }
-  for (const r of state.recipes)
-    if (r.book === state.reviewBook) {
-      saved.set(r.k, r.p);
-      old.set(r.k, r);
-    }
-  const N = state.review.filter((r) => !r.full && +r.p).sort((a, b) => a.p - b.p),
-    P = [
-      ...new Set([...N.map((r) => +r.p), ...[...saved.values()].map(Number).filter(Boolean)]),
-    ].sort((a, b) => a - b);
-  if (N.length >= 20) {
-    const ds = P.slice(1)
-        .map((x, i) => x - P[i])
-        .sort((a, b) => a - b),
-      big = Math.max(16, 6 * (ds[ds.length >> 1] || 1));
-    for (let i = 1; i < P.length; i++)
-      if (P[i] - P[i - 1] >= big) {
-        const over = N.filter((r) => +r.p >= P[i]),
-          under = N.filter((r) => +r.p <= P[i - 1]);
-        if (over.length <= 2 && P.length - i <= 2)
-          for (const r of over)
-            far.set(r, `Page ${r.p} is a long way past the others, which end at ${P[i - 1]}`);
-        else if (under.length <= 2 && i <= 2)
-          for (const r of under)
-            far.set(r, `Page ${r.p} is a long way before the others, which start at ${P[i]}`);
-        else
-          notes.push(
-            `No recipes between pages ${P[i - 1]} and ${P[i]}. That may just be how the index is.`,
-          );
-      }
+  const saved = new Map(
+    state.recipes.filter((r) => r.book === state.reviewBook).map((r) => [r.k, r]),
+  );
+  findings = { byTitle, saved, ...pageGaps(saved) };
+}
+
+// A page number far from all the others is probably misread. A wide gap with plenty on both sides is only worth a note
+function pageGaps(saved) {
+  const farPages = new Map(),
+    notes = [],
+    numbered = state.review.filter((r) => !r.full && +r.p).sort((a, b) => a.p - b.p),
+    savedPages = [...saved.values()].map((r) => Number(r.p)).filter(Boolean),
+    pages = [...new Set([...numbered.map((r) => +r.p), ...savedPages])].sort((a, b) => a - b);
+  if (numbered.length < 20) return { farPages, notes };
+  const gaps = pages
+      .slice(1)
+      .map((page, i) => page - pages[i])
+      .sort((a, b) => a - b),
+    middleGap = gaps[gaps.length >> 1] || 1,
+    wide = Math.max(16, 6 * middleGap);
+  for (let i = 1; i < pages.length; i++) {
+    const before = pages[i - 1],
+      after = pages[i];
+    if (after - before < wide) continue;
+    const above = numbered.filter((r) => +r.p >= after),
+      below = numbered.filter((r) => +r.p <= before);
+    if (above.length <= 2 && pages.length - i <= 2)
+      for (const r of above)
+        farPages.set(r, `Page ${r.p} is a long way past the others, which end at ${before}`);
+    else if (below.length <= 2 && i <= 2)
+      for (const r of below)
+        farPages.set(r, `Page ${r.p} is a long way before the others, which start at ${after}`);
+    else
+      notes.push(
+        `No recipes between pages ${before} and ${after}. That may just be how the index is.`,
+      );
   }
-  findings = { bags, far, saved, old, notes };
+  return { farPages, notes };
 }
 
 // Every place a recipe was found with a different page: other rows in this scan, and what is already saved
-function pagesListed(r) {
-  if (r.full || !r.p || r.ps) return [];
-  const g = (findings.bags.get(titleKey(r.t)) || []).filter((x) => x.p && !x.ps),
-    at = [];
-  for (const x of g) {
-    const o = at.find((y) => y.p === x.p);
-    if (o) {
-      o.i.push(...x.i);
-      o.rs.push(x);
-    } else at.push({ p: x.p, i: [...x.i], rs: [x] });
+function pagesListed(recipe) {
+  if (recipe.full || !recipe.p || recipe.ps) return [];
+  const rows = (findings.byTitle.get(titleKey(recipe.t)) || []).filter((r) => r.p && !r.ps),
+    places = [];
+  for (const r of rows) {
+    const place = places.find((x) => x.p === r.p);
+    if (place) {
+      place.i.push(...r.i);
+      place.rows.push(r);
+    } else places.push({ p: r.p, i: [...r.i], rows: [r] });
   }
-  const s = g.map((x) => findings.old.get(recipeKey(state.reviewBook, x.t))).find(Boolean);
+  const saved = rows.map((r) => findings.saved.get(recipeKey(state.reviewBook, r.t))).find(Boolean);
   if (
-    s?.p &&
-    !s.ps?.includes(r.p) &&
-    !g.some((x) => x.over || x.q === s.p) &&
-    !at.some((o) => o.p === s.p || o.p === s.q)
+    saved?.p &&
+    !saved.ps?.includes(recipe.p) &&
+    !rows.some((r) => r.replaces || r.q === saved.p) &&
+    !places.some((x) => x.p === saved.p || x.p === saved.q)
   )
-    at.push({ p: s.p, i: [...s.i], rs: [], saved: s });
-  return at.length > 1 ? at : [];
+    places.push({ p: saved.p, i: [...saved.i], rows: [], saved });
+  return places.length > 1 ? places : [];
 }
 
-export function settlePage(i, pg) {
-  const r = state.review[i],
-    at = pagesListed(r);
-  if (!at.length) return;
-  const on = at.find((o) => o.p === pg),
-    all = at.flatMap((o) => o.rs),
-    keep = on?.rs[0] || all[0],
-    old = at.find((o) => o.saved)?.saved;
-  for (const x of all)
-    if (x !== keep) {
-      keep.i.push(...x.i);
-      keep.al = [...(keep.al || []), x.t, ...(x.al || [])];
-      keep.src = [...new Set([...(keep.src || []), ...(x.src || [])])];
-    }
-  if (old) {
-    keep.i.push(...old.i);
-    keep.over = old.k;
+// Someone has said which page is right. "both" means it really is on each of them
+export function settlePage(index, page) {
+  const places = pagesListed(state.review[index]);
+  if (!places.length) return;
+  const rows = places.flatMap((place) => place.rows),
+    keep = places.find((place) => place.p === page)?.rows[0] || rows[0],
+    saved = places.find((place) => place.saved)?.saved;
+  for (const r of rows) if (r !== keep) absorb(keep, r);
+  if (saved) {
+    keep.i.push(...saved.i);
+    keep.replaces = saved.k;
   }
   keep.i = uniqueIngredients(keep.i);
-  if (pg === 'both') {
-    keep.ps = at.map((o) => o.p).sort((a, b) => a - b);
+  if (page === 'both') {
+    keep.ps = places.map((place) => place.p).sort((a, b) => a - b);
     keep.p = keep.ps[0];
-  } else keep.p = pg;
-  keep.ed = true;
-  state.review = state.review.filter((x) => x === keep || !all.includes(x));
+  } else keep.p = page;
+  keep.edited = true;
+  state.review = state.review.filter((r) => r === keep || !rows.includes(r));
   joinHeadings();
   scanLog().recipes.pagesChosen = (state.log.recipes.pagesChosen || 0) + 1;
 }
 
-export function doubts(r) {
-  if (r.ok) return [];
-  const o = [],
-    add = (m, f, k) => o.push({ m, f, k });
-  if (r.full) {
-    if (r.warn) add(r.warn, '', 'warn');
-    if (hasUnread(r.full)) add(UNREADABLE, 'q', 'unread');
-    if (!r.full.ing.length) add('No ingredients found', 'ing', 'noing');
-    if (!r.full.steps.length) add('No method found', 'steps', 'nosteps');
-    return o;
+// Reasons to check a recipe: what to say, which box it is about, and its name in the scan log
+export function doubts(recipe) {
+  if (recipe.accepted) return [];
+  const list = [],
+    add = (message, field, kind) => list.push({ message, field, kind });
+  if (recipe.full) {
+    if (recipe.warn) add(recipe.warn, '', 'warn');
+    if (hasUnread(recipe.full)) add(UNREADABLE, '', 'unread');
+    if (!recipe.full.ing.length) add('No ingredients found', 'ing', 'noing');
+    if (!recipe.full.steps.length) add('No method found', 'steps', 'nosteps');
+    return list;
   }
-  if (!r.p) add(NO_PAGE + ', so it may not be a real recipe', 'p', 'nopage');
-  if (pagesListed(r).length) add('Listed on more than one page', 'p', 'twice');
-  if (findings.far.has(r)) add(findings.far.get(r), 'p', 'far');
-  if (r.gap) add(MISSING_HEADING, 'i', 'gap');
-  if (!r.i.length) add(NO_INGREDIENTS, 'i', 'noing');
-  return o;
+  if (!recipe.p) add(NO_PAGE + ', so it may not be a real recipe', 'p', 'nopage');
+  if (pagesListed(recipe).length) add('Listed on more than one page', 'p', 'twice');
+  if (findings.farPages.has(recipe)) add(findings.farPages.get(recipe), 'p', 'far');
+  if (recipe.headingMissing) add(MISSING_HEADING, 'i', 'gap');
+  if (!recipe.i.length) add(NO_INGREDIENTS, 'i', 'noing');
+  return list;
 }
 
 // Nothing is checked or shown until every picture is read, as a page still being read would look like a missing one
 // A clash is one thing to settle, however many rows it covers
-export function needsChecking() {
-  const seen = new Set(),
-    o = [];
-  state.review.forEach((r, i) => {
-    if (seen.has(r)) return;
-    const at = pagesListed(r);
-    for (const x of at.flatMap((p) => p.rs)) seen.add(x);
-    if (at.length || doubts(r).length) o.push([r, i, at]);
+export function sortReview() {
+  const inClash = new Set(),
+    toCheck = [],
+    fine = [];
+  state.review.forEach((recipe, index) => {
+    if (inClash.has(recipe)) return;
+    const places = pagesListed(recipe);
+    for (const r of places.flatMap((place) => place.rows)) inClash.add(r);
+    if (places.length || doubts(recipe).length) toCheck.push({ recipe, index, places });
+    else fine.push({ recipe, index });
   });
-  return { o, seen };
+  return { toCheck, fine };
 }

@@ -1,41 +1,41 @@
 // Cutting photos into overlapping pieces, so small print stays readable.
 import { state } from '../lib/state.js';
 
-async function splitPicture(f, together) {
+// Each piece is a little over half the picture, so nothing on a cut is lost
+const pieceSize = 0.54;
+const starts = [0, 0.46];
+const longestSide = 1500;
+
+function cutPiece(image, left, top, width, height) {
+  const canvas = document.createElement('canvas'),
+    scale = Math.min(1, longestSide / Math.max(width, height));
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  canvas
+    .getContext('2d')
+    .drawImage(image, left, top, width, height, 0, 0, canvas.width, canvas.height);
+  return new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.92));
+}
+
+async function splitPicture(blob, together) {
   try {
-    const im = await createImageBitmap(f),
-      out = [],
-      wide = im.width > im.height && state.maxImages >= 4 * together;
-    for (const y of [0, 0.46])
-      for (const x of wide ? [0, 0.46] : [0]) {
-        const w = im.width * (wide ? 0.54 : 1),
-          h = im.height * 0.54,
-          k = Math.min(1, 1500 / Math.max(w, h)),
-          c = document.createElement('canvas');
-        c.width = w * k;
-        c.height = h * k;
-        c.getContext('2d').drawImage(
-          im,
-          im.width * x,
-          im.height * y,
-          w,
-          h,
-          0,
-          0,
-          c.width,
-          c.height,
-        );
-        out.push(await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.92)));
-      }
-    return out;
+    const image = await createImageBitmap(blob),
+      pieces = [],
+      wide = image.width > image.height && state.maxImages >= 4 * together,
+      width = image.width * (wide ? pieceSize : 1),
+      height = image.height * pieceSize;
+    for (const top of starts)
+      for (const left of wide ? starts : [0])
+        pieces.push(await cutPiece(image, image.width * left, image.height * top, width, height));
+    return pieces;
   } catch {
-    return [f];
+    return [blob];
   }
 }
 
 // Pictures to send together. "together" is how many are usually sent at once
 export async function splitPictures(blobs, together = blobs.length) {
-  const out = [];
-  for (const b of blobs) out.push(...(await splitPicture(b, together)));
-  return out.length > state.maxImages ? blobs.slice(0, state.maxImages) : out;
+  const pieces = [];
+  for (const blob of blobs) pieces.push(...(await splitPicture(blob, together)));
+  return pieces.length > state.maxImages ? blobs.slice(0, state.maxImages) : pieces;
 }

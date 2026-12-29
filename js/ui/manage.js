@@ -179,7 +179,7 @@ $('fixes').onclick = async (e) => {
   for (const x of $('fixes').querySelectorAll('button')) x.disabled = true;
   $('look-note').textContent = '';
   try {
-    const r = state.recipes.find((r) => r.k === (settle || fine));
+    const r = state.recipes.find((x) => x.k === (settle || fine));
     if (todoDone) await state.db.doc('books/' + todoDone).update({ todo: '' });
     else if (r && fine) await settleFlag(r, { look: [] });
     else if (r) {

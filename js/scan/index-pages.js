@@ -4,183 +4,254 @@ import { identity } from '../lib/identity.js';
 import { phrase } from '../lib/text.js';
 import { recipeKey } from '../lib/library.js';
 
-export const savedIndexPages = (b) =>
+export const savedIndexPages = (bookId) =>
   state.batches
-    .filter((x) => x.book === b)
-    .flatMap((x) => (x.idx || []).map((g, i) => ({ ...g, id: x.id + '-' + i, saved: true })));
+    .filter((batch) => batch.book === bookId)
+    .flatMap((batch) =>
+      (batch.idx || []).map(({ n, k, ...page }, i) => ({
+        ...page,
+        numbers: n,
+        group: k,
+        id: batch.id + '-' + i,
+        saved: true,
+      })),
+    );
 
-export function missingPages(a) {
-  const miss = [],
+// The other way round, for saving. "scanId" keeps apart groups of pictures from different scans
+export const toStored = ({ numbers, first, last, from, to, kind, group }, scanId) => ({
+  n: numbers,
+  first,
+  last,
+  from,
+  to,
+  kind,
+  k: group + '-' + scanId,
+});
+
+const inOrder = (a, b) => a - b;
+const firstNumber = (page) => page.numbers[0];
+const lastNumber = (page) => page.numbers[page.numbers.length - 1];
+const isContents = (page) => page.kind === 'contents';
+
+const allPages = () => [...savedIndexPages(state.reviewBook), ...state.indexPages];
+
+// A gap of more than this is more likely a misread number than missing pages
+const biggestGap = 11;
+
+export function missingPages(pages) {
+  const missing = [],
     jumps = [];
-  for (const k of ['index', 'contents']) {
-    const n = [
-      ...new Set(
-        a.filter((g) => (g.kind === 'contents') === (k === 'contents')).flatMap((g) => g.n),
-      ),
-    ].sort((x, y) => x - y);
-    for (let i = 1; i < n.length; i++) {
-      const d = n[i] - n[i - 1];
-      if (d > 11) jumps.push([n[i - 1], n[i]]);
-      else for (let x = n[i - 1] + 1; x < n[i]; x++) miss.push(x);
+  for (const contents of [false, true]) {
+    const some = pages.filter((page) => isContents(page) === contents),
+      numbers = [...new Set(some.flatMap((page) => page.numbers))].sort(inOrder);
+    for (let i = 1; i < numbers.length; i++) {
+      const before = numbers[i - 1],
+        after = numbers[i];
+      if (after - before > biggestGap) jumps.push([before, after]);
+      else for (let page = before + 1; page < after; page++) missing.push(page);
     }
   }
-  return { miss: miss.sort((x, y) => x - y), jumps };
+  return { missing: missing.sort(inOrder), jumps };
 }
+
+function giveNumber(page, number) {
+  page.numbers = page.pagesInPicture > 1 ? [number, number + 1] : [number];
+  page.workedOut = true;
+}
+
+const needsNumber = (page) => !page.numbers.length && !page.typedIn;
 
 // A picture without a number, filmed between two that have them, can be worked out
 export function inferPageNumbers() {
   state.indexPages.sort((a, b) => a.id - b.id);
-  state.indexPages.forEach((g, i) => {
-    if (g.n.length || g.set) return;
-    const same = (x) =>
-        x && x.fid && x.fid === g.fid && x.n.length && x.kind === g.kind ? x : null,
-      p = same(state.indexPages[i - 1]),
-      q = same(state.indexPages[i + 1]);
-    let a = 0;
-    if (p && q && q.n[0] - p.n[p.n.length - 1] - 1 === g.c) a = p.n[p.n.length - 1] + 1;
-    else if (!i && q && q.n[0] > g.c) a = q.n[0] - g.c;
-    if (a) {
-      g.n = g.c > 1 ? [a, a + 1] : [a];
-      g.inf = true;
-    }
+  state.indexPages.forEach((page, i) => {
+    if (!needsNumber(page)) return;
+    const numberedInSameFilm = (other) =>
+        other?.filmId &&
+        other.filmId === page.filmId &&
+        other.numbers.length &&
+        other.kind === page.kind,
+      before = state.indexPages[i - 1],
+      after = state.indexPages[i + 1];
+    if (!numberedInSameFilm(after)) return;
+    if (numberedInSameFilm(before)) {
+      if (firstNumber(after) - lastNumber(before) - 1 === page.pagesInPicture)
+        giveNumber(page, lastNumber(before) + 1);
+    } else if (!i && firstNumber(after) > page.pagesInPicture)
+      giveNumber(page, firstNumber(after) - page.pagesInPicture);
   });
-  // Or by where it falls in the alphabet, if the gap is just the right size
-  for (const g of state.indexPages) {
-    if (g.n.length || g.set || g.kind === 'contents' || !g.from || !g.to) continue;
-    const N = [...savedIndexPages(state.reviewBook), ...state.indexPages]
-      .filter((x) => x.n.length && x.kind !== 'contents' && x.from && x.to)
-      .sort((x, y) => x.n[0] - y.n[0]);
-    for (let i = 1; i < N.length; i++) {
-      const p = N[i - 1],
-        q = N[i],
-        a = p.n[p.n.length - 1] + 1;
-      if (q.n[0] - a === g.c && phrase(p.to) <= phrase(g.from) && phrase(g.to) <= phrase(q.from)) {
-        g.n = g.c > 1 ? [a, a + 1] : [a];
-        g.inf = true;
-        break;
-      }
+  for (const page of state.indexPages)
+    if (needsNumber(page) && !isContents(page) && page.from && page.to) numberByLetter(page);
+}
+
+// Or by where it falls in the alphabet, if the gap is just the right size
+function numberByLetter(page) {
+  const numbered = allPages()
+    .filter((x) => x.numbers.length && !isContents(x) && x.from && x.to)
+    .sort((a, b) => firstNumber(a) - firstNumber(b));
+  for (let i = 1; i < numbered.length; i++) {
+    const before = numbered[i - 1],
+      after = numbered[i],
+      next = lastNumber(before) + 1;
+    if (
+      firstNumber(after) - next === page.pagesInPicture &&
+      phrase(before.to) <= phrase(page.from) &&
+      phrase(page.to) <= phrase(after.from)
+    ) {
+      giveNumber(page, next);
+      return;
     }
   }
 }
 
 export function indexInOrder() {
-  const a = [...savedIndexPages(state.reviewBook), ...state.indexPages],
-    num = a.filter((g) => g.n.length);
-  if (num.length)
-    return num
-      .map((g, i) => [g, i])
-      .sort((x, y) => x[0].n[0] - y[0].n[0] || x[1] - y[1])
-      .map((x) => x[0]);
-  return orderByLetter(a).list;
+  const pages = allPages(),
+    numbered = pages.filter((page) => page.numbers.length);
+  return numbered.length
+    ? numbered.sort((a, b) => firstNumber(a) - firstNumber(b))
+    : orderByLetter(pages).list;
 }
 
+const compareWords = (a, b) => (phrase(a) < phrase(b) ? -1 : phrase(a) > phrase(b) ? 1 : 0);
+
 // No page numbers: go by the alphabet, unless the pages overlap in a way that can't be right. Then keep the order they came in and ask
-export function orderByLetter(a) {
-  if (a.length < 2) return { list: a, how: 'one' };
-  if (state.pageOrder && a.every((g) => state.pageOrder.includes(g.id)))
+export function orderByLetter(pages) {
+  if (pages.length < 2) return { list: pages, how: 'one' };
+  const chosen = state.pageOrder;
+  if (chosen && pages.every((page) => chosen.includes(page.id)))
     return {
-      list: [...a].sort((x, y) => state.pageOrder.indexOf(x.id) - state.pageOrder.indexOf(y.id)),
+      list: [...pages].sort((a, b) => chosen.indexOf(a.id) - chosen.indexOf(b.id)),
       how: 'hand',
     };
-  if (a.some((g) => g.kind === 'contents' || !g.from || !g.to))
-    return { list: a, how: new Set(a.map((g) => g.k)).size > 1 ? 'ask' : 'film' };
-  const l = [...a].sort((x, y) =>
-      phrase(x.from) < phrase(y.from)
-        ? -1
-        : phrase(x.from) > phrase(y.from)
-          ? 1
-          : phrase(x.to) < phrase(y.to)
-            ? -1
-            : 1,
+  if (pages.some((page) => isContents(page) || !page.from || !page.to))
+    return {
+      list: pages,
+      how: new Set(pages.map((page) => page.group)).size > 1 ? 'ask' : 'film',
+    };
+  const sorted = [...pages].sort(
+      (a, b) => compareWords(a.from, b.from) || compareWords(a.to, b.to),
     ),
-    odd = l.some(
-      (g, i) => phrase(g.from) > phrase(g.to) || (i && phrase(l[i - 1].to) > phrase(g.from)),
+    overlaps = sorted.some(
+      (page, i) =>
+        phrase(page.from) > phrase(page.to) || (i && phrase(sorted[i - 1].to) > phrase(page.from)),
     );
-  return odd
-    ? { list: a, how: 'ask' }
-    : { list: l, how: l.some((g, i) => g !== a[i]) ? 'sorted' : 'fine' };
+  if (overlaps) return { list: pages, how: 'ask' };
+  return { list: sorted, how: sorted.some((page, i) => page !== pages[i]) ? 'sorted' : 'fine' };
+}
+
+// The same page photographed twice. Neighbouring pages can share many recipes, so numbers count for more
+function samePage(a, b) {
+  if (a.numbers.length || b.numbers.length)
+    return (
+      a.numbers.length === b.numbers.length && firstNumber(a) === firstNumber(b) && a.id !== b.id
+    );
+  const shared = a.titles?.filter((title) => b.titles?.includes(title)).length || 0;
+  return shared > 3 && shared >= Math.min(a.titles.length, b.titles.length) * 0.9;
+}
+
+const inReview = (title) => {
+  const wanted = phrase(title);
+  return state.review.find(
+    (r) => phrase(r.t) === wanted || (r.otherTitles || []).some((x) => phrase(x) === wanted),
+  );
+};
+
+function markHeadingMissing(page) {
+  for (const title of page.first) {
+    const recipe = inReview(title);
+    if (recipe) recipe.headingMissing = true;
+  }
+}
+
+// The page just before this one, if it has been read
+function pageBefore(pages, i) {
+  const page = pages[i];
+  let at = i - 1;
+  while (at >= 0 && samePage(pages[at], page)) at--;
+  const before = pages[at];
+  if (!before) return null;
+  const follows =
+    !before.numbers.length ||
+    !page.numbers.length ||
+    [0, 1].includes(firstNumber(page) - lastNumber(before));
+  return follows ? before : null;
+}
+
+// Gives the heading left open on one page to the recipes at the top of the next. Returns additions to recipes saved earlier
+function carryHeading(before, page) {
+  const additions = [],
+    heading = before.last;
+  if (!heading) return additions;
+  for (const title of page.first) {
+    const recipe = page.saved ? null : inReview(title);
+    if (recipe) {
+      if (!recipe.i.some((x) => phrase(x) === phrase(heading))) {
+        recipe.i.push(heading);
+        recipe.fromHeadings.push(heading);
+      }
+    } else if (page.saved && !before.saved) {
+      const old = state.recipes.find((x) => x.k === recipeKey(state.reviewBook, title));
+      if (old) additions.push({ ...identity(old), t: old.t, p: old.p, i: [heading], fix: true });
+    }
+  }
+  return additions;
 }
 
 // Headings run on from one page to the next, whatever order the pictures came in. Returns ingredients to add to recipes saved earlier
 export function joinHeadings() {
   inferPageNumbers();
   for (const r of state.review) {
-    if (r.add?.length) r.i = r.i.filter((x) => !r.add.includes(x));
-    r.add = [];
-    r.gap = false;
+    if (r.fromHeadings?.length) r.i = r.i.filter((x) => !r.fromHeadings.includes(x));
+    r.fromHeadings = [];
+    r.headingMissing = false;
   }
-  const a = indexInOrder(),
-    more = [],
-    find = (t) => {
-      const k = phrase(t);
-      return state.review.find(
-        (r) => phrase(r.t) === k || (r.al || []).some((x) => phrase(x) === k),
-      );
-    },
-    old = state.batches.some((b) => b.book === state.reviewBook && (b.recipes || []).length > 4),
-    dup = (x, y) => {
-      if (x.n.length || y.n.length)
-        return x.n.length === y.n.length && x.n[0] === y.n[0] && x.id !== y.id;
-      const n = x.ts?.filter((t) => y.ts?.includes(t)).length || 0;
-      return n > 3 && n >= Math.min(x.ts.length, y.ts.length) * 0.9;
-    };
-  a.forEach((g, i) => {
-    if (!g.first.length) return;
-    let j = i - 1;
-    while (j >= 0 && dup(a[j], g)) j--;
-    let c = a[j];
-    if (c && c.n.length && g.n.length && ![0, 1].includes(g.n[0] - c.n[c.n.length - 1])) c = null;
-    if (c) {
-      if (c.last)
-        for (const t of g.first) {
-          const r = g.saved ? null : find(t);
-          if (r) {
-            if (!r.i.some((x) => phrase(x) === phrase(c.last))) {
-              r.i.push(c.last);
-              r.add.push(c.last);
-            }
-          } else if (g.saved && !c.saved) {
-            const o = state.recipes.find((x) => x.k === recipeKey(state.reviewBook, t));
-            if (o) more.push({ ...identity(o), t: o.t, p: o.p, i: [c.last], fix: true });
-          }
-        }
-    } else if (!g.saved && (i > 0 || old))
-      for (const t of g.first) {
-        const r = find(t);
-        if (r) r.gap = true;
-      }
+  const pages = indexInOrder(),
+    additions = [],
+    scannedBefore = state.batches.some(
+      (batch) => batch.book === state.reviewBook && (batch.recipes || []).length > 4,
+    );
+  pages.forEach((page, i) => {
+    if (!page.first.length) return;
+    const before = pageBefore(pages, i);
+    if (before) additions.push(...carryHeading(before, page));
+    else if (!page.saved && (i > 0 || scannedBefore)) markHeadingMissing(page);
   });
-  for (const g of state.indexPages)
-    if (!a.includes(g))
-      for (const t of g.first) {
-        const r = find(t);
-        if (r) r.gap = true;
-      }
-  return more;
+  for (const page of state.indexPages) if (!pages.includes(page)) markHeadingMissing(page);
+  return additions;
 }
 
-export function alphabetNotes(a) {
-  if (!a.length || a.some((g) => g.kind === 'contents' || !g.from || !g.to)) return [];
-  const l = (x) => phrase(x)[0] || '',
-    f = a.map((g) => [l(g.from), l(g.to)]).filter((x) => /[a-z]/.test(x[0]) && /[a-z]/.test(x[1])),
-    o = [];
-  if (!f.length) return o;
-  const lo = f.map((x) => x[0]).sort()[0],
-    hi = f
-      .map((x) => x[1])
+const firstLetter = (text) => phrase(text)[0] || '';
+const isLetter = (x) => /[a-z]/.test(x);
+
+export function alphabetNotes(pages) {
+  if (!pages.length || pages.some((page) => isContents(page) || !page.from || !page.to)) return [];
+  const spans = pages
+      .map((page) => [firstLetter(page.from), firstLetter(page.to)])
+      .filter(([from, to]) => isLetter(from) && isLetter(to)),
+    notes = [];
+  if (!spans.length) return notes;
+  const lowest = spans.map(([from]) => from).sort()[0],
+    highest = spans
+      .map(([, to]) => to)
       .sort()
-      .pop(),
-    up = (x) => x.toUpperCase();
-  if (lo > 'c') o.push(`The index starts at ${up(lo)}, so the first page may be missing.`);
-  if (hi < 't') o.push(`The index stops at ${up(hi)}, so the last page may be missing.`);
-  if (!a.some((g) => g.n.length)) {
-    f.sort();
-    let e = f[0][1];
-    for (const x of f.slice(1)) {
-      if (x[0].charCodeAt(0) - e.charCodeAt(0) > 2)
-        o.push(`Nothing between ${up(e)} and ${up(x[0])}, so a page may be missing.`);
-      if (x[1] > e) e = x[1];
-    }
+      .pop();
+  if (lowest > 'c')
+    notes.push(`The index starts at ${lowest.toUpperCase()}, so the first page may be missing.`);
+  if (highest < 't')
+    notes.push(`The index stops at ${highest.toUpperCase()}, so the last page may be missing.`);
+  if (!pages.some((page) => page.numbers.length)) notes.push(...letterGaps(spans.sort()));
+  return notes;
+}
+
+function letterGaps(spans) {
+  const notes = [];
+  let reached = spans[0][1];
+  for (const [from, to] of spans.slice(1)) {
+    if (from.charCodeAt(0) - reached.charCodeAt(0) > 2)
+      notes.push(
+        `Nothing between ${reached.toUpperCase()} and ${from.toUpperCase()}, so a page may be missing.`,
+      );
+    if (to > reached) reached = to;
   }
-  return o;
+  return notes;
 }

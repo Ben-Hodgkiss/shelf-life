@@ -12,6 +12,7 @@ export const bookById = (id) => state.books.find((b) => b.id === id);
 // Everything except recipes marked as not for us
 export const visibleRecipes = () => state.recipes.filter((r) => !r.hidden);
 
+// eslint-disable-next-line complexity -- to be split up when quality levels are added
 export function buildRecipes() {
   const m = new Map();
   for (const b of state.batches)
@@ -23,10 +24,10 @@ export function buildRecipes() {
       if (Array.isArray(r.tags) && !o.tags) o.tags = r.tags;
       if (r.ps) o.ps = r.ps;
       if (r.p) {
-        const x = o.at.find((x) => x.p === r.p);
-        if (x) {
-          x.i.push(...(r.i || []));
-          x.q = x.q || r.q || '';
+        const place = o.at.find((x) => x.p === r.p);
+        if (place) {
+          place.i.push(...(r.i || []));
+          place.q = place.q || r.q || '';
         } else o.at.push({ p: String(r.p), q: r.q || '', i: [...(r.i || [])] });
       }
       o.p = o.p || r.p || '';

@@ -27,7 +27,17 @@ export default [
       'prefer-const': ['error', { destructuring: 'all' }],
     },
   },
-  { files: ['js/**/*.js'], languageOptions: { globals: globals.browser } },
+  {
+    files: ['js/**/*.js'],
+    languageOptions: { globals: globals.browser },
+    // Keeps each function short enough to follow. If one of these fails, split the function up
+    rules: {
+      complexity: ['error', 20],
+      'max-depth': ['error', 4],
+      'max-lines-per-function': ['error', { max: 70, skipBlankLines: true, skipComments: true }],
+      'no-shadow': 'error',
+    },
+  },
   { files: ['js/lib/**/*.js'], rules: keepOut('ui', 'scan', 'services') },
   { files: ['js/services/**/*.js'], rules: keepOut('ui', 'scan') },
   {
