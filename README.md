@@ -110,11 +110,11 @@ Photos are only ever held in memory while they are read. They go to Claude and a
 The list of ideas is on the Ideas page in the app, where either of us can add to it. This holds the detail for the ones we have looked into. Nothing here is being built yet.
 
 - **Use up the rest, the full version:** work out what a recipe will leave over, and suggest what to cook next. The simple version is built: tap an ingredient on a recipe card to see what else uses it.
-- **Aldi Super 6 and Lidl Pick of the Week:** show the fruit and veg on offer at each, with the dates, and the recipes that use them. Build both or neither, as we shop at both. Morrisons is only for topping up, so it is left out. This replaces the earlier idea of showing what is in season.
+- **Aldi Super 6 and Lidl Pick of the Week:** show the fruit and veg on offer at each, with the dates, and the recipes that use them. Build both or neither. This replaces the earlier idea of showing what is in season.
 
 ### Aldi Super 6: what we know so far
 
-Needed before Thursday, which is shopping day. The dates must always be shown, taken from Aldi and never guessed.
+Needed a few days ahead, to plan the week's meals. The dates must always be shown, taken from Aldi and never guessed.
 
 - **Where it is:** Aldi's "next week" leaflet, linked from <https://www.aldi.co.uk/specialbuys/leaflet>. In the week 53 leaflet, page 2 had all six items, their prices, the dates (27 December to 13 January) and when the next offers start (Thursday 14 January).
 - **Not enough on its own:** <https://www.aldi.co.uk/super-6> shows only the current list, with no dates.

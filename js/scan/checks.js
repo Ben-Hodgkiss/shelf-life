@@ -45,7 +45,7 @@ export function addFound(recipe) {
 const sameWord = (a, b) =>
   a === b || (Math.min(a.length, b.length) > 3 && (a.startsWith(b) || b.startsWith(a)));
 
-// "Orzo bake" and "Aubergine, tomato and orzo bake" on the same page, or one title on two facing pages
+// "Barley bake" and "Aubergine, turnip and barley bake" on the same page, or one title on two facing pages
 function sameRecipe(longer, shorter) {
   if (longer.full) return false;
   if (
