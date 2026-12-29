@@ -1,7 +1,14 @@
 // Putting together what was read, and things worth a second look before scanned recipes are saved.
 import { state } from '../lib/state.js';
 import { phrase, titleKey, uniqueIngredients, words } from '../lib/text.js';
-import { MISSING_HEADING, NO_INGREDIENTS, NO_PAGE, UNREADABLE, hasUnread } from '../lib/flags.js';
+import {
+  MISSING_HEADING,
+  NO_INGREDIENTS,
+  NO_METHOD,
+  NO_PAGE,
+  UNREADABLE,
+  countUnread,
+} from '../lib/flags.js';
 import { recipeKey } from '../lib/library.js';
 import { scanLog } from '../services/scan-log.js';
 import { joinHeadings } from './index-pages.js';
@@ -177,6 +184,8 @@ export function settlePage(index, page) {
   scanLog().recipes.pagesChosen = (state.log.recipes.pagesChosen || 0) + 1;
 }
 
+export const ON_TWO_PAGES = 'Listed on more than one page';
+
 // Reasons to check a recipe: what to say, which box it is about, and its name in the scan log
 export function doubts(recipe) {
   if (recipe.accepted) return [];
@@ -184,13 +193,13 @@ export function doubts(recipe) {
     add = (message, field, kind) => list.push({ message, field, kind });
   if (recipe.full) {
     if (recipe.warn) add(recipe.warn, '', 'warn');
-    if (hasUnread(recipe.full)) add(UNREADABLE, '', 'unread');
-    if (!recipe.full.ing.length) add('No ingredients found', 'ing', 'noing');
-    if (!recipe.full.steps.length) add('No method found', 'steps', 'nosteps');
+    if (countUnread(recipe.full)) add(UNREADABLE, '', 'unread');
+    if (!recipe.full.ing.length) add(NO_INGREDIENTS, 'ing', 'noing');
+    if (!recipe.full.steps.length) add(NO_METHOD, 'steps', 'nosteps');
     return list;
   }
   if (!recipe.p) add(NO_PAGE + ', so it may not be a real recipe', 'p', 'nopage');
-  if (pagesListed(recipe).length) add('Listed on more than one page', 'p', 'twice');
+  if (pagesListed(recipe).length) add(ON_TWO_PAGES, 'p', 'twice');
   if (findings.farPages.has(recipe)) add(findings.farPages.get(recipe), 'p', 'far');
   if (recipe.headingMissing) add(MISSING_HEADING, 'i', 'gap');
   if (!recipe.i.length) add(NO_INGREDIENTS, 'i', 'noing');

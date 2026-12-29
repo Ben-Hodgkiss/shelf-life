@@ -1,8 +1,9 @@
 // Books and recipes: turns what is stored into one clean list of recipes.
 import { state } from './state.js';
 import { pageSpan, phrase, words } from './text.js';
-import { MISSING_HEADING, NO_INGREDIENTS, NO_PAGE, UNREADABLE, hasUnread } from './flags.js';
+import { MISSING_HEADING, acceptedIn, mostOf, onlyFromScan, problemsLeft } from './flags.js';
 import { applyMarks } from './marks.js';
+import { setLevels } from './quality.js';
 import { searchable } from './search.js';
 
 export const recipeKey = (b, t) => b + '|' + words(t).join(' ');
@@ -12,60 +13,94 @@ export const bookById = (id) => state.books.find((b) => b.id === id);
 // Everything except recipes marked as not for us
 export const visibleRecipes = () => state.recipes.filter((r) => !r.hidden);
 
-// eslint-disable-next-line complexity -- to be split up when quality levels are added
-export function buildRecipes() {
-  const m = new Map();
-  for (const b of state.batches)
-    for (const r of b.recipes || []) {
-      if (!r || !r.t) continue;
-      const k = recipeKey(b.book, r.t),
-        o = m.get(k) || { k, book: b.book, t: String(r.t), p: '', i: [], at: [] };
-      if (r.id && !o.id) o.id = r.id;
-      if (Array.isArray(r.tags) && !o.tags) o.tags = r.tags;
-      if (r.ps) o.ps = r.ps;
-      if (r.p) {
-        const place = o.at.find((x) => x.p === r.p);
-        if (place) {
-          place.i.push(...(r.i || []));
-          place.q = place.q || r.q || '';
-        } else o.at.push({ p: String(r.p), q: r.q || '', i: [...(r.i || [])] });
-      }
-      o.p = o.p || r.p || '';
-      o.q = o.q || r.q || '';
-      for (const x of r.i || [])
-        if (!o.i.some((y) => words(y).join() === words(x).join())) o.i.push(String(x));
-      if (r.full && !o.full) o.full = r.full;
-      if (Array.isArray(r.look)) o.lk = [...(o.lk || []), ...r.look];
-      if (r.warn) o.wn = r.warn;
-      if (r.fix) o.fx = true;
-      m.set(k, o);
+const sameFood = (a, b) => words(a).join() === words(b).join();
+
+const addIngredient = (recipe, x) => {
+  if (!recipe.i.some((y) => sameFood(x, y))) recipe.i.push(String(x));
+};
+
+// Each page a recipe has been listed on, with the ingredients given there
+function addPlace(recipe, { p, q, i }) {
+  if (!p) return;
+  const place = recipe.at.find((x) => x.p === p);
+  if (place) {
+    place.i.push(...(i || []));
+    place.q = place.q || q || '';
+  } else recipe.at.push({ p: String(p), q: q || '', i: [...(i || [])] });
+}
+
+// Adds what one saved copy says about a recipe to what is already known. The first copy to say something wins
+function addCopy(recipe, copy) {
+  for (const field of ['id', 'full', 'added', 'completed'])
+    if (copy[field] && !recipe[field]) recipe[field] = copy[field];
+  if (Array.isArray(copy.tags) && !recipe.tags) recipe.tags = copy.tags;
+  if (copy.ps) recipe.ps = copy.ps;
+  addPlace(recipe, copy);
+  recipe.p = recipe.p || copy.p || '';
+  recipe.q = recipe.q || copy.q || '';
+  for (const x of copy.i || []) addIngredient(recipe, x);
+  // Only on scans from before reasons were kept in "look"
+  const reasons = copy.look || [copy.warn].filter(Boolean);
+  recipe.reasons.push(...onlyFromScan(reasons));
+  recipe.accepted = mostOf(recipe.accepted, acceptedIn(copy));
+  if (copy.fix) recipe.headingFound = true;
+}
+
+function joinCopies() {
+  const byKey = new Map();
+  for (const batch of state.batches)
+    for (const copy of batch.recipes || []) {
+      if (!copy?.t || !bookById(batch.book)) continue;
+      const k = recipeKey(batch.book, copy.t);
+      if (!byKey.has(k))
+        byKey.set(k, {
+          ...{ k, book: batch.book, t: String(copy.t), p: '', i: [], at: [] },
+          ...{ reasons: [], accepted: {} },
+        });
+      addCopy(byKey.get(k), copy);
     }
-  state.recipes = [...m.values()].filter((r) => bookById(r.book));
-  for (const r of state.recipes) {
-    r.look = r.lk
-      ? [...new Set(r.lk)]
-      : [r.wn, r.full && hasUnread(r.full) && UNREADABLE, !r.p && !r.full && NO_PAGE].filter(
-          Boolean,
-        );
-    if (r.fx) r.look = r.look.filter((x) => x !== MISSING_HEADING && x !== NO_INGREDIENTS);
-    // Two facing pages are one place. Anything else is a clash, worked out from the pages themselves so it clears once one is chosen
-    r.at = r.at.filter((x, i) => !r.at.some((y, j) => j < i && (y.q === x.p || x.q === y.p)));
-    if (r.at.length > 1 || r.ps)
-      r.look = r.look.filter((x) => !/^(Also listed on|Already saved with) page/.test(x));
-    r.multi = r.at.length > 1 && !r.ps;
-    if (r.multi) r.look.unshift('Listed on pages ' + pageSpan(r.at.map((x) => +x.p || x.p)));
-    r.clr = !!r.lk && !r.look.length;
-  }
-  for (const b of state.batches)
-    for (const [x, ps] of Object.entries(b.refs || {}))
-      for (const r of state.recipes)
+  return [...byKey.values()];
+}
+
+// Ingredients whose index entry only gave page numbers go to every recipe on those pages
+function addReferences(recipes) {
+  for (const batch of state.batches)
+    for (const [ingredient, pages] of Object.entries(batch.refs || {}))
+      for (const r of recipes)
         if (
-          r.book === b.book &&
-          (ps.includes(r.p) || (r.q && ps.includes(r.q)) || r.ps?.some((p) => ps.includes(p))) &&
-          !r.i.some((y) => words(y).join() === words(x).join())
+          r.book === batch.book &&
+          [r.p, r.q, ...(r.ps || [])].some((page) => page && pages.includes(page))
         )
-          r.i.push(x);
-  for (const r of state.recipes) r.L = [searchable(r.t, true), ...r.i.map((x) => searchable(x))];
+          addIngredient(r, ingredient);
+}
+
+// Why a recipe needs a look, worked out afresh each time so a reason goes once it is put right
+function setReasons(r) {
+  // Two facing pages are one place. Anything else is a clash
+  r.at = r.at.filter((x, i) => !r.at.some((y, j) => j < i && (y.q === x.p || x.q === y.p)));
+  r.multi = r.at.length > 1 && !r.ps;
+  let reasons = r.reasons;
+  if (r.headingFound) reasons = reasons.filter((x) => x !== MISSING_HEADING);
+  if (r.at.length > 1 || r.ps)
+    reasons = reasons.filter((x) => !/^(Also listed on|Already saved with) page/.test(x));
+  r.look = [
+    ...new Set([
+      ...(r.multi ? ['Listed on pages ' + pageSpan(r.at.map((x) => +x.p || x.p))] : []),
+      ...reasons,
+      ...problemsLeft(r, r.accepted),
+    ]),
+  ];
+}
+
+export function buildRecipes() {
+  const recipes = joinCopies();
+  addReferences(recipes);
+  for (const r of recipes) {
+    setReasons(r);
+    r.L = [searchable(r.t, true), ...r.i.map((x) => searchable(x))];
+  }
+  setLevels(recipes);
+  state.recipes = recipes;
   applyMarks();
 }
 

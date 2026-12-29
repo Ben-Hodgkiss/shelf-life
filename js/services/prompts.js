@@ -54,6 +54,7 @@ ${Object.entries(tagGroups)
   .join('\n')}
 - Cuisine: one that fits well, two at most. Leave it out if you are not sure.
 - Dish: what someone would call it. A fish pie is "Pie or pastry", not "Bake".
+- Sides: something eaten with a meal, such as potatoes, vegetables, plain rice, bread or bhajis. Not a salad, or a dish that is a meal itself.
 - Main ingredient: the meat, fish, eggs, tofu or pulses it is built around. Sausage, bacon, ham and chorizo are Pork.
 - Cooked in: only if the title or the book says so.
 - Diet: only if the title or the book says so. Never work it out from the ingredients.

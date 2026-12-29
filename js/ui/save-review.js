@@ -1,13 +1,13 @@
 // Saving the recipes in the review, or throwing them away.
 import { state } from '../lib/state.js';
-import { NEEDS_LOOK } from '../lib/flags.js';
-import { identity } from '../lib/identity.js';
+import { NEEDS_LOOK, countProblems, onlyFromScan } from '../lib/flags.js';
+import { completing, identity } from '../lib/identity.js';
 import { recipeKey } from '../lib/library.js';
 import { tidyIngredients, usualWording } from '../lib/tidy.js';
 import { removeRecipe, saveError } from '../services/store.js';
 import { saveScanLog, scanLog } from '../services/scan-log.js';
 import { joinHeadings, toStored } from '../scan/index-pages.js';
-import { doubts, sortReview, survey } from '../scan/checks.js';
+import { ON_TWO_PAGES, doubts, sortReview, survey } from '../scan/checks.js';
 import { $ } from './dom.js';
 import { releasePictures } from './reading.js';
 import { drawReview } from './review.js';
@@ -39,10 +39,11 @@ $('discard-recipes').onclick = () => {
 // A recipe as it is stored. The rest of what the review knows about it is only for checking
 function toSave(recipe, wording) {
   const key = recipe.replaces || recipeKey(state.reviewBook, recipe.t),
-    // Two pages for one recipe is left out, as the app works that out from the pages themselves
-    flags = doubts(recipe).filter((doubt) => doubt.kind !== 'twice'),
+    before = state.recipes.find((r) => r.k === key),
+    how = recipe.full ? 'card' : 'index',
     saved = {
-      ...identity(state.recipes.find((r) => r.k === key)),
+      ...identity(before, how),
+      ...completing(before, recipe, how),
       t: recipe.t,
       p: recipe.p,
       // Anything typed by hand stays as it was typed
@@ -51,7 +52,11 @@ function toSave(recipe, wording) {
     };
   if (recipe.ps) saved.ps = recipe.ps;
   if (recipe.full) saved.full = recipe.full;
-  if (flags.length || recipe.accepted) saved.look = flags.map((doubt) => doubt.message);
+  // Anything the app can see for itself is left out, and worked out again each time
+  saved.look = onlyFromScan(doubts(recipe).map((doubt) => doubt.message)).filter(
+    (reason) => reason !== ON_TWO_PAGES,
+  );
+  saved.accepted = recipe.accepted ? countProblems(saved) : {};
   return saved;
 }
 

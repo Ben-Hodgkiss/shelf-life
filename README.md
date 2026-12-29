@@ -67,6 +67,17 @@ Not here. Recipes live in the artifact's database and must never be committed, b
 
 The [specification](specification/README.md) says what each collection holds and what every field means. `npm run check-data -- backup.json` checks a backup against it.
 
+## How much we have, and what needs a look
+
+These are different things, and kept apart:
+
+- **How much we have** is one of three levels: title only, main ingredients or full recipe. Most books only give us an index, so having less is not a fault. See `js/lib/quality.js`.
+- **Needs a look** is for something that is probably wrong, such as a missing page number or a word that could not be read. See `js/lib/flags.js`. Saying one is fine settles it until there is more wrong than there was.
+
+Neither level nor most reasons are stored. They are worked out each time, so they are always up to date.
+
+Claude chooses tags, then `js/lib/sure-tags.js` checks them. It adds a main ingredient that was missed, and takes off a diet that the title or the book does not back up.
+
 ## Use of Claude
 
 Models are set in the `models` table in `js/services/claude.js`. Claude reads index pages, recipe cards, handwriting and single recipe pages photographed from a recipe's card, chooses tags for new recipes from a fixed list, and suggests meals. Search and finding pages in a video use no AI.

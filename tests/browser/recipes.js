@@ -34,7 +34,7 @@ export const library = () => ({
       recipes: [
         recipe('r2attic1', 'Umbrella noodles', '8', ['noodles', 'coconut milk'], ['Thai']),
         recipe('r2attic2', 'Button soup', '14', ['leek'], ['Soup'], {
-          look: ['No ingredients found'],
+          look: ['Page 14 is a long way past the others, which end at 8'],
         }),
       ],
     },

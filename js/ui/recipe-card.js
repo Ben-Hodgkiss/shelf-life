@@ -50,12 +50,36 @@ export function openRecipe(r, another = false) {
       ? `<h3>Ingredients</h3>${list('ul', f.ing)}<h3>Method</h3>${list('ol', f.steps)}${f.tip ? `<p>Tip: ${esc(f.tip)}</p>` : ''}${r.i.length ? `<h3>Use up the rest</h3><p class="soft small">Tap one to see what else uses it.</p>${useUp(r)}` : ''}`
       : `<h3>What’s in it</h3>${r.i.length ? `<p class="soft small">Tap one to see what else uses it.</p>${useUp(r)}` : '<p>The index does not say.</p>'}<p class="soft small">From the index, so check the book for the rest.</p>`);
   drawMarks();
+  drawHistory(r);
   offerPageScan(r);
   $('card-note').textContent = '';
   $('tag-new').value = '';
   $('card-another').hidden = !another;
   if (!$('recipe-card').open) $('recipe-card').showModal();
   $('recipe-card').scrollTop = 0;
+}
+
+const howAdded = {
+  index: 'Scanned from the index',
+  card: 'Scanned',
+  photo: 'Full recipe photographed',
+  typed: 'Typed in',
+};
+
+const shortDate = (at) =>
+  new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+
+async function describe({ how, by, at }) {
+  const name = await nameOf(by).catch(() => ''),
+    who = name === 'You' ? 'you' : name;
+  return `${howAdded[how]}${who ? ' by ' + who : ''} on ${shortDate(at)}.`;
+}
+
+// Who added the recipe, and who added the rest of it later. Names take a moment to look up
+async function drawHistory(r) {
+  $('card-history').textContent = '';
+  const lines = await Promise.all([r.added, r.completed].filter(Boolean).map(describe));
+  if (open === r.k) $('card-history').textContent = lines.join(' ');
 }
 
 $('card-back').onclick = () => $('recipe-card').close();

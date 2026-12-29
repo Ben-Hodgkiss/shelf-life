@@ -6,6 +6,8 @@ import { ownTags } from './marks.js';
 
 export const BOOK_TYPE = 'Type of book';
 export const FAVOURITES = 'Favourites:Favourites';
+// Not offered with the other tags. Manage books links to it
+export const HOW_MUCH = 'How much we have';
 const OWN = 'Yours';
 
 export const tagGroups = {
@@ -56,6 +58,7 @@ export const tagGroups = {
     'Skewers or kebabs',
     'Jacket potato',
     'Breakfast',
+    'Sides',
     'Bread',
     'Pudding or cake',
     'Sauce or dip',
@@ -102,6 +105,7 @@ const has = (r, choice) => {
     type = bookById(r.book)?.theme;
   if (choice === FAVOURITES) return !!r.fav;
   if (groupOf(choice) === BOOK_TYPE) return type === tag;
+  if (groupOf(choice) === HOW_MUCH) return r.level === tag;
   if (r.shown.includes(tag)) return true;
   if (r.dropped.includes(tag)) return false;
   return type === tag || (tag === 'Vegetarian' && type === 'Vegan');

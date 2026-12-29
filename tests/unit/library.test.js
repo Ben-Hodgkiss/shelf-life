@@ -25,8 +25,8 @@ test('the same recipe saved twice is shown once, with everything known about it'
 test('two different pages are flagged, facing pages are not', () => {
   const at = (a, b) =>
     build(
-      { recipes: [{ t: 'Hat soup', i: [], ...a }] },
-      { recipes: [{ t: 'Hat soup', i: [], ...b }] },
+      { recipes: [{ t: 'Hat soup', i: ['leek'], ...a }] },
+      { recipes: [{ t: 'Hat soup', i: ['leek'], ...b }] },
     )[0];
   assert.deepEqual(at({ p: '12' }, { p: '90' }).look, ['Listed on pages 12 and 90']);
   assert.deepEqual(at({ p: '12', q: '13' }, { p: '13' }).look, []);

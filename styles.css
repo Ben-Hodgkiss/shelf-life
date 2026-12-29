@@ -404,6 +404,18 @@ main {
   font-size: 14px;
   font-weight: 400;
 }
+#how-much h2 {
+  margin-top: 32px;
+}
+#levels {
+  margin-top: 12px;
+}
+#card-history {
+  padding: 0 18px 28px;
+}
+#card-history:empty {
+  display: none;
+}
 .tiles button[aria-pressed='true'] {
   background: var(--yel);
   color: #10282a;
