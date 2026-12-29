@@ -48,16 +48,27 @@ test('a birthday beats everything else', () => {
   );
 });
 
-test('every book gets a turn at the front, and none is lost', () => {
-  for (const n of [1, 4, 11, 22, 37]) {
-    const books = Array.from({ length: n }, (_, i) => i),
-      first = new Set();
-    for (let d = 0; d < n * 11; d++) {
-      const shelf = shelfFrom(books, new Date(2027, 0, 1 + d));
-      first.add(shelf[0]);
-      assert.equal(new Set(shelf).size, n);
-    }
-    assert.equal(first.size, n);
+test('each series gets a turn at the front, stays together, and no book is lost', () => {
+  const book = (id, series = '') => ({ id, series, full: id });
+  const books = [
+    book('pond 1', 'Pond'),
+    book('pond 2', 'Pond'),
+    book('attic 1', 'Attic'),
+    book('attic 2', 'Attic'),
+    book('penguins'),
+    book('puddles'),
+    // Added to the app long after the others in its series
+    book('pond 3', 'Pond'),
+  ];
+  const first = new Set();
+  for (let d = 0; d < 40; d++) {
+    const shelf = shelfFrom(books, new Date(2027, 0, 1 + d)),
+      ids = shelf.map((b) => b.id).join();
+    first.add(shelf[0].id);
+    assert.equal(new Set(shelf).size, books.length);
+    assert.match(ids, /pond 1,pond 2,pond 3/);
+    assert.match(ids, /attic 1,attic 2/);
   }
+  assert.deepEqual([...first].sort(), ['attic 1', 'penguins', 'pond 1', 'puddles']);
   assert.deepEqual(shelfFrom([], new Date()), []);
 });

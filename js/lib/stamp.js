@@ -1,4 +1,5 @@
-// The best before stamp: today's date, with words above it that change on special days.
+// The best before stamp: today's date, with words above it that change on special days. Also which books are at the front of the shelf.
+import { seriesOf } from './library.js';
 
 // Easter Sunday in any year, by the usual (Gregorian) sums
 export function easter(year) {
@@ -71,10 +72,19 @@ export function stampFor(today, birthdays) {
   };
 }
 
-// Where the shelf starts today, so every book gets its turn at the front
+// Books in the same series, side by side. A series sits where its first book is, and any other book is on its own
+function inSeries(books) {
+  const groups = new Map();
+  for (const book of books) {
+    const name = seriesOf(book) || book.id;
+    groups.set(name, [...(groups.get(name) || []), book]);
+  }
+  return [...groups.values()];
+}
+
+// The shelf starts with a different series each day, so each gets its turn at the front and none is split across the ends
 export const shelfFrom = (books, today) => {
-  if (!books.length) return books;
-  const day = dayNumber(today),
-    start = (day * 11 + Math.floor(day / books.length)) % books.length;
-  return [...books.slice(start), ...books.slice(0, start)];
+  const groups = inSeries(books),
+    start = dayNumber(today) % (groups.length || 1);
+  return [...groups.slice(start), ...groups.slice(0, start)].flat();
 };
