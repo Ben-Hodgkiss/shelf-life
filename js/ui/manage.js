@@ -16,6 +16,7 @@ import { levels } from '../lib/quality.js';
 import { HOW_MUCH } from '../lib/tags.js';
 import { batchesWithoutTags, needsTags } from '../services/tagger.js';
 import { $ } from './dom.js';
+import { levelBar } from './level-bar.js';
 import { drawBookOptions, drawBookStatus, setMode } from './add.js';
 import { openBookDialog } from './book-dialog.js';
 import { pageChoices } from './page-choice.js';
@@ -76,7 +77,7 @@ function drawLevels() {
   $('levels').innerHTML = levels
     .map((level) => {
       const count = recipes.filter((r) => r.level === level).length;
-      return `<button data-level="${esc(level)}"${count ? '' : ' disabled'}><b>${esc(level)}</b><span>${count.toLocaleString('en-GB')} ${count === 1 ? 'recipe' : 'recipes'}</span></button>`;
+      return `<button data-level="${esc(level)}"${count ? '' : ' disabled'}>${levelBar(level)}<b>${esc(level)}</b><span>${count.toLocaleString('en-GB')} ${count === 1 ? 'recipe' : 'recipes'}</span></button>`;
     })
     .join('');
 }

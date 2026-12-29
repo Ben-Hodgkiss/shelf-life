@@ -412,11 +412,25 @@ main {
 }
 /* How much we have of a recipe */
 .level {
-  display: inline-block;
-  padding: 4px 12px;
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.level-bar {
+  display: inline-flex;
+  gap: 3px;
+}
+.level-bar i {
+  width: 16px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--line);
+}
+.level-bar .filled {
+  background: light-dark(#0e6b6b, #7fd1c4);
+}
+#levels .level-bar {
+  margin-bottom: 6px;
 }
 #card-history {
   padding: 0 18px 28px;

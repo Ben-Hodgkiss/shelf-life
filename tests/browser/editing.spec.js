@@ -234,7 +234,7 @@ test('Manage books shows how much we have, and lists the recipes at each level',
   await expect(app.page.locator('#result-list .recipe-row')).toHaveCount(1);
   await expect(app.page.locator('#result-list')).toContainText('puddle cake');
   await app.page.locator('#result-list .recipe-row').click();
-  await expect(app.page.locator('#card-body .level')).toHaveText('Full recipe');
+  await expect(app.page.locator('#card-body .level')).toHaveText('We have the full recipe');
 });
 
 test('a card says who added a recipe, and who completed it', async ({ app }) => {
@@ -256,7 +256,7 @@ test('a card says who added a recipe, and who completed it', async ({ app }) => 
   // It goes up a level by itself
   await app.search('feta');
   await app.page.locator('#result-list .recipe-row').first().click();
-  await expect(app.page.locator('#card-body .level')).toHaveText('Full recipe');
+  await expect(app.page.locator('#card-body .level')).toHaveText('We have the full recipe');
 });
 
 test('taking the page off a recipe by mistake flags it', async ({ app }) => {
@@ -269,4 +269,19 @@ test('taking the page off a recipe by mistake flags it', async ({ app }) => {
   await expect(app.page.locator('#recipe-dialog')).toBeHidden();
   await app.manage();
   await expect(app.page.locator('#look-count')).toHaveText('Needs a look (2)');
+});
+
+test('long tips can be edited and saved', async ({ app }) => {
+  const seed = library(),
+    tip = 'Keep the leftover moonbeans for soup. '.repeat(25) + 'Use a baking [?].';
+  seed.batches.b1.recipes[0].full = { ing: ['1 lighthouse'], steps: ['Bake'], tip };
+  await app.open(seed);
+  await app.search('feta');
+  await app.page.locator('#result-list .recipe-row').first().click();
+  await app.page.click('#card-edit');
+  await app.page.fill('#recipe-tips', tip.replace('[?]', 'tray'));
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-dialog')).toBeHidden();
+  const [saved] = await find(app, 'r1pond01');
+  expect(saved.full.tip).toBe(tip.replace('[?]', 'tray'));
 });

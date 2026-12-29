@@ -4,12 +4,13 @@ import { esc } from '../lib/text.js';
 import { joinFlags } from '../lib/flags.js';
 import { bookById, pageText } from '../lib/library.js';
 import { addTag, ownTags, removeTag, tidyTag } from '../lib/marks.js';
-import { BARE_BONES } from '../lib/quality.js';
+import { BARE_BONES, FULL_RECIPE, MAIN_INGREDIENTS } from '../lib/quality.js';
 import { usedElsewhere } from '../lib/surprise.js';
 import { isKnownTag, tagGroups } from '../lib/tags.js';
 import { nameOf } from '../services/people.js';
 import { saveError, saveMark } from '../services/store.js';
 import { $ } from './dom.js';
+import { levelBar } from './level-bar.js';
 import { offerPageScan } from './page-scan.js';
 import { openEditor } from './recipe-dialogs.js';
 import { heart } from './results.js';
@@ -28,6 +29,12 @@ const useUp = (r) =>
     )
     .join('')}</div>`;
 
+const howMuch = {
+  [FULL_RECIPE]: 'We have the full recipe',
+  [MAIN_INGREDIENTS]: 'We have the main ingredients',
+  [BARE_BONES]: 'We only have the bare bones',
+};
+
 // "another" is for a recipe picked at random, which can be swapped for the next
 export function openRecipe(r, another = false) {
   if (!r) return;
@@ -43,7 +50,7 @@ export function openRecipe(r, another = false) {
   $('card-book').textContent = b.full;
   $('card-page').innerHTML = r.p ? `<small>page</small> ${esc(pageText(r))}` : '';
   $('card-body').innerHTML =
-    `<p><span class="level">${esc(r.level)}</span></p>` +
+    `<p class="level">${levelBar(r.level)}${howMuch[r.level]}</p>` +
     (r.look.length
       ? `<p class="warning">${esc(joinFlags(r.look))}. Tap Edit to sort it.</p>`
       : '') +

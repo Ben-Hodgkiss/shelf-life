@@ -56,7 +56,7 @@ function fillFullRecipe(full) {
   $('recipe-serves').value = full?.serves || '';
   $('recipe-time').value = full?.time || '';
   // Room to read a whole recipe without scrolling inside a small box
-  for (const box of [$('recipe-ingredients'), $('recipe-method')]) {
+  for (const box of [$('recipe-ingredients'), $('recipe-method'), $('recipe-tips')]) {
     const lines = splitLines(box.value).reduce((n, line) => n + Math.ceil(line.length / 32), 1);
     box.rows = Math.min(16, Math.max(3, lines));
   }
