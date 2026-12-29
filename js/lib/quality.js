@@ -1,11 +1,11 @@
 // How much we have of each recipe. This is about what is missing, not what is wrong: see flags.js for that.
 import { mainNameOf } from './foods.js';
 
-export const TITLE_ONLY = 'Title only';
+export const BARE_BONES = 'Bare bones';
 export const MAIN_INGREDIENTS = 'Main ingredients';
 export const FULL_RECIPE = 'Full recipe';
 
-export const levels = [FULL_RECIPE, MAIN_INGREDIENTS, TITLE_ONLY];
+export const levels = [FULL_RECIPE, MAIN_INGREDIENTS, BARE_BONES];
 
 // Foods named in the title. A longer name hides any inside it, so "sweet potato" is not also a potato.
 // "library" is every ingredient the library uses
@@ -20,7 +20,7 @@ function foodsInTitle(title, library) {
 function levelOf({ full, L: [title, ...ingredients] }, library) {
   if (full?.ing?.length && full.steps?.length) return FULL_RECIPE;
   const names = [...ingredients.map((x) => x.full), ...foodsInTitle(title, library)];
-  return new Set(names.map(mainNameOf)).size > 1 ? MAIN_INGREDIENTS : TITLE_ONLY;
+  return new Set(names.map(mainNameOf)).size > 1 ? MAIN_INGREDIENTS : BARE_BONES;
 }
 
 // Uses "L", the words of the title and then of each ingredient, which library.js has just worked out

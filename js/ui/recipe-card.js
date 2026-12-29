@@ -4,6 +4,7 @@ import { esc } from '../lib/text.js';
 import { joinFlags } from '../lib/flags.js';
 import { bookById, pageText } from '../lib/library.js';
 import { addTag, ownTags, removeTag, tidyTag } from '../lib/marks.js';
+import { BARE_BONES } from '../lib/quality.js';
 import { usedElsewhere } from '../lib/surprise.js';
 import { isKnownTag, tagGroups } from '../lib/tags.js';
 import { nameOf } from '../services/people.js';
@@ -42,13 +43,14 @@ export function openRecipe(r, another = false) {
   $('card-book').textContent = b.full;
   $('card-page').innerHTML = r.p ? `<small>page</small> ${esc(pageText(r))}` : '';
   $('card-body').innerHTML =
+    `<p><span class="level">${esc(r.level)}</span></p>` +
     (r.look.length
       ? `<p class="warning">${esc(joinFlags(r.look))}. Tap Edit to sort it.</p>`
       : '') +
     (about?.length ? `<p>${esc(about.join(', '))}</p>` : '') +
     (f
       ? `<h3>Ingredients</h3>${list('ul', f.ing)}<h3>Method</h3>${list('ol', f.steps)}${f.tip ? `<p>Tip: ${esc(f.tip)}</p>` : ''}${r.i.length ? `<h3>Use up the rest</h3><p class="soft small">Tap one to see what else uses it.</p>${useUp(r)}` : ''}`
-      : `<h3>What’s in it</h3>${r.i.length ? `<p class="soft small">Tap one to see what else uses it.</p>${useUp(r)}` : '<p>The index does not say.</p>'}<p class="soft small">From the index, so check the book for the rest.</p>`);
+      : `<h3>What’s in it</h3>${r.i.length ? `<p class="soft small">Tap one to see what else uses it.</p>${useUp(r)}` : '<p>The index does not say.</p>'}<p class="soft small">${r.level === BARE_BONES ? 'The index says very little, so check the book.' : 'From the index, so check the book for the rest.'}</p>`);
   drawMarks();
   drawHistory(r);
   offerPageScan(r);

@@ -233,6 +233,8 @@ test('Manage books shows how much we have, and lists the recipes at each level',
   await expect(app.page.locator('#chips')).toContainText('Full recipe');
   await expect(app.page.locator('#result-list .recipe-row')).toHaveCount(1);
   await expect(app.page.locator('#result-list')).toContainText('puddle cake');
+  await app.page.locator('#result-list .recipe-row').click();
+  await expect(app.page.locator('#card-body .level')).toHaveText('Full recipe');
 });
 
 test('a card says who added a recipe, and who completed it', async ({ app }) => {
@@ -251,6 +253,10 @@ test('a card says who added a recipe, and who completed it', async ({ app }) => 
   const [saved] = (await app.stored()).filter((r) => r.id === 'r1pond01');
   expect(saved.added.how).toBe('index');
   expect(saved.completed.how).toBe('typed');
+  // It goes up a level by itself
+  await app.search('feta');
+  await app.page.locator('#result-list .recipe-row').first().click();
+  await expect(app.page.locator('#card-body .level')).toHaveText('Full recipe');
 });
 
 test('taking the page off a recipe by mistake flags it', async ({ app }) => {

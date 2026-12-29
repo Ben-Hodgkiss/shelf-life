@@ -68,7 +68,7 @@ This is worked out by `js/lib/quality.js` and never stored.
 | --- | --- |
 | Full recipe | Ingredients with amounts, and a method |
 | Main ingredients | At least two foods named in the title and `i` |
-| Title only | One food or none |
+| Bare bones | One food or none |
 
 ## index page
 

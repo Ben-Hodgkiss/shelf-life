@@ -25,11 +25,11 @@ test('the level says how much we have of a recipe', () => {
     recipe('Kite soup', ['leek'], { full: { ...full, steps: [] } }),
   ).map((r) => r.level);
   assert.deepEqual(levels, [
-    'Title only',
+    'Bare bones',
     'Main ingredients',
     'Main ingredients',
     'Full recipe',
-    'Title only',
+    'Bare bones',
   ]);
 });
 

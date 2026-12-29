@@ -71,7 +71,7 @@ The [specification](specification/README.md) says what each collection holds and
 
 These are different things, and kept apart:
 
-- **How much we have** is one of three levels: title only, main ingredients or full recipe. Most books only give us an index, so having less is not a fault. See `js/lib/quality.js`.
+- **How much we have** is one of three levels: bare bones, main ingredients or full recipe. Most books only give us an index, so having less is not a fault. See `js/lib/quality.js`.
 - **Needs a look** is for something that is probably wrong, such as a missing page number or a word that could not be read. See `js/lib/flags.js`. Saying one is fine settles it until there is more wrong than there was.
 
 Neither level nor most reasons are stored. They are worked out each time, so they are always up to date.

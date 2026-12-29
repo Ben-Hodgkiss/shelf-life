@@ -68,7 +68,7 @@ Names say what things are. The exceptions are the short field names in the datab
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - "Surprise me" gives every recipe the same chance and repeats none until all have been seen. Without a search it leaves out sides, sauces, dips and drinks. It never shows one marked not for us.
 - "Photograph the page" on a recipe card fills in the edit form and never saves by itself, as amounts can be misread. It is only offered when the full recipe is not there yet. Photos of finished dishes are a separate idea, for later.
-- Three levels say how much we have of a recipe: title only, main ingredients or full recipe. Having less is not a fault, so it never counts as "Needs a look".
+- Three levels say how much we have of a recipe: bare bones (one ingredient or none), main ingredients or full recipe. Having less is not a fault, so it never counts as "Needs a look".
 - Checks for spelling slips and duplicates were tried on the real library and left out, as they found nothing worth fixing.
 - Diet tags only come from the title or the book, never from the ingredients.
 - Cheaper models for simple jobs, but no lower than Sonnet on low effort. Haiku missed too many tags. See the `models` table in `js/services/claude.js`.
