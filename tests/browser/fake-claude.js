@@ -1,5 +1,6 @@
 // Stands in for the parts of window.claude the app uses, so tests need no account and no real recipes.
 // The page sees window.fake: db (what is stored), answer (what Claude replies), saved (files downloaded).
+// The demo uses it too, and changes answer, save and model. See demo/start.js
 (() => {
   const seed = window.SEED || {};
   const db = {
@@ -14,6 +15,7 @@
   const watchers = [];
   let made = 0;
   const fake = (window.fake = { db, asked: [], saved: [], failNext: '', answer: () => ({}) });
+  fake.save = (file) => void fake.saved.push(file);
 
   const snapshot = (name) => ({
     docs: Object.entries(db[name]).map(([id, d]) => ({ id, data: () => structuredClone(d) })),
@@ -59,7 +61,7 @@
     fake.asked.push({ prompt, model: options.model, images: options.images?.length || 0 });
     const reply = await fake.answer(prompt, fake.asked.length, options);
     if (reply?.error) throw { code: reply.error };
-    return { text: JSON.stringify(reply), modelApplied: options.model };
+    return { text: JSON.stringify(reply), modelApplied: fake.model || options.model };
   };
   sample.limits = async () => ({ images: { maxCount: 8 } });
 
@@ -70,7 +72,7 @@
         db: { doc, collection },
         sample,
         user: { id: async () => 'me', profiles: async () => ({ her: { name: 'Robin Pond' } }) },
-        downloads: { save: async (file) => void fake.saved.push(file) },
+        downloads: { save: async (file) => fake.save(file) },
       })[name],
   };
 })();

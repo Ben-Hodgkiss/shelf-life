@@ -10,6 +10,19 @@ It runs as a Claude artifact: a single web page with a small database, both host
 
 The books and recipes in these pictures are made up.
 
+## Try it on your own computer
+
+You need [Node.js](https://nodejs.org) 22 or later. There is nothing else to install.
+
+```
+npm run demo
+```
+
+Then open <http://localhost:8765/demo.html>. It is the real app with a shelf of made-up books. It needs no Claude account, and nothing leaves your computer except a request to Google for the fonts.
+
+- Searching, tags, favourites, recipe cards and editing all work. Changes are lost when you reload the page.
+- Claude is not used. Scanning, tags for new recipes and meal ideas give ready-made replies, whatever picture you choose.
+
 ## Files
 
 | File | What it is |
@@ -22,9 +35,10 @@ The books and recipes in these pictures are made up.
 | `thumb.png` | Preview picture for the artifact |
 | `icon.png` | The logo as a phone icon. The app does not use it |
 | `tests/` | Automated tests, using made-up books and recipes |
+| `demo.html`, `demo/` | The demo: made-up books and recipes, and replies in place of Claude's |
 | `docs/` | The pictures in this file. `npm run screenshots` takes them again |
 
-Everything else in the top folder is settings for the checks. None of it goes to the live app.
+Everything else in the top folder is settings for the checks. None of it goes to the live app, and nor do the demo, tests or pictures.
 
 ## How the code is laid out
 
@@ -49,7 +63,7 @@ npx playwright install chromium webkit
 npm test
 ```
 
-That runs the linter, the formatter and all the tests. GitHub runs the same checks on every pull request. `npm run format` tidies the layout of the code, and `npm start` serves the page, but it cannot show recipes outside Claude.
+That runs the linter, the formatter and all the tests. GitHub runs the same checks on every pull request. `npm run format` tidies the layout of the code, and `npm run demo` opens the app with made-up recipes. The real ones only show inside Claude.
 
 ## How ingredients are matched
 

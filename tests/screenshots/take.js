@@ -4,7 +4,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import '../serve.js';
-import { pictureLibrary } from './recipes.js';
+import { demoLibrary } from '../../demo/library.js';
 
 const address = 'http://localhost:8765',
   at = (path) => fileURLToPath(new URL(path, import.meta.url));
@@ -32,10 +32,7 @@ const picture = async (name) => {
 await page.addInitScript(() => (Math.random = () => 0.5));
 await page.clock.setFixedTime(new Date('2027-05-12T12:00:00'));
 await page.route('**/*googleapis*/**', (r) => r.fulfill({ contentType: 'text/css', body: fonts }));
-await page.addInitScript(
-  (seed) => Object.assign(window, { SEED: seed, HOT: null }),
-  pictureLibrary(),
-);
+await page.addInitScript((seed) => Object.assign(window, { SEED: seed, HOT: null }), demoLibrary());
 await page.addInitScript({ path: at('../browser/fake-claude.js') });
 await page.goto(address);
 await page.locator('#home').waitFor();

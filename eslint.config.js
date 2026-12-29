@@ -41,7 +41,7 @@ export default [
   { files: ['js/lib/**/*.js'], rules: keepOut('ui', 'scan', 'services') },
   { files: ['js/services/**/*.js'], rules: keepOut('ui', 'scan') },
   {
-    files: ['tests/**/*.js', 'specification/**/*.js', '*.config.js'],
+    files: ['tests/**/*.js', 'demo/**/*.js', 'specification/**/*.js', '*.config.js'],
     languageOptions: { globals: { ...globals.node, ...globals.browser, fake: 'readonly' } },
   },
 ];
