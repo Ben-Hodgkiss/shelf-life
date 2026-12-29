@@ -28,7 +28,13 @@ export function offerPageScan(r) {
   release(shots);
   shots = [];
   recipe = r;
-  $('card-scan').hidden = !(r?.id && !r.full && state.db && state.sample && !$('ph').hidden);
+  $('card-scan').hidden = !(
+    r?.id &&
+    !r.full &&
+    state.db &&
+    state.sample &&
+    !$('scan-pictures').hidden
+  );
   say('');
   drawShots();
 }
@@ -39,7 +45,7 @@ const thumbnails = (list, remove) =>
   list
     .map(
       (s, i) =>
-        `<figure><button type="button" data-shot="${i}" aria-label="Enlarge photo ${i + 1}"><img src="${s.url}" alt=""></button>${remove ? `<button type="button" class="off" data-off="${i}" aria-label="Remove photo ${i + 1}">×</button>` : ''}${s.note && !/sharp/.test(s.note) ? `<figcaption>${esc(s.note)}</figcaption>` : ''}</figure>`,
+        `<figure><button type="button" data-shot="${i}" aria-label="Enlarge photo ${i + 1}"><img src="${s.url}" alt=""></button>${remove ? `<button type="button" class="take-off" data-off="${i}" aria-label="Remove photo ${i + 1}">×</button>` : ''}${s.note && !/sharp/.test(s.note) ? `<figcaption>${esc(s.note)}</figcaption>` : ''}</figure>`,
     )
     .join('');
 
@@ -133,7 +139,7 @@ $('scan-read').onclick = async () => {
     reading = null;
     const kept = shots;
     shots = []; // the edit form has them now
-    $('vd').close();
+    $('recipe-card').close();
     check(r, found, kept);
   } catch (e) {
     if (reading !== my) return;
@@ -168,13 +174,13 @@ function check(r, found, kept = []) {
   });
   $('edit-shots').innerHTML = thumbnails(kept);
   $('edit-shots').onclick = (e) => enlarge(e, kept);
-  $('dlg').addEventListener(
+  $('recipe-dialog').addEventListener(
     'close',
     () => {
       state.draft = null;
       $('edit-shots').innerHTML = '';
       release(kept);
-      backToCard(r.id, $('dlg').returnValue === 'saved');
+      backToCard(r.id, $('recipe-dialog').returnValue === 'saved');
     },
     { once: true },
   );
@@ -192,5 +198,5 @@ async function backToCard(id, saved) {
 export function resumeDraft() {
   const { id, found } = state.draft || {},
     r = state.recipes.find((x) => x.id === id);
-  if (r && !$('dlg').open) check(r, found);
+  if (r && !$('recipe-dialog').open) check(r, found);
 }

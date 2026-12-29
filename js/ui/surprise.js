@@ -8,9 +8,9 @@ const seen = new Set();
 function surprise() {
   const pool = surprisePool();
   openRecipe(pickOne(pool, seen), pool.length > 1);
-  $('vd').classList.remove('dealt');
-  void $('vd').offsetWidth; // starts the animation again
-  $('vd').classList.add('dealt');
+  $('recipe-card').classList.remove('dealt');
+  void $('recipe-card').offsetWidth; // starts the animation again
+  $('recipe-card').classList.add('dealt');
 }
 
 document.addEventListener('click', (e) => {

@@ -10,15 +10,15 @@ async function openVideo(blob) {
   v.setAttribute('muted', '');
   v.setAttribute('playsinline', '');
   v.preload = 'auto';
-  $('vh').hidden = false;
-  $('vh').replaceChildren(v);
+  $('video-holder').hidden = false;
+  $('video-holder').replaceChildren(v);
   const url = URL.createObjectURL(blob),
     shut = () => {
       v.pause();
       v.removeAttribute('src');
       v.load();
       v.remove();
-      $('vh').hidden = true;
+      $('video-holder').hidden = true;
       URL.revokeObjectURL(url);
     };
   try {
@@ -69,7 +69,7 @@ export async function filmPages(f, stopped, log, job = findPages, only) {
       err = e;
       stuck ||= /^stuck/.test(e?.message);
       log.push(how + ': ' + (e?.message || e));
-      $('st').textContent = 'Trying another way to open the video';
+      $('scan-status').textContent = 'Trying another way to open the video';
     } finally {
       o?.shut();
     }
@@ -114,7 +114,7 @@ async function findPages(v, how, stopped) {
       const m = measureFrame(v, t, prev);
       prev = m.g;
       S.push(m);
-      $('st').textContent = `Finding pages in the video: ${Math.round((t / dur) * 100)}%`;
+      $('scan-status').textContent = `Finding pages in the video: ${Math.round((t / dur) * 100)}%`;
     }
   else {
     v.currentTime = 0;
@@ -132,7 +132,8 @@ async function findPages(v, how, stopped) {
         last = t;
         idle = 0;
       } else if (++idle > 150) throw new Error('stopped playing at ' + t.toFixed(1) + 's');
-      $('st').textContent = `Playing the video to find pages: ${Math.round((t / dur) * 100)}%`;
+      $('scan-status').textContent =
+        `Playing the video to find pages: ${Math.round((t / dur) * 100)}%`;
       await pause(40);
     }
   }
@@ -189,7 +190,7 @@ export const secondLook = (A, B, want) => async (v, how, stopped) => {
     const m = measureFrame(v, t, null);
     m.like = Math.max(likeness(A.e, m.e, 320), likeness(B.e, m.e, 320));
     C.push(m);
-    $('st').textContent =
+    $('scan-status').textContent =
       `Looking again at the video for a missed page: ${Math.round(((t - t0) / (t1 - t0)) * 100)}%`;
     await pause(0);
   }

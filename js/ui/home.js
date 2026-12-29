@@ -39,7 +39,7 @@ export function drawHome() {
       ? `${count(recipes.length)} recipes in ${state.books.length} books`
       : 'Your shelf is empty. Tap Manage books to add your first book.';
   drawStamp();
-  $('q').placeholder = hintFor(new Date(), state.settings.birthdays?.list, turn);
+  $('ingredient-search').placeholder = hintFor(new Date(), state.settings.birthdays?.list, turn);
   const left = $('shelf').scrollLeft;
   if (state.loaded && state.books.length) dropped ||= Date.now();
   const falling = Date.now() - dropped < dropTime;
@@ -49,12 +49,12 @@ export function drawHome() {
         .map((b, i) => {
           // Redrawing part way through carries on from the same moment
           const drop = falling ? `animation-delay:${i * 45 - (Date.now() - dropped)}ms;` : '';
-          return `<button data-b="${esc(b.id)}" class="${b.light ? 'lt' : ''}${falling ? ' drop' : ''}" style="${drop}background:${esc(b.color)}" aria-label="${esc(b.full)}"><span>${esc(b.short)}</span></button>`;
+          return `<button data-book="${esc(b.id)}" class="${b.light ? 'pale' : ''}${falling ? ' drop' : ''}" style="${drop}background:${esc(b.color)}" aria-label="${esc(b.full)}"><span>${esc(b.short)}</span></button>`;
         })
         .join('');
   $('shelf').scrollLeft = left;
-  $('try').innerHTML = commonIngredients()
-    .map((x) => `<button data-q="${esc(x)}">${esc(x)}</button>`)
+  $('common-ingredients').innerHTML = commonIngredients()
+    .map((x) => `<button data-ingredient="${esc(x)}">${esc(x)}</button>`)
     .join('');
   $('quick').innerHTML = quickPicks
     .filter((c) => recipes.some((r) => suits(r, [c])))
@@ -71,19 +71,19 @@ export function drawHome() {
   $('fav-all').textContent = `See all ${favourites.length} favourites`;
 }
 
-$('find').onsubmit = (e) => {
+$('search-form').onsubmit = (e) => {
   e.preventDefault();
-  addIngredients($('q').value);
-  $('q').value = '';
-  $('q').blur();
+  addIngredients($('ingredient-search').value);
+  $('ingredient-search').value = '';
+  $('ingredient-search').blur();
 };
 
 $('home').addEventListener('click', (e) => {
-  const { b, q, pick } = e.target.closest('button')?.dataset || {};
-  if (q) addIngredients(q);
-  if (b) state.pickedBook = b;
+  const { book, ingredient, pick } = e.target.closest('button')?.dataset || {};
+  if (ingredient) addIngredients(ingredient);
+  if (book) state.pickedBook = book;
   if (pick) state.choices = [pick];
-  if (b || pick) show('results');
+  if (book || pick) show('results');
 });
 
 // Coming back to the app another day brings the date up to date

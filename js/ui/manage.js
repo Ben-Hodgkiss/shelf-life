@@ -31,7 +31,7 @@ const flagHelp = [
 ];
 
 const flagActions = (r) =>
-  `<div class="fx">${r.multi ? pageChoices(r.at, r.book, r.t, `data-pk="${esc(r.k)}"`) : `<span class="sm">${esc(flagHelp.find((h) => r.look.includes(h[0]))?.[1] || 'Check it against the book, then tap Fix to change it.')}</span><div class="c"><button data-e="${esc(r.k)}">Fix</button><button data-fine="${esc(r.k)}">It is fine as it is</button></div>`}</div>`;
+  `<div class="fix-options">${r.multi ? pageChoices(r.at, r.book, r.t, `data-settle="${esc(r.k)}"`) : `<span class="small">${esc(flagHelp.find((h) => r.look.includes(h[0]))?.[1] || 'Check it against the book, then tap Fix to change it.')}</span><div class="actions"><button data-edit="${esc(r.k)}">Fix</button><button data-fine="${esc(r.k)}">It is fine as it is</button></div>`}</div>`;
 
 function drawFixes() {
   const recipes = state.recipes.filter((r) => r.look.length),
@@ -48,13 +48,13 @@ function drawFixes() {
     : todo
         .map(
           (b) =>
-            `<div class="todo"><strong>${esc(b.full)}</strong><br>${esc(b.todo)}<div class="fx"><div class="c"><button data-go="${esc(b.id)}">See the book</button><button data-td="${esc(b.id)}">Done</button></div></div></div>`,
+            `<div class="todo"><strong>${esc(b.full)}</strong><br>${esc(b.todo)}<div class="fix-options"><div class="actions"><button data-see-book="${esc(b.id)}">See the book</button><button data-todo-done="${esc(b.id)}">Done</button></div></div></div>`,
         )
         .join('') +
       recipes
         .map(
           (r) =>
-            `<div class="todo"><strong>${esc(r.t)}</strong><br><span class="sm">${esc(bookById(r.book).full)}${r.p && !r.multi ? ', p.' + esc(r.p) : ''}</span><br><span class="nl">${esc(joinFlags(r.look))}</span>${flagActions(r)}</div>`,
+            `<div class="todo"><strong>${esc(r.t)}</strong><br><span class="small">${esc(bookById(r.book).full)}${r.p && !r.multi ? ', p.' + esc(r.p) : ''}</span><br><span class="highlight">${esc(joinFlags(r.look))}</span>${flagActions(r)}</div>`,
         )
         .join('');
 }
@@ -62,7 +62,7 @@ function drawFixes() {
 function bookRow(b, n) {
   const on = state.openBook === b.id,
     id = esc(b.id);
-  return `<div class="bk"><i style="background:${esc(b.color)}"></i><span><strong>${esc(b.full)}</strong><span class="soft sm">${n} ${n === 1 ? 'recipe' : 'recipes'}${b.done ? '' : ', not finished'}</span></span><button data-open="${id}" aria-expanded="${on}" aria-label="${on ? 'Close' : 'Open'} ${esc(b.full)}">${on ? 'Close' : 'Open'}</button>${on ? `<div class="c">${b.todo ? `<p><span class="nl">To do: ${esc(b.todo)}</span></p>` : ''}<button data-go="${id}">See its recipes</button><button data-sc="${id}">${isWholeRecipes(b) ? 'Scan more recipes' : 'Scan more pages'}</button><button data-ab="${id}">Type a recipe in</button><button data-eb="${id}">Edit book</button></div>` : ''}</div>`;
+  return `<div class="book-row"><i style="background:${esc(b.color)}"></i><span><strong>${esc(b.full)}</strong><span class="soft small">${n} ${n === 1 ? 'recipe' : 'recipes'}${b.done ? '' : ', not finished'}</span></span><button data-open="${id}" aria-expanded="${on}" aria-label="${on ? 'Close' : 'Open'} ${esc(b.full)}">${on ? 'Close' : 'Open'}</button>${on ? `<div class="actions">${b.todo ? `<p><span class="highlight">To do: ${esc(b.todo)}</span></p>` : ''}<button data-see-book="${id}">See its recipes</button><button data-scan-more="${id}">${isWholeRecipes(b) ? 'Scan more recipes' : 'Scan more pages'}</button><button data-type-recipe="${id}">Type a recipe in</button><button data-edit-book="${id}">Edit book</button></div>` : ''}</div>`;
 }
 
 function drawExtras() {
@@ -75,7 +75,7 @@ function drawExtras() {
   $('hidden-list').innerHTML = hidden
     .map(
       (r) =>
-        `<div class="bk"><i style="background:${esc(bookById(r.book).color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft sm">${esc(bookById(r.book).full)}</span></span><button data-back="${esc(r.id)}" aria-label="Bring back ${esc(r.t)}">Bring back</button></div>`,
+        `<div class="book-row"><i style="background:${esc(bookById(r.book).color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft small">${esc(bookById(r.book).full)}</span></span><button data-back="${esc(r.id)}" aria-label="Bring back ${esc(r.t)}">Bring back</button></div>`,
     )
     .join('');
 }
@@ -83,14 +83,14 @@ function drawExtras() {
 export function drawManage() {
   drawFixes();
   drawExtras();
-  $('add').hidden = !(
+  $('add-recipes').hidden = !(
     state.scanOpen ||
     state.busy ||
     state.tray.length ||
     state.review.length ||
     state.indexPages.length
   );
-  $('scan').setAttribute('aria-expanded', !$('add').hidden);
+  $('scan').setAttribute('aria-expanded', !$('add-recipes').hidden);
   const count = {};
   for (const r of state.recipes) count[r.book] = (count[r.book] || 0) + 1;
   const books = [...state.books].sort((a, b) => !!a.done - !!b.done || a.order - b.order),
@@ -101,27 +101,28 @@ export function drawManage() {
   $('all-books').hidden = books.length <= shortList;
   $('all-books').textContent = state.allBooks ? 'Show fewer' : `See all ${books.length} books`;
   const done = state.books.filter((b) => b.done).length;
-  $('pb').parentElement.hidden = done === state.books.length;
-  $('pb').style.width = (state.books.length ? (done / state.books.length) * 100 : 0) + '%';
-  $('pt').textContent =
+  $('books-progress').parentElement.hidden = done === state.books.length;
+  $('books-progress').style.width =
+    (state.books.length ? (done / state.books.length) * 100 : 0) + '%';
+  $('books-progress-text').textContent =
     `${done} of ${state.books.length} finished, ${state.recipes.length.toLocaleString('en-GB')} recipes.`;
   drawBookStatus();
 }
 
 export function openScan(book) {
   if (book && (state.busy || (state.review.length && state.reviewBook !== book))) {
-    $('st').textContent = state.busy
+    $('scan-status').textContent = state.busy
       ? 'Still reading. Wait for it to finish first.'
       : 'Save or discard the recipes below before starting another book.';
   } else if (book) {
     state.reopenedBook = book;
     drawBookOptions();
-    $('bk').value = book;
+    $('scan-book').value = book;
     setMode(isWholeRecipes(bookById(book)));
   }
   state.scanOpen = true;
   drawManage();
-  $('add').scrollIntoView();
+  $('add-recipes').scrollIntoView();
 }
 
 $('scan').onclick = () => openScan();
@@ -143,7 +144,13 @@ const seeBook = (id) => {
 };
 
 $('books').onclick = (e) => {
-  const { open, go, ab, sc, eb } = e.target.closest('button')?.dataset || {};
+  const {
+    open,
+    seeBook: see,
+    typeRecipe,
+    scanMore,
+    editBook,
+  } = e.target.closest('button')?.dataset || {};
   if (open) {
     state.openBook = state.openBook === open ? '' : open;
     drawManage();
@@ -151,28 +158,37 @@ $('books').onclick = (e) => {
       .querySelector(`[data-open="${CSS.escape(open)}"]`)
       ?.focus({ preventScroll: true });
   }
-  if (go) seeBook(go);
-  if (ab) openEditor(null, ab);
-  if (sc) openScan(sc);
-  if (eb && !state.busy) openBookDialog(bookById(eb));
+  if (see) seeBook(see);
+  if (typeRecipe) openEditor(null, typeRecipe);
+  if (scanMore) openScan(scanMore);
+  if (editBook && !state.busy) openBookDialog(bookById(editBook));
 };
 
 $('fixes').onclick = async (e) => {
-  const { e: edit, pk, pg, fine, td, go } = e.target.closest('button')?.dataset || {};
-  if (go) seeBook(go);
+  const {
+    edit,
+    settle,
+    page,
+    fine,
+    todoDone,
+    seeBook: see,
+  } = e.target.closest('button')?.dataset || {};
+  if (see) seeBook(see);
   if (edit) openEditor(state.recipes.find((r) => r.k === edit));
-  if (!(pk || fine || td) || !state.db) return;
+  if (!(settle || fine || todoDone) || !state.db) return;
   for (const x of $('fixes').querySelectorAll('button')) x.disabled = true;
   $('look-note').textContent = '';
   try {
-    const r = state.recipes.find((r) => r.k === (pk || fine));
-    if (td) await state.db.doc('books/' + td).update({ todo: '' });
+    const r = state.recipes.find((r) => r.k === (settle || fine));
+    if (todoDone) await state.db.doc('books/' + todoDone).update({ todo: '' });
     else if (r && fine) await settleFlag(r, { look: [] });
     else if (r) {
-      const a = r.at.find((x) => x.p === pg) || r.at[0];
+      const chosen = r.at.find((x) => x.p === page) || r.at[0];
       await settleFlag(
         r,
-        pg === 'both' ? { p: a.p, q: a.q, ps: r.at.map((x) => x.p) } : { p: a.p, q: a.q },
+        page === 'both'
+          ? { p: chosen.p, q: chosen.q, ps: r.at.map((x) => x.p) }
+          : { p: chosen.p, q: chosen.q },
       );
     }
   } catch (x) {

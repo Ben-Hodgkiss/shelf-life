@@ -11,24 +11,29 @@ import { $ } from './dom.js';
 import { draw } from './views.js';
 
 export function drawBookStatus() {
-  const b = bookById($('bk').value);
-  $('fin').textContent = b ? (b.done ? 'Mark as not finished' : 'Mark this book as finished') : '';
+  const b = bookById($('scan-book').value);
+  $('finish-book').textContent = b
+    ? b.done
+      ? 'Mark as not finished'
+      : 'Mark this book as finished'
+    : '';
   const m = b && !state.review.length ? missingPages(savedIndexPages(b.id)).miss : [];
-  $('gp').hidden = !m.length;
-  $('gp').textContent = m.length
+  $('missing-pages-note').hidden = !m.length;
+  $('missing-pages-note').textContent = m.length
     ? `Index ${m.length > 1 ? 'pages' : 'page'} ${pageSpan(m)} still missing. Add a photo any time.`
     : '';
 }
 
 export function drawBookOptions() {
-  const was = $('bk').value;
-  for (const id of ['bk', 'eb']) {
+  const was = $('scan-book').value;
+  for (const id of ['scan-book', 'recipe-book']) {
     const v = $(id).value,
       c = {};
     for (const r of state.recipes) c[r.book] = (c[r.book] || 0) + 1;
     const g = new Map();
     for (const b of state.books) {
-      if (id === 'bk' && b.done && b.id !== state.reopenedBook && b.id !== reviewBookId()) continue;
+      if (id === 'scan-book' && b.done && b.id !== state.reopenedBook && b.id !== reviewBookId())
+        continue;
       const k = seriesOf(b);
       g.has(k) ? g.get(k).push(b) : g.set(k, [b]);
     }
@@ -42,15 +47,15 @@ export function drawBookOptions() {
     $(id).innerHTML = [...g]
       .map(
         ([k, l]) =>
-          `<optgroup label="${esc(k)}">${l.map((b) => `<option value="${esc(b.id)}">${b.done ? '✓ ' : ''}${esc(b.full)}${id === 'bk' && c[b.id] ? ` (${c[b.id]})` : ''}</option>`).join('')}</optgroup>`,
+          `<optgroup label="${esc(k)}">${l.map((b) => `<option value="${esc(b.id)}">${b.done ? '✓ ' : ''}${esc(b.full)}${id === 'scan-book' && c[b.id] ? ` (${c[b.id]})` : ''}</option>`).join('')}</optgroup>`,
       )
       .join('');
     if (v && [...$(id).options].some((o) => o.value === v)) $(id).value = v;
   }
   const n = state.books.filter((b) => b.done).length,
-    none = !$('bk').options.length;
-  $('bk').hidden = $('xb').hidden = none;
-  $('bn').textContent =
+    none = !$('scan-book').options.length;
+  $('scan-book').hidden = $('scan-book-edit').hidden = none;
+  $('scan-book-note').textContent =
     none && state.books.length
       ? 'Every book is finished. To add more to one, open it under Your books.'
       : n
@@ -59,26 +64,26 @@ export function drawBookOptions() {
   if (
     !state.busy &&
     !state.review.length &&
-    bookById($('bk').value) &&
-    state.wholeRecipes !== isWholeRecipes(bookById($('bk').value)) &&
-    $('bk').value !== was
+    bookById($('scan-book').value) &&
+    state.wholeRecipes !== isWholeRecipes(bookById($('scan-book').value)) &&
+    $('scan-book').value !== was
   )
     setMode(!state.wholeRecipes);
 }
 
-$('bk').onchange = () => {
-  if ($('bk').value !== state.reopenedBook) {
+$('scan-book').onchange = () => {
+  if ($('scan-book').value !== state.reopenedBook) {
     state.reopenedBook = '';
-    const v = $('bk').value;
+    const v = $('scan-book').value;
     drawBookOptions();
-    $('bk').value = v;
+    $('scan-book').value = v;
   }
   drawBookStatus();
-  if (!state.busy) setMode(isWholeRecipes(bookById($('bk').value)));
+  if (!state.busy) setMode(isWholeRecipes(bookById($('scan-book').value)));
 };
 
-$('fin').onclick = async () => {
-  const b = bookById($('bk').value);
+$('finish-book').onclick = async () => {
+  const b = bookById($('scan-book').value);
   if (!b || !state.db) return;
   try {
     const was = b.done;
@@ -86,30 +91,30 @@ $('fin').onclick = async () => {
     state.reopenedBook = '';
     drawBookOptions();
     draw();
-    $('st').textContent = was
+    $('scan-status').textContent = was
       ? `${b.full} is back in the list.`
       : `${b.full} is finished. Open it under Your books to add or change anything.`;
   } catch (x) {
-    $('st').textContent = saveError(x);
+    $('scan-status').textContent = saveError(x);
   }
 };
 
 export const setMode = (w) => {
   state.wholeRecipes = w;
-  $('mi').setAttribute('aria-pressed', !w);
-  $('mw').setAttribute('aria-pressed', w);
-  $('hi').hidden = w;
-  $('hw').hidden = $('sd').hidden = !w;
+  $('mode-index').setAttribute('aria-pressed', !w);
+  $('mode-whole').setAttribute('aria-pressed', w);
+  $('help-index').hidden = w;
+  $('help-whole').hidden = $('sides').hidden = !w;
   drawTray();
 };
 
-$('mi').onclick = () => state.busy || setMode(false);
+$('mode-index').onclick = () => state.busy || setMode(false);
 
-$('mw').onclick = () => state.busy || setMode(true);
+$('mode-whole').onclick = () => state.busy || setMode(true);
 
-$('per').onchange = () => drawTray();
+$('sides-per-recipe').onchange = () => drawTray();
 
-export const picturesPerRecipe = () => (state.wholeRecipes ? +$('per').value : 1);
+export const picturesPerRecipe = () => (state.wholeRecipes ? +$('sides-per-recipe').value : 1);
 
 export function addPicture(blob, x) {
   const t = {
@@ -136,16 +141,16 @@ export function drawTray() {
   $('tray').innerHTML = state.tray
     .map(
       (t, i) =>
-        `<figure class="${t.bad ? 'bad' : ''}"><button class="pv" data-p="${t.id}" aria-label="Enlarge picture ${i + 1}"><img src="${t.url}" alt=""></button>${state.busy ? '' : `<button class="rm" data-t="${t.id}" aria-label="Remove picture ${i + 1}"><span>×</span></button>`}<figcaption>${state.wholeRecipes ? 'Recipe ' + (Math.floor(i / picturesPerRecipe()) + 1) + (picturesPerRecipe() > 1 ? (i % 2 ? ', back' : ', front') : '') : 'Picture ' + (i + 1)}${t.bad ? ', try again' : ''}${t.note ? `<br><b class="${t.note[0]}">${t.note}</b>` : ''}<br>Tap to enlarge</figcaption>${state.wholeRecipes && !state.busy ? `<div class="mv"><button data-l="${t.id}" aria-label="Move picture ${i + 1} earlier"${i ? '' : ' disabled'}>←</button><button data-n="${t.id}" aria-label="Add a photo after picture ${i + 1}">+</button><button data-r="${t.id}" aria-label="Move picture ${i + 1} later"${i < state.tray.length - 1 ? '' : ' disabled'}>→</button></div>` : ''}</figure>`,
+        `<figure class="${t.bad ? 'failed' : ''}"><button class="preview" data-p="${t.id}" aria-label="Enlarge picture ${i + 1}"><img src="${t.url}" alt=""></button>${state.busy ? '' : `<button class="remove" data-t="${t.id}" aria-label="Remove picture ${i + 1}"><span>×</span></button>`}<figcaption>${state.wholeRecipes ? 'Recipe ' + (Math.floor(i / picturesPerRecipe()) + 1) + (picturesPerRecipe() > 1 ? (i % 2 ? ', back' : ', front') : '') : 'Picture ' + (i + 1)}${t.bad ? ', try again' : ''}${t.note ? `<br><b class="${t.note[0]}">${t.note}</b>` : ''}<br>Tap to enlarge</figcaption>${state.wholeRecipes && !state.busy ? `<div class="move-buttons"><button data-l="${t.id}" aria-label="Move picture ${i + 1} earlier"${i ? '' : ' disabled'}>←</button><button data-n="${t.id}" aria-label="Add a photo after picture ${i + 1}">+</button><button data-r="${t.id}" aria-label="Move picture ${i + 1} later"${i < state.tray.length - 1 ? '' : ' disabled'}>→</button></div>` : ''}</figure>`,
     )
     .join('');
   const odd = state.wholeRecipes && state.tray.length % picturesPerRecipe();
-  $('tw').hidden = !odd;
-  $('tw').textContent = odd
+  $('odd-pictures-note').hidden = !odd;
+  $('odd-pictures-note').textContent = odd
     ? 'Odd number of pictures, so a side is missing or there is one too many. Check the pairs below.'
     : '';
-  $('read').hidden = !state.tray.length || state.busy;
-  $('read').textContent = state.wholeRecipes
+  $('read-pictures').hidden = !state.tray.length || state.busy;
+  $('read-pictures').textContent = state.wholeRecipes
     ? `Read ${n} ${n === 1 ? 'recipe' : 'recipes'}`
     : `Read ${n} ${n === 1 ? 'picture' : 'pictures'}`;
 }
@@ -169,7 +174,7 @@ $('tray').onclick = (e) => {
   if (state.busy) i;
   else if (n) {
     state.insertNext = i + 1;
-    $('files').click();
+    $('picture-files').click();
   } else if (l || r) {
     const j = i + (l ? -1 : 1);
     if (state.tray[j]) {
@@ -190,36 +195,36 @@ $('tray').onclick = (e) => {
 
 export const showPicture = (t, rm) => {
   if (!t) return;
-  $('pi').src = t.url;
-  $('pr').dataset.t = t.id;
-  $('pr').hidden = state.busy || !rm;
-  $('pd').showModal();
+  $('picture-enlarged').src = t.url;
+  $('picture-remove').dataset.t = t.id;
+  $('picture-remove').hidden = state.busy || !rm;
+  $('picture-dialog').showModal();
 };
 
-$('files').onclick = () => {
+$('picture-files').onclick = () => {
   state.insertAt = state.insertNext;
   state.insertNext = null;
 };
 
-$('pc').onclick = () => $('pd').close();
+$('picture-close').onclick = () => $('picture-dialog').close();
 
-$('pr').onclick = () => {
-  removePicture(+$('pr').dataset.t);
-  $('pd').close();
+$('picture-remove').onclick = () => {
+  removePicture(+$('picture-remove').dataset.t);
+  $('picture-dialog').close();
 };
 
 let failedVideos = [];
 
-$('retry').onclick = () => gatherFiles(failedVideos);
+$('retry-video').onclick = () => gatherFiles(failedVideos);
 
-$('files').onchange = () => gatherFiles([...$('files').files]);
+$('picture-files').onchange = () => gatherFiles([...$('picture-files').files]);
 
 async function gatherFiles(fs) {
   if (!fs.length || state.busy) return;
   state.busy = true;
   state.groupNo++;
   failedVideos = [];
-  $('retry').hidden = true;
+  $('retry-video').hidden = true;
   let halt = false,
     msg = '';
   state.reading = {
@@ -227,8 +232,8 @@ async function gatherFiles(fs) {
       halt = true;
     },
   };
-  $('stop').hidden = false;
-  $('files').disabled = true;
+  $('stop-reading').hidden = false;
+  $('picture-files').disabled = true;
   const before = state.tray.length;
   for (const f of fs) {
     if (halt) break;
@@ -242,7 +247,7 @@ async function gatherFiles(fs) {
       try {
         const log = [];
         filmPages.log = log;
-        $('st').textContent = 'Opening the video';
+        $('scan-status').textContent = 'Opening the video';
         if (!(await filmPages(f, () => halt, log)) && !halt)
           msg = 'No still pages found. Hold each page still for about two seconds, or add photos.';
         state.films.set(filmPages.id, f);
@@ -268,13 +273,13 @@ async function gatherFiles(fs) {
   }
   state.insertAt = null;
   state.busy = false;
-  $('stop').hidden = true;
-  $('files').disabled = false;
-  $('files').value = '';
+  $('stop-reading').hidden = true;
+  $('picture-files').disabled = false;
+  $('picture-files').value = '';
   drawTray();
-  $('retry').hidden = !failedVideos.length;
+  $('retry-video').hidden = !failedVideos.length;
   const n = state.tray.length - before;
-  $('st').textContent =
+  $('scan-status').textContent =
     msg ||
     (n
       ? `${n} ${n === 1 ? 'picture' : 'pictures'} ready. Tap each one to check nothing is cut off, then read them.`

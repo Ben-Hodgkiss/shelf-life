@@ -8,11 +8,11 @@ test('an edited recipe keeps its ID and tags, even with a new title and book', a
   await app.open();
   await app.search('feta');
   await edit(app, 'Lighthouse feta pie');
-  await app.page.fill('#et', 'Harbour feta pie');
-  await app.page.fill('#ep', '13');
-  await app.page.selectOption('#eb', 'attic');
-  await app.page.click('#es');
-  await expect(app.page.locator('#dlg')).toBeHidden();
+  await app.page.fill('#recipe-title', 'Harbour feta pie');
+  await app.page.fill('#recipe-page', '13');
+  await app.page.selectOption('#recipe-book', 'attic');
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-dialog')).toBeHidden();
   expect(await find(app, 'r1pond01')).toMatchObject([
     { t: 'Harbour feta pie', p: '13', book: 'attic', tags: ['Pie or pastry'] },
   ]);
@@ -23,16 +23,16 @@ test('a recipe cannot take the title of another one in the book', async ({ app }
   await app.open();
   await app.search('feta');
   await edit(app, 'Lighthouse feta pie');
-  await app.page.fill('#et', 'Tuesday lentil pots');
-  await app.page.click('#es');
-  await expect(app.page.locator('#em')).toContainText(
+  await app.page.fill('#recipe-title', 'Tuesday lentil pots');
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-error')).toContainText(
     'already has "Tuesday lentil pot" on page 20',
   );
   expect(await find(app, 'r1pond01')).toMatchObject([{ t: 'Lighthouse feta pie' }]);
   expect(await find(app, 'r1pond02')).toMatchObject([{ t: 'Tuesday lentil pot', tags: ['Stew'] }]);
-  await app.page.selectOption('#eb', 'attic');
-  await app.page.click('#es');
-  await expect(app.page.locator('#dlg')).toBeHidden();
+  await app.page.selectOption('#recipe-book', 'attic');
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-dialog')).toBeHidden();
   expect(await find(app, 'r1pond01')).toMatchObject([{ book: 'attic', tags: ['Pie or pastry'] }]);
   expect(await find(app, 'r1pond02')).toHaveLength(1);
 });
@@ -41,9 +41,9 @@ test('a title can still be changed between singular and plural', async ({ app })
   await app.open();
   await app.search('feta');
   await edit(app, 'Lighthouse feta pie');
-  await app.page.fill('#et', 'Lighthouse feta pies');
-  await app.page.click('#es');
-  await expect(app.page.locator('#dlg')).toBeHidden();
+  await app.page.fill('#recipe-title', 'Lighthouse feta pies');
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-dialog')).toBeHidden();
   expect(await find(app, 'r1pond01')).toMatchObject([{ t: 'Lighthouse feta pies' }]);
 });
 
@@ -51,10 +51,10 @@ test('if the save fails, nothing is lost', async ({ app }) => {
   await app.open();
   await app.search('feta');
   await edit(app, 'Lighthouse feta pie');
-  await app.page.fill('#ep', '13');
+  await app.page.fill('#recipe-page', '13');
   await app.page.evaluate(() => (fake.failNext = 'add'));
-  await app.page.click('#es');
-  await expect(app.page.locator('#em')).toContainText('did not save');
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-error')).toContainText('did not save');
   expect(await find(app, 'r1pond01')).toMatchObject([{ p: '12' }]);
 });
 
@@ -62,13 +62,13 @@ test('if the old copy cannot be removed, trying again tidies up', async ({ app }
   await app.open();
   await app.search('feta');
   await edit(app, 'Lighthouse feta pie');
-  await app.page.fill('#ep', '13');
+  await app.page.fill('#recipe-page', '13');
   await app.page.evaluate(() => (fake.failNext = 'update'));
-  await app.page.click('#es');
-  await expect(app.page.locator('#em')).toContainText('Tap Save again');
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-error')).toContainText('Tap Save again');
   expect(await find(app, 'r1pond01')).toHaveLength(2);
-  await app.page.click('#es');
-  await expect(app.page.locator('#dlg')).toBeHidden();
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-dialog')).toBeHidden();
   expect(await find(app, 'r1pond01')).toMatchObject([{ p: '13', tags: ['Pie or pastry'] }]);
 });
 
@@ -90,12 +90,12 @@ test('a typed recipe gets an ID, and typing one already there keeps the old one'
   await app.open();
   await app.manage();
   const add = async (title, page) => {
-    await app.page.click('#one');
-    await app.page.selectOption('#eb', 'attic');
-    await app.page.fill('#et', title);
-    await app.page.fill('#ep', page);
-    await app.page.click('#es');
-    await expect(app.page.locator('#dlg')).toBeHidden();
+    await app.page.click('#type-recipe');
+    await app.page.selectOption('#recipe-book', 'attic');
+    await app.page.fill('#recipe-title', title);
+    await app.page.fill('#recipe-page', page);
+    await app.page.click('#recipe-save');
+    await expect(app.page.locator('#recipe-dialog')).toBeHidden();
   };
   await add('Moonlit beans', '70');
   await add('Umbrella noodle', '8');
@@ -111,21 +111,21 @@ test('deleting needs a second tap', async ({ app }) => {
   await app.open();
   await app.search('feta');
   await edit(app, 'Lighthouse feta pie');
-  await app.page.click('#ed');
+  await app.page.click('#recipe-delete');
   expect(await find(app, 'r1pond01')).toHaveLength(1);
-  await app.page.click('#ed');
-  await expect(app.page.locator('#dlg')).toBeHidden();
+  await app.page.click('#recipe-delete');
+  await expect(app.page.locator('#recipe-dialog')).toBeHidden();
   expect(await find(app, 'r1pond01')).toHaveLength(0);
 });
 
 test('a new book can be added', async ({ app }) => {
   await app.open();
   await app.manage();
-  await app.page.click('#nb');
-  await app.page.fill('#b1', 'Dinners for Penguins');
-  await app.page.click('#bs');
+  await app.page.click('#new-book');
+  await app.page.fill('#book-title', 'Dinners for Penguins');
+  await app.page.click('#book-save');
   await expect(app.page.locator('#books')).toContainText('Dinners for Penguins');
-  await expect(app.page.locator('#st')).toContainText('Add its recipes here');
+  await expect(app.page.locator('#scan-status')).toContainText('Add its recipes here');
   await app.home();
   await expect(app.page.locator('#shelf')).toContainText('Dinners for Penguins');
   await expect(app.page.locator('#shelf button')).toHaveCount(5);
@@ -135,9 +135,9 @@ test('a flagged recipe can be fixed from the Needs a look list', async ({ app })
   await app.open();
   await app.manage();
   await app.page.click('#look-open');
-  await app.page.click('#fixes [data-e]');
-  await app.page.fill('#ei', 'leek, potato');
-  await app.page.click('#es');
+  await app.page.click('#fixes [data-edit]');
+  await app.page.fill('#recipe-main-ingredients', 'leek, potato');
+  await app.page.click('#recipe-save');
   await expect(app.page.locator('#look')).toBeHidden();
   expect(await find(app, 'r2attic2')).toMatchObject([{ i: ['leek', 'potato'], tags: ['Soup'] }]);
 });
@@ -150,8 +150,74 @@ test('a book opens to its actions, and a note on it needs a look', async ({ app 
   await expect(app.page.locator('#look-count')).toHaveText('Needs a look (2)');
   await app.page.click('[data-open="pond"]');
   await expect(app.page.locator('#books')).toContainText('To do: Scan the last page');
-  await app.page.click('#books [data-sc="pond"]');
-  await expect(app.page.locator('#bk')).toHaveValue('pond');
-  await app.page.click('#books [data-go="pond"]');
+  await app.page.click('#books [data-scan-more="pond"]');
+  await expect(app.page.locator('#scan-book')).toHaveValue('pond');
+  await app.page.click('#books [data-see-book="pond"]');
   expect(await app.titles()).toHaveLength(3);
+});
+
+test('the right page can be picked for a recipe listed on two', async ({ app }) => {
+  const seed = library();
+  seed.batches.b2.recipes.push({
+    ...seed.batches.b2.recipes[0],
+    id: 'r2attic3',
+    p: '88',
+    i: ['peanuts'],
+  });
+  await app.open(seed);
+  await app.manage();
+  await app.page.click('#look-open');
+  await app.page.click('#fixes [data-settle][data-page="88"]');
+  await expect(app.page.locator('#look-count')).toHaveText('Needs a look (1)');
+  await app.search('noodles');
+  await expect(app.page.locator('#result-list .page-number')).toHaveText('p.88');
+});
+
+test('a note on a book can be marked done, and a recipe typed into it', async ({ app }) => {
+  const seed = library();
+  seed.books.wobbly.todo = 'Add page 9';
+  await app.open(seed);
+  await app.manage();
+  await app.page.click('#look-open');
+  await app.page.click('#fixes [data-todo-done="wobbly"]');
+  await expect(app.page.locator('#look-count')).toHaveText('Needs a look (1)');
+  await app.page.click('[data-open="wobbly"]');
+  await app.page.click('[data-type-recipe="wobbly"]');
+  await expect(app.page.locator('#recipe-book')).toHaveValue('wobbly');
+});
+
+test('a book can be edited, given another colour, and removed', async ({ app }) => {
+  await app.open();
+  await app.manage();
+  const openForm = async () => {
+    if (!(await app.page.locator('[data-edit-book="attic"]').count()))
+      await app.page.click('[data-open="attic"]');
+    await app.page.click('[data-edit-book="attic"]');
+  };
+  await openForm();
+  await expect(app.page.locator('#book-title')).toHaveValue('Suppers from the Attic');
+  await app.page.fill('#book-spine-name', 'Loft');
+  await app.page.click('#book-colours [data-colour="#fbbd13"]');
+  await app.page.click('#book-save');
+  await expect(app.page.locator('#book-dialog')).toBeHidden();
+  expect(await app.page.evaluate(() => fake.db.books.attic)).toMatchObject({
+    short: 'Loft',
+    color: '#fbbd13',
+    light: true,
+    order: 1,
+  });
+  await openForm();
+  await app.page.click('#book-remove');
+  await expect(app.page.locator('#book-remove')).toHaveText('Tap again to remove it and 2 recipes');
+  await app.page.click('#book-remove');
+  await expect(app.page.locator('#books')).not.toContainText('Suppers from the Attic');
+  expect((await app.stored()).filter((r) => r.book === 'attic')).toEqual([]);
+});
+
+test('a common ingredient on the home page starts a search', async ({ app }) => {
+  await app.open();
+  const first = app.page.locator('#common-ingredients [data-ingredient]').first();
+  const name = await first.textContent();
+  await first.click();
+  await expect(app.page.locator('#chips button').first()).toHaveText(`${name} ×`);
 });

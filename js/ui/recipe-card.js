@@ -37,39 +37,41 @@ export function openRecipe(r, another = false) {
       `<${tag}>${(items || []).map((x) => `<li>${esc(x)}</li>`).join('')}</${tag}>`,
     about = f && [f.serves && 'Serves ' + f.serves, f.time, f.by && 'By ' + f.by].filter(Boolean);
   $('card-top').style.background = b.color;
-  $('card-top').className = b.light ? 'lt' : '';
+  $('card-top').className = b.light ? 'pale' : '';
   $('card-title').textContent = r.t;
   $('card-book').textContent = b.full;
   $('card-page').innerHTML = r.p ? `<small>page</small> ${esc(pageText(r))}` : '';
   $('card-body').innerHTML =
-    (r.look.length ? `<p class="nb">${esc(joinFlags(r.look))}. Tap Edit to sort it.</p>` : '') +
+    (r.look.length
+      ? `<p class="warning">${esc(joinFlags(r.look))}. Tap Edit to sort it.</p>`
+      : '') +
     (about?.length ? `<p>${esc(about.join(', '))}</p>` : '') +
     (f
-      ? `<h3>Ingredients</h3>${list('ul', f.ing)}<h3>Method</h3>${list('ol', f.steps)}${f.tip ? `<p>Tip: ${esc(f.tip)}</p>` : ''}${r.i.length ? `<h3>Use up the rest</h3><p class="soft sm">Tap one to see what else uses it.</p>${useUp(r)}` : ''}`
-      : `<h3>What’s in it</h3>${r.i.length ? `<p class="soft sm">Tap one to see what else uses it.</p>${useUp(r)}` : '<p>The index does not say.</p>'}<p class="soft sm">From the index, so check the book for the rest.</p>`);
+      ? `<h3>Ingredients</h3>${list('ul', f.ing)}<h3>Method</h3>${list('ol', f.steps)}${f.tip ? `<p>Tip: ${esc(f.tip)}</p>` : ''}${r.i.length ? `<h3>Use up the rest</h3><p class="soft small">Tap one to see what else uses it.</p>${useUp(r)}` : ''}`
+      : `<h3>What’s in it</h3>${r.i.length ? `<p class="soft small">Tap one to see what else uses it.</p>${useUp(r)}` : '<p>The index does not say.</p>'}<p class="soft small">From the index, so check the book for the rest.</p>`);
   drawMarks();
   offerPageScan(r);
   $('card-note').textContent = '';
   $('tag-new').value = '';
   $('card-another').hidden = !another;
-  if (!$('vd').open) $('vd').showModal();
-  $('vd').scrollTop = 0;
+  if (!$('recipe-card').open) $('recipe-card').showModal();
+  $('recipe-card').scrollTop = 0;
 }
 
-$('card-back').onclick = () => $('vd').close();
+$('card-back').onclick = () => $('recipe-card').close();
 
 $('card-body').onclick = (e) => {
   const use = e.target.closest('button')?.dataset.use;
   if (!use) return;
   clearSearch();
   state.chips = [use.toLowerCase()];
-  $('vd').close();
+  $('recipe-card').close();
   show('results');
   window.scrollTo(0, 0);
 };
 
 $('card-edit').onclick = () => {
-  $('vd').close();
+  $('recipe-card').close();
   openEditor(current());
 };
 
@@ -142,8 +144,8 @@ $('tag-form').onsubmit = (e) => {
 };
 
 // Whatever changed on the card shows in the list behind it
-$('vd').addEventListener('close', () => {
-  $('vd').classList.remove('dealt');
+$('recipe-card').addEventListener('close', () => {
+  $('recipe-card').classList.remove('dealt');
   offerPageScan(null);
   draw();
 });
