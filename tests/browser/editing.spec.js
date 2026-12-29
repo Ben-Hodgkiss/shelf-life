@@ -137,6 +137,7 @@ test('a flagged recipe can be fixed from the Needs a look list', async ({ app })
   await app.page.click('#look-open');
   await app.page.click('#fixes [data-edit]');
   await app.page.fill('#recipe-main-ingredients', 'leek, potato');
+  await app.page.fill('#recipe-page', '10');
   await app.page.click('#recipe-save');
   await expect(app.page.locator('#look')).toBeHidden();
   expect(await find(app, 'r2attic2')).toMatchObject([{ i: ['leek', 'potato'], tags: ['Soup'] }]);
@@ -220,4 +221,52 @@ test('a common ingredient on the home page starts a search', async ({ app }) => 
   const name = await first.textContent();
   await first.click();
   await expect(app.page.locator('#chips button').first()).toHaveText(`${name} ×`);
+});
+
+test('Manage books shows how much we have, and lists the recipes at each level', async ({
+  app,
+}) => {
+  await app.open();
+  await app.manage();
+  await expect(app.page.locator('[data-level="Full recipe"]')).toContainText('1 recipe');
+  await app.page.click('[data-level="Full recipe"]');
+  await expect(app.page.locator('#chips')).toContainText('Full recipe');
+  await expect(app.page.locator('#result-list .recipe-row')).toHaveCount(1);
+  await expect(app.page.locator('#result-list')).toContainText('puddle cake');
+  await app.page.locator('#result-list .recipe-row').click();
+  await expect(app.page.locator('#card-body .level')).toHaveText('Full recipe');
+});
+
+test('a card says who added a recipe, and who completed it', async ({ app }) => {
+  const seed = library();
+  seed.batches.b1.recipes[0].added = { how: 'index', by: '', at: Date.UTC(2026, 11, 24, 12) };
+  await app.open(seed);
+  await app.search('feta');
+  await app.page.locator('#result-list .recipe-row').first().click();
+  const history = app.page.locator('#card-history');
+  await expect(history).toHaveText('Scanned from the index on 24 December 2026.');
+  await app.page.click('#card-edit');
+  await app.page.fill('#recipe-ingredients', '1 lighthouse');
+  await app.page.fill('#recipe-method', 'Bake');
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-dialog')).toBeHidden();
+  const [saved] = (await app.stored()).filter((r) => r.id === 'r1pond01');
+  expect(saved.added.how).toBe('index');
+  expect(saved.completed.how).toBe('typed');
+  // It goes up a level by itself
+  await app.search('feta');
+  await app.page.locator('#result-list .recipe-row').first().click();
+  await expect(app.page.locator('#card-body .level')).toHaveText('Full recipe');
+});
+
+test('taking the page off a recipe by mistake flags it', async ({ app }) => {
+  await app.open();
+  await app.search('feta');
+  await app.page.locator('#result-list .recipe-row').first().click();
+  await app.page.click('#card-edit');
+  await app.page.fill('#recipe-page', '');
+  await app.page.click('#recipe-save');
+  await expect(app.page.locator('#recipe-dialog')).toBeHidden();
+  await app.manage();
+  await expect(app.page.locator('#look-count')).toHaveText('Needs a look (2)');
 });

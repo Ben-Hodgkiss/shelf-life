@@ -1,25 +1,28 @@
 // Changes to saved recipes. The new version is always written before the old one goes.
 import { state } from '../lib/state.js';
+import { countProblems, onlyFromScan } from '../lib/flags.js';
 import { identity } from '../lib/identity.js';
 import { buildRecipes, recipeKey } from '../lib/library.js';
 
-// Settle a flag on a saved recipe. As with an edit, the new version is written before the old one goes
-export async function settleFlag(r, o) {
-  const d = {
+// Settles a reason to look at a saved recipe. "change" is the page chosen, or nothing if it is fine as it is.
+// As with an edit, the new version is written before the old one goes
+export async function settleFlag(r, change) {
+  const recipe = {
     ...identity(r),
     t: r.t,
     p: r.p,
     q: r.q || '',
     i: r.i,
-    look: r.look.filter((x) => !/^Listed on pages/.test(x)),
-    ...o,
+    look: change ? onlyFromScan(r.look) : [],
+    accepted: change ? r.accepted : countProblems(r),
+    ...change,
   };
-  if (r.full) d.full = r.full;
-  if (r.ps && !d.ps) d.ps = r.ps;
-  const n = await state.db
+  if (r.full) recipe.full = r.full;
+  if (r.ps && !recipe.ps) recipe.ps = r.ps;
+  const { id } = await state.db
     .collection('batches')
-    .add({ book: r.book, recipes: [d], added: Date.now() });
-  await removeRecipe(r.k, n.id);
+    .add({ book: r.book, recipes: [recipe], added: Date.now() });
+  await removeRecipe(r.k, id);
 }
 
 export const saveError = (e) =>

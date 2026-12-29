@@ -95,7 +95,9 @@ test('words that could not be read, and the wrong page, are pointed out', async 
   await expect(app.page.locator('#recipe-ingredients')).toBeFocused();
   await app.page.click('#recipe-save');
   await expect(app.page.locator('#card-body')).toContainText('Some words could not be read');
-  expect((await saved(app))[0].look).toEqual(['Some words could not be read']);
+  const [recipe] = await saved(app);
+  expect(recipe.accepted.unread).toBeUndefined();
+  expect(recipe.completed.how).toBe('photo');
 });
 
 test('a photo with no recipe, or a failed read, keeps the photos to try again', async ({ app }) => {

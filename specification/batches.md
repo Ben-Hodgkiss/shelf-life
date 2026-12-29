@@ -33,7 +33,10 @@ Recipes, kept in the groups they were saved in: one document for each scan, and 
 | `ps` | list of text | no | Pages, where someone has said a recipe really is on more than one |
 | `i` | list of text | yes | Main ingredients, without amounts. This is what search uses |
 | `tags` | list of text | no | Chosen by Claude from the fixed list in `js/lib/tags.js`. Left out until they have been chosen. Empty if none fit |
-| `look` | list of text | no | Why it needs a look. Empty once someone has said it is fine. Left out, the app works it out |
+| `look` | list of text | no | Reasons it needs a look that only the scan could tell, such as a heading on a page not read yet. The app works out the rest for itself. On older copies it holds every reason |
+| `accepted` | map of number | no | What someone has said is fine, as how many there were: `page`, `ingredients` and `method` for one that is missing, `unread` for words marked `[?]`. More than that and it needs a look again. Left out on older copies |
+| `added` | history | no | Who first added it. Left out on copies from before this was kept |
+| `completed` | history | no | Who added the full recipe, where at first there was only the index |
 | `full` | full recipe | no | The whole recipe. Left out if we only have the index |
 
 ## full recipe
@@ -48,6 +51,24 @@ Recipes, kept in the groups they were saved in: one document for each scan, and 
 | `tip` | text or blank | no | Tips and notes |
 
 `[?]` in any of these is a word Claude could not read.
+
+## history
+
+| Field | Type | Needed | What it is |
+| --- | --- | --- | --- |
+| `how` | one of: index, card, photo, typed | yes | Scanned from an index, scanned as a whole recipe, photographed from its recipe card in the app, or typed in |
+| `by` | person or blank | yes | Who |
+| `at` | date | yes | When |
+
+## How much we have
+
+This is worked out by `js/lib/quality.js` and never stored.
+
+| Level | Means |
+| --- | --- |
+| Full recipe | Ingredients with amounts, and a method |
+| Main ingredients | At least two foods named in the title and `i` |
+| Bare bones | One food or none |
 
 ## index page
 

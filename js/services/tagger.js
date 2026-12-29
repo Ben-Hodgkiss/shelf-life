@@ -2,6 +2,7 @@
 import { state } from '../lib/state.js';
 import { identity } from '../lib/identity.js';
 import { bookById } from '../lib/library.js';
+import { checkTags } from '../lib/sure-tags.js';
 import { isKnownTag } from '../lib/tags.js';
 import { withTimeout } from '../lib/wait.js';
 import { askClaude } from './claude.js';
@@ -28,7 +29,7 @@ async function chooseTags(book, recipes) {
   recipes.forEach((recipe, i) => {
     const tags = reply?.[i + 1];
     if (Array.isArray(tags))
-      chosen.set(recipe.t, [...new Set(tags.filter(isKnownTag))].slice(0, 8));
+      chosen.set(recipe.t, checkTags(tags.filter(isKnownTag).slice(0, 8), recipe, book));
   });
   return chosen;
 }

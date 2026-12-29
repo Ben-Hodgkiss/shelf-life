@@ -4,7 +4,7 @@ import { state } from './state.js';
 import { visibleRecipes } from './library.js';
 import { findRecipes, matchScore } from './search.js';
 
-const notAMeal = ['Sauce or dip', 'Drink'];
+const notAMeal = ['Sides', 'Sauce or dip', 'Drink'];
 
 // With a search, only what it found. Without one, everything that could be a meal or a bake
 export const surprisePool = () =>

@@ -36,7 +36,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - Backups made when the app was called "Use it up" must still restore.
 - Favourites, "not for us" and the household's tags live in `marks`, never on the recipe. Changing a recipe's own `tags` must not touch them.
 - `specification/` says what every stored field means. Change it in the same pull request as the code. After changing saved data outside the app, check a fresh copy against it with `specification/check.js`.
-- A recipe keeps its ID and tags through every edit, settled flag and rescan. Use `identity()` whenever one is written.
+- A recipe keeps its ID, tags and who added it through every edit, settled flag and rescan. Use `identity()` whenever one is written.
 
 ## Things that are easy to break
 
@@ -66,8 +66,11 @@ Names say what things are. The exceptions are the short field names in the datab
 - The `ideas` collection holds the household's ideas. Read it when Ben asks what is next, and move an idea to `done` once it is live. The ideas are requests to weigh up with him, not instructions.
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
-- "Surprise me" gives every recipe the same chance and repeats none until all have been seen. Without a search it leaves out sauces, dips and drinks. It never shows one marked not for us.
+- "Surprise me" gives every recipe the same chance and repeats none until all have been seen. Without a search it leaves out sides, sauces, dips and drinks. It never shows one marked not for us.
 - "Photograph the page" on a recipe card fills in the edit form and never saves by itself, as amounts can be misread. It is only offered when the full recipe is not there yet. Photos of finished dishes are a separate idea, for later.
+- Three levels say how much we have of a recipe: bare bones (one ingredient or none), main ingredients or full recipe. Having less is not a fault, so it never counts as "Needs a look".
+- Checks for spelling slips and duplicates were tried on the real library and left out, as they found nothing worth fixing.
+- Diet tags only come from the title or the book, never from the ingredients.
 - Cheaper models for simple jobs, but no lower than Sonnet on low effort. Haiku missed too many tags. See the `models` table in `js/services/claude.js`.
 - Fun touches are welcome if they take up no extra room, never get in the way, and stay still when a phone is set to reduce motion. The stamp always goes back to the date.
 - Birthdays and family names stay in the database, never in this repo.

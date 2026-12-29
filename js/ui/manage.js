@@ -5,12 +5,15 @@ import {
   MISSING_HEADING,
   NEEDS_LOOK,
   NO_INGREDIENTS,
+  NO_METHOD,
   NO_PAGE,
   UNREADABLE,
   joinFlags,
 } from '../lib/flags.js';
-import { bookById, isWholeRecipes } from '../lib/library.js';
+import { bookById, isWholeRecipes, visibleRecipes } from '../lib/library.js';
 import { saveError, saveMark, settleFlag } from '../services/store.js';
+import { levels } from '../lib/quality.js';
+import { HOW_MUCH } from '../lib/tags.js';
 import { batchesWithoutTags, needsTags } from '../services/tagger.js';
 import { $ } from './dom.js';
 import { drawBookOptions, drawBookStatus, setMode } from './add.js';
@@ -26,6 +29,7 @@ const shortList = 8;
 const flagHelp = [
   [NO_INGREDIENTS, 'Tap Fix and add what is in it, or leave it if the title says enough.'],
   [NO_PAGE, 'Tap Fix and add the page.'],
+  [NO_METHOD, 'Tap Fix and add the method, or leave it if there is not one.'],
   [MISSING_HEADING, 'Check the recipe and tap Fix to add anything missing.'],
   [UNREADABLE, 'Tap Fix to fill in the words marked [?].'],
 ];
@@ -65,6 +69,18 @@ function bookRow(b, n) {
   return `<div class="book-row"><i style="background:${esc(b.color)}"></i><span><strong>${esc(b.full)}</strong><span class="soft small">${n} ${n === 1 ? 'recipe' : 'recipes'}${b.done ? '' : ', not finished'}</span></span><button data-open="${id}" aria-expanded="${on}" aria-label="${on ? 'Close' : 'Open'} ${esc(b.full)}">${on ? 'Close' : 'Open'}</button>${on ? `<div class="actions">${b.todo ? `<p><span class="highlight">To do: ${esc(b.todo)}</span></p>` : ''}<button data-see-book="${id}">See its recipes</button><button data-scan-more="${id}">${isWholeRecipes(b) ? 'Scan more recipes' : 'Scan more pages'}</button><button data-type-recipe="${id}">Type a recipe in</button><button data-edit-book="${id}">Edit book</button></div>` : ''}</div>`;
 }
 
+// How many recipes there are at each level, to tap for a list of them
+function drawLevels() {
+  const recipes = visibleRecipes();
+  $('how-much').hidden = !recipes.length;
+  $('levels').innerHTML = levels
+    .map((level) => {
+      const count = recipes.filter((r) => r.level === level).length;
+      return `<button data-level="${esc(level)}"${count ? '' : ' disabled'}><b>${esc(level)}</b><span>${count.toLocaleString('en-GB')} ${count === 1 ? 'recipe' : 'recipes'}</span></button>`;
+    })
+    .join('');
+}
+
 function drawExtras() {
   const bare = batchesWithoutTags().flatMap((b) => b.recipes.filter(needsTags)).length,
     hidden = state.recipes.filter((r) => r.hidden);
@@ -82,6 +98,7 @@ function drawExtras() {
 
 export function drawManage() {
   drawFixes();
+  drawLevels();
   drawExtras();
   $('add-recipes').hidden = !(
     state.scanOpen ||
@@ -143,6 +160,14 @@ const seeBook = (id) => {
   show('results');
 };
 
+$('levels').onclick = (e) => {
+  const { level } = e.target.closest('button')?.dataset || {};
+  if (!level) return;
+  clearSearch();
+  state.choices = [HOW_MUCH + ':' + level];
+  show('results');
+};
+
 $('books').onclick = (e) => {
   const {
     open,
@@ -181,7 +206,7 @@ $('fixes').onclick = async (e) => {
   try {
     const r = state.recipes.find((x) => x.k === (settle || fine));
     if (todoDone) await state.db.doc('books/' + todoDone).update({ todo: '' });
-    else if (r && fine) await settleFlag(r, { look: [] });
+    else if (r && fine) await settleFlag(r);
     else if (r) {
       const chosen = r.at.find((x) => x.p === page) || r.at[0];
       await settleFlag(

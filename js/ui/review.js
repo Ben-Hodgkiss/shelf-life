@@ -24,13 +24,19 @@ function longBox(field, recipe, index, label, rows, marked) {
   return `<textarea id="${boxId(field, index)}" data-field="${field}" data-index="${index}" rows="${rows}" aria-label="${label}"${marked && text.includes('[?]') ? ' class="in-doubt"' : ''}>${esc(text)}</textarea>`;
 }
 
+// The tip is only worth showing here if part of it could not be read
+const tipInDoubt = (full) => String(full.tip || '').includes('[?]');
+
 const doubtList = (recipe, index) => {
   const list = doubts(recipe);
   if (!list.length) return '<b class="sorted">Sorted</b>';
   return (
     list.map((doubt) => `<b>${esc(doubt.message)}</b>`).join('') +
     (recipe.full
-      ? unreadableWords(['ing', 'steps'].map((field) => [boxId(field, index), recipe.full[field]]))
+      ? unreadableWords([
+          ...['ing', 'steps'].map((field) => [boxId(field, index), recipe.full[field]]),
+          ...(tipInDoubt(recipe.full) ? [[boxId('tip', index), [recipe.full.tip]]] : []),
+        ])
       : '')
   );
 };
@@ -64,7 +70,10 @@ function checkCard({ recipe, index, places }) {
         ? label('ing', 'Ingredients in full') +
           longBox('ing', recipe, index, 'Full ingredients', 6, true) +
           label('steps', 'Method') +
-          longBox('steps', recipe, index, 'Method', 8, true)
+          longBox('steps', recipe, index, 'Method', 8, true) +
+          (tipInDoubt(full)
+            ? label('tip', 'Tips') + input('tip', recipe, index, full.tip, 'class="in-doubt"')
+            : '')
         : ''
     }
     <div class="buttons"><button data-accept="${index}">Looks right</button><button class="plain-button" data-remove="${index}">Remove this recipe</button></div></div>`;
@@ -128,6 +137,7 @@ $('review-recipes').oninput = (e) => {
   if (!recipe) return;
   recipe.edited = true;
   if (field === 'ing' || field === 'steps') recipe.full[field] = splitLines(typed);
+  else if (field === 'tip') recipe.full.tip = typed.trim();
   else recipe[field] = field === 'i' ? splitList(typed) : typed.trim();
   if (field === 'i') recipe.ingredientsTyped = true;
   survey();

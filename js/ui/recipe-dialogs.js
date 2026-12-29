@@ -1,8 +1,8 @@
 // Adding or editing one recipe.
 import { state } from '../lib/state.js';
 import { esc, splitLines, splitList } from '../lib/text.js';
-import { NO_INGREDIENTS, NO_PAGE, UNREADABLE, hasUnread, joinFlags } from '../lib/flags.js';
-import { identity } from '../lib/identity.js';
+import { countProblems, joinFlags, onlyFromScan } from '../lib/flags.js';
+import { completing, identity } from '../lib/identity.js';
 import { bookById, pageText, recipeKey } from '../lib/library.js';
 import { removeRecipe, saveError } from '../services/store.js';
 import { $ } from './dom.js';
@@ -75,6 +75,7 @@ const warnings = (recipe, flags, full, found) =>
       unreadableWords([
         ['recipe-ingredients', full.ing],
         ['recipe-method', full.steps],
+        ['recipe-tips', [full.tip]],
       ]),
   ]
     .filter(Boolean)
@@ -103,31 +104,22 @@ function readForm(editing) {
       time: typed('recipe-time'),
     };
   if (!recipe.i.length && ing.length) recipe.i = ing;
-  const flags = flagsLeft(recipe, editing);
-  if (flags) recipe.look = flags;
   if (editing?.ps && recipe.p === editing.p) recipe.ps = editing.ps;
-  return recipe;
+  return { ...recipe, ...settled(recipe, editing) };
 }
 
-// The reasons to look at it that this change has not settled. None at all leaves the app to work it out
-function flagsLeft(recipe, editing) {
-  const before = editing?.look || [],
-    settled = !editing || editing.clr || $('recipe-fine').checked,
-    unread = hasUnread(recipe.full || {});
-  if (!settled && !before.length) return null;
-  const samePage = recipe.p === editing?.p,
-    left = settled
-      ? []
-      : before.filter((flag) => {
-          if (flag === UNREADABLE) return unread;
-          if (flag === NO_PAGE) return !recipe.p;
-          if (flag === NO_INGREDIENTS) return !recipe.i.length;
-          if (/^Listed on pages/.test(flag)) return false;
-          return !/ (page|Page) |^Page /.test(' ' + flag) || samePage;
-        });
-  // Having been fine before does not cover words that could not be read just now
-  if (justRead && unread && !left.includes(UNREADABLE)) left.push(UNREADABLE);
-  return left;
+// What is still in doubt after this change, and what is fine
+function settled(recipe, editing) {
+  const accepted = countProblems(recipe);
+  // Having typed it, or said it is fine, does not cover words that could not be read just now
+  if (justRead) delete accepted.unread;
+  if (!editing || $('recipe-fine').checked) return { look: [], accepted };
+  const samePage = recipe.p === editing.p,
+    aboutPage = (reason) => / page |^page /i.test(reason);
+  return {
+    look: onlyFromScan(editing.look).filter((reason) => samePage || !aboutPage(reason)),
+    accepted: editing.accepted,
+  };
 }
 
 // Two recipes in a book cannot share a title, as they would be shown as one
@@ -155,7 +147,12 @@ $('recipe-form').onsubmit = async (e) => {
   $('recipe-save').disabled = true;
   try {
     const before = editing || state.recipes.find((r) => r.k === recipeKey(bookId, recipe.t)),
-      batch = { book: bookId, recipes: [{ ...identity(before), ...recipe }], added: Date.now() };
+      saved = {
+        ...identity(before, 'typed'),
+        ...completing(before, recipe, justRead ? 'photo' : 'typed'),
+        ...recipe,
+      },
+      batch = { book: bookId, recipes: [saved], added: Date.now() };
     // Write the new version before removing the old one, so a dropped connection can't lose it
     if (savedCopyId) await state.db.doc('batches/' + savedCopyId).set(batch);
     else savedCopyId = (await state.db.collection('batches').add(batch)).id;
