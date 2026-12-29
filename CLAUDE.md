@@ -23,7 +23,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 
 - If a change can be seen in the app, put screenshots of it in the pull request, with before and after where that helps. Leave them out for changes nobody can see.
 - Take them at 390px wide with made-up recipes, never from the live app.
-- Attach them to the description with `gh pr create --attach` or `gh pr edit --attach`, which needs `gh` 2.99 or later. GitHub stores them, so never commit them to the repo or a branch.
+- Claude's sessions cannot upload images to GitHub, by `gh --attach` or any other way (tried on 29 December 2026). An image that is already in the repo can be shown in a description by linking to it at its commit.
 - If a change alters a page shown in `README.md`, run `npm run screenshots` and include the new pictures in the same change.
 
 ### Updating the live app
