@@ -64,15 +64,7 @@ Add each new one to `tests/unit/foods.test.js`. One change can affect many searc
 
 Not here. Recipes live in the artifact's database and must never be committed, because most come from published books and recipe cards. That includes backups, scans, videos and test data made from real recipes. `.gitignore` blocks the usual ones.
 
-| Collection | Holds |
-| --- | --- |
-| `books` | One document per book: title, series, type, spine colour, a to-do note |
-| `batches` | Recipes, one document per scan or edit. Each recipe has an ID that never changes, and tags |
-| `marks` | What the household says about a recipe, by its ID: favourite, not for us, tags added or taken off. Saves who by as an ID, never a name |
-| `ideas` | What we would like the app to do: the idea, which list it is on, and who wants it |
-| `settings` | Odds and ends, such as birthdays for the stamp and the hint in the search box. Birthdays stay out of this repo |
-| `originals` | Copies of scans from before they were corrected by hand |
-| `scans` | A log of each scan: counts, page numbers and errors, never pictures |
+The [specification](specification/README.md) says what each collection holds and what every field means. `npm run check-data -- backup.json` checks a backup against it.
 
 ## Use of Claude
 

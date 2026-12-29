@@ -35,6 +35,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - Before changing saved recipes, copy the original document to the `originals` collection.
 - Backups made when the app was called "Use it up" must still restore.
 - Favourites, "not for us" and the household's tags live in `marks`, never on the recipe. Changing a recipe's own `tags` must not touch them.
+- `specification/` says what every stored field means. Change it in the same pull request as the code. After changing saved data outside the app, check a fresh copy against it with `specification/check.js`.
 - A recipe keeps its ID and tags through every edit, settled flag and rescan. Use `identity()` whenever one is written.
 
 ## Things that are easy to break

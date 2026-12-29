@@ -155,6 +155,7 @@ test('meal ideas only name recipes from the list', async ({ app }) => {
 });
 
 test('text in the database is never treated as markup', async ({ app }) => {
+  app.oddData = true;
   const seed = library();
   const bad = '<img src=x onerror="window.hacked=1">';
   seed.books.attic.full = seed.books.attic.short = seed.books.attic.todo = bad;

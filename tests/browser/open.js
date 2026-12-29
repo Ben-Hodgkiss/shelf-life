@@ -1,11 +1,12 @@
 import { expect, test as base } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
+import { checkData } from '../../specification/check.js';
 import { library } from './recipes.js';
 
 export { expect };
 export const fixture = (name) => fileURLToPath(new URL(`fixtures/${name}`, import.meta.url));
 
-// Opens the app with made-up books, and fails the test if the page throws an error
+// Opens the app with made-up books, and fails the test if the page throws an error or saves something odd
 export const test = base.extend({
   app: async ({ page }, use) => {
     const errors = [];
@@ -15,6 +16,9 @@ export const test = base.extend({
     const app = {
       page,
       errors,
+      // for a test that stores something wrong on purpose
+      oddData: false,
+      opened: false,
       async open(seed = library(), hot = null) {
         await page.addInitScript(
           ([s, h]) => Object.assign(window, { SEED: s, HOT: h }),
@@ -24,6 +28,7 @@ export const test = base.extend({
           path: fileURLToPath(new URL('fake-claude.js', import.meta.url)),
         });
         await page.goto('/');
+        app.opened = true;
         await expect(page.locator('#notice')).toBeHidden();
       },
       // Look for ingredients from the home page, starting afresh
@@ -73,5 +78,8 @@ export const test = base.extend({
     };
     await use(app);
     expect(errors).toEqual([]);
+    // Whatever the test did, all that is stored must match the specification
+    if (app.opened && !app.oddData)
+      expect(checkData(await page.evaluate(() => fake.db))).toEqual([]);
   },
 });
