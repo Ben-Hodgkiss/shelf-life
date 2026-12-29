@@ -19,11 +19,12 @@ Say in a sentence what the change does and how risky it is, so he can choose. Hi
 
 If a bug stops the app being used, the live app can be fixed first. Still ask how he wants the same fix to go into the repo.
 
-### Screenshots for review
+### Screenshots in pull requests
 
-- If a change can be seen in the app, send Ben screenshots of it in the chat with the link to the pull request, with before and after where that helps. Leave them out for changes nobody can see.
+- If a change can be seen in the app, put screenshots of it in the pull request, with before and after where that helps. Leave them out for changes nobody can see.
 - Take them at 390px wide with made-up recipes, never from the live app.
-- They cannot go in the pull request itself. Claude's sessions and GitHub Actions cannot upload images to GitHub, and the GitHub phone app does not show ones linked from a private repo. Both were checked on 29 December 2026.
+- Push them to the `screenshots` branch, in a folder named after the pull request's branch, and never to `main`. That branch shares no history with `main` and is never merged.
+- Link to each one in the description by its commit: `https://raw.githubusercontent.com/Ben-Hodgkiss/shelf-life/<commit>/<folder>/<name>.png`. These show in the GitHub phone app because the repo is public. Attaching images to a pull request does not work from Claude's sessions.
 - If a change alters a page shown in `README.md`, run `npm run screenshots` and include the new pictures in the same change.
 
 ### Updating the live app
