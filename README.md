@@ -4,6 +4,12 @@ A household recipe finder for a shelf of cookbooks. Type in what needs using up 
 
 It runs as a Claude artifact: a single web page with a small database, both hosted on claude.ai.
 
+| Find something to cook | See what uses it | Open a recipe | Look after the books |
+| --- | --- | --- | --- |
+| ![Home page, with a shelf of books, a box for what needs using up, and kinds of food to pick from](docs/home.png) | ![Five recipes that use feta, each with its book and page number](docs/results.png) | ![A recipe card, showing its page, main ingredients and tags](docs/recipe.png) | ![Manage books, with buttons to scan or type in recipes and a list of books](docs/manage.png) |
+
+The books and recipes in these pictures are made up.
+
 ## Files
 
 | File | What it is |
@@ -16,6 +22,7 @@ It runs as a Claude artifact: a single web page with a small database, both host
 | `thumb.png` | Preview picture for the artifact |
 | `icon.png` | The logo as a phone icon. The app does not use it |
 | `tests/` | Automated tests, using made-up books and recipes |
+| `docs/` | The pictures in this file. `npm run screenshots` takes them again |
 
 Everything else in the top folder is settings for the checks. None of it goes to the live app.
 
