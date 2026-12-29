@@ -19,7 +19,7 @@ function ideaRow(idea, open) {
   const n = likes(idea),
     mine = !!idea.likes?.[state.me],
     id = esc(idea.id);
-  return `<div class="idea"><div><strong>${esc(idea.text)}</strong><span class="soft sm" data-by="${esc(idea.by)}"></span></div><button data-like="${id}" aria-pressed="${mine}" aria-label="${mine ? 'Take your heart off' : 'Add your heart to'} ${esc(idea.text)}, ${n} so far">${heart.replace('role="img" aria-label="Favourite"', 'aria-hidden="true"')}${n || ''}</button><details data-id="${id}"${open ? ' open' : ''}><summary>Change</summary><div class="c"><select data-move="${id}" aria-label="Which list">${lists.map(([l, name]) => `<option value="${l}"${l === listOf(idea) ? ' selected' : ''}>${name}</option>`).join('')}</select><button data-remove="${id}">Remove</button></div></details></div>`;
+  return `<div class="idea"><div><strong>${esc(idea.text)}</strong><span class="soft small" data-by="${esc(idea.by)}"></span></div><button data-like="${id}" aria-pressed="${mine}" aria-label="${mine ? 'Take your heart off' : 'Add your heart to'} ${esc(idea.text)}, ${n} so far">${heart.replace('role="img" aria-label="Favourite"', 'aria-hidden="true"')}${n || ''}</button><details data-id="${id}"${open ? ' open' : ''}><summary>Change</summary><div class="actions"><select data-move="${id}" aria-label="Which list">${lists.map(([l, name]) => `<option value="${l}"${l === listOf(idea) ? ' selected' : ''}>${name}</option>`).join('')}</select><button data-remove="${id}">Remove</button></div></details></div>`;
 }
 
 export function drawIdeas() {

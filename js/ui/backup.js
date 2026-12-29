@@ -6,7 +6,7 @@ import { $ } from './dom.js';
 
 const withoutId = ({ id, ...d }) => d;
 
-$('dl').onclick = async () => {
+$('backup-download').onclick = async () => {
   if (!state.loaded) return;
   const n = new Date(),
     day = [n.getFullYear(), n.getMonth() + 1, n.getDate()]
@@ -30,10 +30,10 @@ $('dl').onclick = async () => {
         1,
       ),
     });
-    $('bo').textContent =
+    $('backup-status').textContent =
       `Backup made: ${state.books.length} books and ${state.recipes.length} recipes.`;
   } catch (e) {
-    $('bo').textContent =
+    $('backup-status').textContent =
       e.code === 'declined'
         ? 'Backup cancelled.'
         : e.code === 'host_unavailable'
@@ -42,21 +42,21 @@ $('dl').onclick = async () => {
   }
 };
 
-$('rs').onclick = () => $('rf').click();
+$('backup-restore').onclick = () => $('backup-file').click();
 
-$('rf').onchange = async () => {
-  const f = $('rf').files[0];
-  $('rf').value = '';
+$('backup-file').onchange = async () => {
+  const f = $('backup-file').files[0];
+  $('backup-file').value = '';
   if (!f || !state.loaded) return;
   let d;
   try {
     d = JSON.parse(await f.text());
     if (!['Shelf Life', 'Use it up'].includes(d.app) || !d.books || !d.batches) throw 0;
   } catch {
-    $('bo').textContent = 'That is not a backup from this page.';
+    $('backup-status').textContent = 'That is not a backup from this page.';
     return;
   }
-  $('rs').disabled = true;
+  $('backup-restore').disabled = true;
   let n = 0;
   const c = {
     books: new Set(state.books.map((b) => b.id)),
@@ -70,14 +70,14 @@ $('rf').onchange = async () => {
       for (const [i, v] of Object.entries(d[k] || {})) {
         if (c[k].has(i) || !/^[\w.~:@+-]+$/.test(i) || !v || typeof v !== 'object') continue;
         await state.db.doc(k + '/' + i).set(v);
-        $('bo').textContent = `Restoring: ${++n} added`;
+        $('backup-status').textContent = `Restoring: ${++n} added`;
         await pause(120);
       }
-    $('bo').textContent = n
+    $('backup-status').textContent = n
       ? 'Restored. Everything missing is back.'
       : 'Nothing was missing, so nothing changed.';
   } catch (x) {
-    $('bo').textContent = saveError(x);
+    $('backup-status').textContent = saveError(x);
   }
-  $('rs').disabled = false;
+  $('backup-restore').disabled = false;
 };

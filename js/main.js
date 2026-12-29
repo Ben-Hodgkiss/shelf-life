@@ -65,10 +65,10 @@ async function connect() {
   cl.use('sample').then(async (s) => {
     state.sample = s;
     const l = s && (await s.limits().catch(() => null));
-    $('ph').hidden = !l?.images;
+    $('scan-pictures').hidden = !l?.images;
     state.maxImages = l?.images?.maxCount || 1;
     if (!l?.images)
-      $('st').textContent =
+      $('scan-status').textContent =
         'Reading photos and video is not available here, but you can still type recipes in.';
     draw();
   });
@@ -77,11 +77,11 @@ async function connect() {
   }, 10000);
   cl.use('downloads').then((d) => {
     state.fileSaver = d;
-    $('dl').hidden = !d;
+    $('backup-download').hidden = !d;
   });
   findMe().catch(() => {});
   state.db = await cl.use('db');
-  $('bu').hidden = !state.db;
+  $('backup').hidden = !state.db;
   if (!state.db) {
     clearTimeout(t);
     notice('Sign in to Claude to see the recipes');
@@ -102,7 +102,7 @@ async function connect() {
       if (first && state.draft) resumeDraft();
       if (
         (state.review.length || state.indexPages.length) &&
-        !$('rows').contains(document.activeElement)
+        !$('review-recipes').contains(document.activeElement)
       )
         drawReview();
     },

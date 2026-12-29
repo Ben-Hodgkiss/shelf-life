@@ -36,17 +36,17 @@ test('on the results, Surprise me only picks from what was found', async ({ app 
   expect(seen.sort()).toEqual(found);
   await app.page.click('#card-back');
   await expect(app.page.locator('#chips button').first()).toHaveText('courgette ×');
-  await app.page.click('#res .r >> nth=0');
+  await app.page.click('#result-list .recipe-row >> nth=0');
   await expect(app.page.locator('#card-another')).toBeHidden();
 });
 
 test('tapping an ingredient finds what else uses it, starting a new search', async ({ app }) => {
   await app.open();
   await app.search('feta');
-  await app.page.click('#res .r');
+  await app.page.click('#result-list .recipe-row');
   await app.page.click('.use-up >> text=courgette');
-  await expect(app.page.locator('#vd')).toBeHidden();
-  await expect(app.page.locator('#q2')).toBeVisible();
+  await expect(app.page.locator('#recipe-card')).toBeHidden();
+  await expect(app.page.locator('#ingredient-search-more')).toBeVisible();
   await expect(app.page.locator('#chips button').first()).toHaveText('courgette ×');
   expect((await app.titles()).sort()).toEqual(['Lighthouse feta pie', 'Rocket-shaped courgettes']);
 });
@@ -59,8 +59,8 @@ test('an ingredient named with "and" is searched for whole, and full recipes hav
   seed.batches.b1.recipes[0].i = ['apple and sage jelly'];
   await app.open(seed);
   await app.search('egg');
-  await app.page.click('#res .r');
-  const card = app.page.locator('#vd');
+  await app.page.click('#result-list .recipe-row');
+  const card = app.page.locator('#recipe-card');
   await expect(card).toContainText('Use up the rest');
   await expect(card.locator('.use-up span')).toHaveText('egg');
   await card.locator('text=apple and sage jelly').click();

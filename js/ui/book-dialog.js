@@ -12,153 +12,153 @@ const colours =
     ' ',
   );
 
-let colour = colours[0];
+const themes =
+  'General, Air fryer, Slow cooker, Quick, One-pot, Vegetarian, Vegan, Budget, Slimming, Meal prep, Baking'.split(
+    ', ',
+  );
 
-let editingBook = null;
+let colour = colours[0],
+  editingBook = null;
 
-const isPale = (c) => {
-  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-  return r * 0.299 + g * 0.587 + b * 0.114 > 140;
+const say = (text) => ($('book-error').textContent = text);
+
+const isPale = (hex) => {
+  const [red, green, blue] = [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16));
+  return red * 0.299 + green * 0.587 + blue * 0.114 > 140;
 };
 
 const drawColours = () =>
-  ($('sw').innerHTML = [...new Set([...colours, colour])]
+  ($('book-colours').innerHTML = [...new Set([...colours, colour])]
     .map(
       (c) =>
-        `<button type="button" data-w="${esc(c)}" style="background:${esc(c)}" aria-pressed="${c === colour}" aria-label="Colour ${esc(c)}"></button>`,
+        `<button type="button" data-colour="${esc(c)}" style="background:${esc(c)}" aria-pressed="${c === colour}" aria-label="Colour ${esc(c)}"></button>`,
     )
     .join(''));
 
-export function openBookDialog(b) {
-  editingBook = b || null;
-  $('bh').textContent = b ? 'Edit book' : 'Add a new book';
-  $('b1').value = b ? b.full : '';
-  $('b2').value = b ? b.short : '';
-  $('b5').value = b ? seriesOf(b) : '';
-  $('b6').value = b?.todo || '';
-  $('sl').innerHTML = [...new Set(state.books.map(seriesOf).filter(Boolean))]
-    .map((x) => `<option value="${esc(x)}">`)
+export function openBookDialog(book) {
+  editingBook = book || null;
+  $('book-heading').textContent = book ? 'Edit book' : 'Add a new book';
+  $('book-title').value = book?.full || '';
+  $('book-spine-name').value = book?.short || '';
+  $('book-series').value = book ? seriesOf(book) : '';
+  $('book-todo').value = book?.todo || '';
+  $('series-ideas').innerHTML = [...new Set(state.books.map(seriesOf).filter(Boolean))]
+    .map((series) => `<option value="${esc(series)}">`)
     .join('');
-  const T = [
-    ...new Set([
-      'General',
-      'Air fryer',
-      'Slow cooker',
-      'Quick',
-      'One-pot',
-      'Vegetarian',
-      'Vegan',
-      'Budget',
-      'Slimming',
-      'Meal prep',
-      'Baking',
-      ...state.books.map((x) => x.theme),
-    ]),
-  ];
-  $('b3').innerHTML = T.map((t) => `<option>${esc(t)}</option>`).join('');
-  $('b3').value = b ? b.theme : 'General';
-  $('b4').value = b && isWholeRecipes(b) ? (isHandwritten(b) ? '2' : '1') : '';
-  colour = b ? b.color : colours[state.books.length % colours.length];
+  $('book-theme').innerHTML = [...new Set([...themes, ...state.books.map((b) => b.theme)])]
+    .map((theme) => `<option>${esc(theme)}</option>`)
+    .join('');
+  $('book-theme').value = book?.theme || 'General';
+  $('book-kind').value = !book || !isWholeRecipes(book) ? '' : isHandwritten(book) ? '2' : '1';
+  colour = book ? book.color : colours[state.books.length % colours.length];
   drawColours();
-  $('bm').textContent = '';
-  $('bx').hidden = !b;
-  $('bx').textContent = 'Remove book';
-  $('bd').showModal();
+  say('');
+  $('book-remove').hidden = !book;
+  $('book-remove').textContent = 'Remove book';
+  $('book-dialog').showModal();
 }
 
-$('sw').onclick = (e) => {
-  const c = e.target.dataset.w;
-  if (c) {
-    colour = c;
+$('book-colours').onclick = (e) => {
+  const picked = e.target.dataset.colour;
+  if (picked) {
+    colour = picked;
     drawColours();
   }
 };
 
-$('nb').onclick = () => state.busy || openBookDialog();
+$('new-book').onclick = () => state.busy || openBookDialog();
 
-$('xb').onclick = () => state.busy || openBookDialog(bookById($('bk').value));
+$('scan-book-edit').onclick = () => state.busy || openBookDialog(bookById($('scan-book').value));
 
-$('bc').onclick = () => $('bd').close();
+$('book-cancel').onclick = () => $('book-dialog').close();
 
-$('bf').onsubmit = async (e) => {
+const readForm = (full) => ({
+  full,
+  series: $('book-series').value.trim() || guessSeries(full),
+  short: $('book-spine-name').value.trim() || full.slice(0, 24),
+  theme: $('book-theme').value,
+  todo: $('book-todo').value.trim(),
+  whole: !!$('book-kind').value,
+  hand: $('book-kind').value !== '1',
+  color: colour,
+  light: isPale(colour),
+});
+
+// Saves it, puts it on the shelf without waiting for the database, and says its ID
+async function saveBook(details) {
+  if (editingBook) {
+    await state.db.doc('books/' + editingBook.id).update(details);
+    Object.assign(bookById(editingBook.id), details);
+    return editingBook.id;
+  }
+  const order = Math.max(-1, ...state.books.map((b) => b.order || 0)) + 1,
+    { id } = await state.db.collection('books').add({ ...details, order, done: false });
+  if (!bookById(id)) state.books.push({ ...details, id, order: 1e6, done: false });
+  return id;
+}
+
+// Points the scanning panel at the book, unless it is finished and out of the way
+function showInPanel(book) {
+  if (book.done) state.reopenedBook = state.reopenedBook === book.id ? book.id : '';
+  drawBookOptions();
+  const inPanel = !book.done || state.reopenedBook === book.id;
+  if (inPanel) {
+    $('scan-book').value = book.id;
+    setMode(book.whole);
+  }
+  drawBookStatus();
+  return inPanel;
+}
+
+$('book-form').onsubmit = async (e) => {
   e.preventDefault();
-  const full = $('b1').value.trim();
+  const full = $('book-title').value.trim();
   if (!full) return;
   if (!state.db) {
-    $('bm').textContent = 'Sign in to Claude to save.';
+    say('Sign in to Claude to save.');
     return;
   }
-  if (
-    state.books.some(
-      (b) => b !== editingBook && b.id !== editingBook?.id && phrase(b.full) === phrase(full),
-    )
-  ) {
-    $('bm').textContent = 'That book is already on your shelf.';
+  if (state.books.some((b) => b.id !== editingBook?.id && phrase(b.full) === phrase(full))) {
+    say('That book is already on your shelf.');
     return;
   }
-  const d = {
-    full,
-    series: $('b5').value.trim() || guessSeries(full),
-    short: $('b2').value.trim() || full.slice(0, 24),
-    theme: $('b3').value,
-    todo: $('b6').value.trim(),
-    whole: !!$('b4').value,
-    hand: $('b4').value !== '1',
-    color: colour,
-    light: isPale(colour),
-  };
-  $('bs').disabled = true;
+  $('book-save').disabled = true;
   try {
-    let i = editingBook?.id;
-    if (i) await state.db.doc('books/' + i).update(d);
-    else {
-      i = (
-        await state.db.collection('books').add({
-          ...d,
-          order: Math.max(-1, ...state.books.map((b) => b.order || 0)) + 1,
-          done: false,
-        })
-      ).id;
-    }
-    if (!bookById(i)) state.books.push({ ...d, id: i, order: 1e6, done: false });
-    else Object.assign(bookById(i), d);
-    if (bookById(i).done) state.reopenedBook = state.reopenedBook === i ? i : '';
-    drawBookOptions();
-    if (!bookById(i).done || state.reopenedBook === i) {
-      $('bk').value = i;
-      setMode(d.whole);
-    }
-    drawBookStatus();
-    $('st').textContent = editingBook
-      ? bookById(i).done && state.reopenedBook !== i
-        ? ''
-        : 'Book updated.'
-      : `${full} is on the shelf. Add its recipes here.`;
+    const id = await saveBook(readForm(full)),
+      inPanel = showInPanel(bookById(id));
+    $('scan-status').textContent = !editingBook
+      ? `${full} is on the shelf. Add its recipes here.`
+      : inPanel
+        ? 'Book updated.'
+        : '';
     if (!editingBook) state.scanOpen = true;
-    $('bd').close();
+    $('book-dialog').close();
     draw();
-    if (!editingBook) $('add').scrollIntoView();
-  } catch (x) {
-    $('bm').textContent = saveError(x);
+    if (!editingBook) $('add-recipes').scrollIntoView();
+  } catch (error) {
+    say(saveError(error));
   }
-  $('bs').disabled = false;
+  $('book-save').disabled = false;
 };
 
-$('bx').onclick = async () => {
-  const n = state.recipes.filter((r) => r.book === editingBook.id).length;
-  if ($('bx').textContent === 'Remove book') {
-    $('bx').textContent = n ? `Tap again to remove it and ${n} recipes` : 'Tap again to remove it';
+$('book-remove').onclick = async () => {
+  const { id } = editingBook,
+    n = state.recipes.filter((r) => r.book === id).length;
+  if ($('book-remove').textContent === 'Remove book') {
+    $('book-remove').textContent = n
+      ? `Tap again to remove it and ${n} recipes`
+      : 'Tap again to remove it';
     return;
   }
   try {
-    for (const b of state.batches.filter((b) => b.book === editingBook.id))
-      await state.db.doc('batches/' + b.id).delete();
-    await state.db.doc('books/' + editingBook.id).delete();
-    if (state.pickedBook === editingBook.id) state.pickedBook = '';
-    if (state.openBook === editingBook.id) state.openBook = '';
-    $('st').textContent = 'Book removed.';
-    $('bd').close();
-  } catch (x) {
-    $('bm').textContent = saveError(x);
+    for (const batch of state.batches.filter((b) => b.book === id))
+      await state.db.doc('batches/' + batch.id).delete();
+    await state.db.doc('books/' + id).delete();
+    if (state.pickedBook === id) state.pickedBook = '';
+    if (state.openBook === id) state.openBook = '';
+    $('scan-status').textContent = 'Book removed.';
+    $('book-dialog').close();
+  } catch (error) {
+    say(saveError(error));
   }
 };

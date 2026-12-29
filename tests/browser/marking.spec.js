@@ -3,7 +3,7 @@ import { library } from './recipes.js';
 
 const open = async (app, search, title) => {
   await app.search(search);
-  await app.page.click(`#res .r:has-text("${title}")`);
+  await app.page.click(`#result-list .recipe-row:has-text("${title}")`);
 };
 const marks = (app) => app.page.evaluate(() => fake.db.marks);
 
@@ -14,20 +14,20 @@ test('a favourite shows on the home page, the card and in results', async ({ app
   await app.page.click('#card-fav');
   await expect(app.page.locator('#card-who')).toHaveText('You added this to your favourites.');
   await app.page.click('#card-back');
-  await expect(app.page.locator('#res .r').first()).toContainText('Rocket-shaped');
-  await expect(app.page.locator('#res .heart')).toHaveCount(1);
+  await expect(app.page.locator('#result-list .recipe-row').first()).toContainText('Rocket-shaped');
+  await expect(app.page.locator('#result-list .heart')).toHaveCount(1);
   await app.home();
-  await expect(app.page.locator('#fav-list .r')).toHaveCount(1);
+  await expect(app.page.locator('#fav-list .recipe-row')).toHaveCount(1);
   expect((await marks(app)).r3wobbly.fav.by).toBe('me');
-  await app.page.click('#fav-list .r');
+  await app.page.click('#fav-list .recipe-row');
   await app.page.click('#card-fav');
   await app.page.click('#card-back');
-  await expect(app.page.locator('#fav-list .r')).toHaveCount(0);
+  await expect(app.page.locator('#fav-list .recipe-row')).toHaveCount(0);
 });
 
 test('the card says who else added a favourite', async ({ app }) => {
   await app.open({ ...library(), marks: { r3wobbly: { fav: { by: 'her', at: 1 } } } });
-  await app.page.click('#fav-list .r');
+  await app.page.click('#fav-list .recipe-row');
   await expect(app.page.locator('#card-who')).toHaveText('Robin added this to your favourites.');
 });
 
@@ -36,7 +36,7 @@ test('many favourites are cut short, with a way to see them all', async ({ app }
   const all = Object.values(seed.batches).flatMap((b) => b.recipes);
   seed.marks = Object.fromEntries(all.map((r, i) => [r.id, { fav: { by: 'me', at: i } }]));
   await app.open(seed);
-  await expect(app.page.locator('#fav-list .r')).toHaveCount(5);
+  await expect(app.page.locator('#fav-list .recipe-row')).toHaveCount(5);
   await app.page.click('text=See all 7 favourites');
   expect(await app.titles()).toHaveLength(7);
   await expect(app.page.locator('#chips button').first()).toHaveText('Favourites ×');
@@ -74,7 +74,7 @@ test('own tags can be added, chosen and taken off, and wrong ones removed', asyn
   await expect(app.page.locator('#groups h2').first()).toHaveText('Yours');
   await expect(app.page.locator('#groups [data-pick="Dish:Pie or pastry"]')).toHaveCount(0);
   await app.page.click('#groups [data-pick="Yours:Sunday tea"]');
-  await app.page.click('#show');
+  await app.page.click('#show-recipes');
   expect(await app.titles()).toEqual(['Lighthouse feta pie']);
   const [recipe] = (await app.stored()).filter((r) => r.id === 'r1pond01');
   expect(recipe.tags).toEqual(['Pie or pastry']);
@@ -83,12 +83,12 @@ test('own tags can be added, chosen and taken off, and wrong ones removed', asyn
 test('favourites and own tags survive an edit', async ({ app }) => {
   const mark = { fav: { by: 'me', at: 1 }, add: ['Sunday tea'] };
   await app.open({ ...library(), marks: { r1pond01: mark } });
-  await app.page.click('#fav-list .r');
+  await app.page.click('#fav-list .recipe-row');
   await app.page.click('#card-edit');
-  await app.page.fill('#et', 'Harbour feta pie');
-  await app.page.click('#es');
+  await app.page.fill('#recipe-title', 'Harbour feta pie');
+  await app.page.click('#recipe-save');
   await expect(app.page.locator('#fav-list')).toContainText('Harbour feta pie');
-  await app.page.click('#fav-list .r');
+  await app.page.click('#fav-list .recipe-row');
   await expect(app.page.locator('#tag-list')).toContainText('Sunday tea');
 });
 
@@ -110,5 +110,5 @@ test('a tag is never treated as markup', async ({ app }) => {
   await app.page.click('#card-back');
   await app.page.click('text=Filters');
   await expect(app.page.locator('#groups')).toContainText('<img');
-  expect(await app.page.locator('img:not(#pi)').count()).toBe(0);
+  expect(await app.page.locator('img:not(#picture-enlarged)').count()).toBe(0);
 });

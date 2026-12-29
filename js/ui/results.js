@@ -14,7 +14,7 @@ export const heart =
 export function recipeRow({ r, h = [], near = [], with: sides }) {
   const b = bookById(r.book),
     uses = h.filter((c) => !near.includes(c));
-  return `<button class="r" data-r="${esc(r.k)}"><i style="background:${esc(b.color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft sm">${esc(b.full)}</span>${uses.length ? `<span class="sm uses">Uses ${esc(uses.join(', '))}</span>` : ''}${near.length ? `<span class="soft sm">Close match for ${esc(near.join(', '))}</span>` : ''}${sides ? `<span class="soft sm">With ${esc(sides.join(', ').toLowerCase())}</span>` : ''}</span><span class="pg">${r.fav ? heart : ''}${r.p ? `<small>p.</small>${esc(pageText(r))}` : r.full ? '<small>Saved in full</small>' : '<small>No page</small>'}</span></button>`;
+  return `<button class="recipe-row" data-recipe="${esc(r.k)}"><i style="background:${esc(b.color)}"></i><span><strong>${esc(r.t)}</strong><span class="soft small">${esc(b.full)}</span>${uses.length ? `<span class="small uses">Uses ${esc(uses.join(', '))}</span>` : ''}${near.length ? `<span class="soft small">Close match for ${esc(near.join(', '))}</span>` : ''}${sides ? `<span class="soft small">With ${esc(sides.join(', ').toLowerCase())}</span>` : ''}</span><span class="page-number">${r.fav ? heart : ''}${r.p ? `<small>p.</small>${esc(pageText(r))}` : r.full ? '<small>Saved in full</small>' : '<small>No page</small>'}</span></button>`;
 }
 
 // "2 use leeks and feta", "9 use one of them", and apart from those, "4 use something close to leeks"
@@ -49,8 +49,8 @@ export function drawResults() {
   const chip = (attr, text, kind) =>
     `<button ${attr} class="${kind}" aria-label="Remove ${esc(text)}">${esc(text)} ×</button>`;
   $('chips').innerHTML =
-    state.chips.map((c, i) => chip(`data-c="${i}"`, c, '')).join('') +
-    state.choices.map((c, i) => chip(`data-t="${i}"`, tagOf(c), 'tag')).join('') +
+    state.chips.map((c, i) => chip(`data-chip="${i}"`, c, '')).join('') +
+    state.choices.map((c, i) => chip(`data-choice="${i}"`, tagOf(c), 'tag')).join('') +
     (state.pickedBook && bookById(state.pickedBook)
       ? chip('data-book', bookById(state.pickedBook).short, 'book')
       : '') +
@@ -61,14 +61,14 @@ export function drawResults() {
   if (all.length > 1)
     $('chips').innerHTML += '<button data-surprise class="more">Surprise me</button>';
   $('picks').hidden = !state.sample || !all.length || !(chips.length || state.choices.length);
-  $('more').hidden = all.length <= state.limit;
-  $('none').hidden = !!all.length;
-  $('head').textContent = !all.length
+  $('show-more').hidden = all.length <= state.limit;
+  $('no-results-hint').hidden = !!all.length;
+  $('results-heading').textContent = !all.length
     ? deadEnd()
     : chips.length
       ? ''
       : `${all.length.toLocaleString('en-GB')} ${all.length === 1 ? 'recipe' : 'recipes'}`;
-  $('head').hidden = !$('head').textContent;
+  $('results-heading').hidden = !$('results-heading').textContent;
   let last = '',
     html = '';
   const kind = (x) => x.h.length + (x.near.length ? ' close' : '');
@@ -80,7 +80,7 @@ export function drawResults() {
     }
     html += recipeRow(x);
   }
-  $('res').innerHTML = html;
+  $('result-list').innerHTML = html;
 }
 
 export function addIngredients(text) {
@@ -90,34 +90,34 @@ export function addIngredients(text) {
     .filter(Boolean))
     if (!state.chips.includes(c)) state.chips.push(c);
   state.limit = 40;
-  $('out').textContent = '';
+  $('meal-ideas').textContent = '';
   if (state.chips.length) show('results');
 }
 
-$('find2').onsubmit = (e) => {
+$('search-more-form').onsubmit = (e) => {
   e.preventDefault();
-  addIngredients($('q2').value);
-  $('q2').value = '';
+  addIngredients($('ingredient-search-more').value);
+  $('ingredient-search-more').value = '';
 };
 
 $('chips').onclick = (e) => {
-  const d = e.target.closest('button')?.dataset;
-  if (!d || d.view || 'surprise' in d) return;
-  if (d.c) state.chips.splice(+d.c, 1);
-  if (d.t) state.choices = state.choices.filter((_, i) => i !== +d.t);
-  if ('book' in d) state.pickedBook = '';
+  const tapped = e.target.closest('button')?.dataset;
+  if (!tapped || tapped.view || 'surprise' in tapped) return;
+  if (tapped.chip) state.chips.splice(+tapped.chip, 1);
+  if (tapped.choice) state.choices = state.choices.filter((_, i) => i !== +tapped.choice);
+  if ('book' in tapped) state.pickedBook = '';
   state.limit = 40;
-  $('out').textContent = '';
+  $('meal-ideas').textContent = '';
   if (searching()) draw();
   else show('home');
 };
 
-$('more').onclick = () => {
+$('show-more').onclick = () => {
   state.limit += 40;
   draw();
 };
 
 document.addEventListener('click', (e) => {
-  const k = e.target.closest('[data-r]')?.dataset.r;
-  if (k) openRecipe(state.recipes.find((r) => r.k === k));
+  const key = e.target.closest('[data-recipe]')?.dataset.recipe;
+  if (key) openRecipe(state.recipes.find((r) => r.k === key));
 });

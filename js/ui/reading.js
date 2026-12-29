@@ -29,12 +29,14 @@ export function releasePictures() {
   state.fineOpen = false;
 }
 
-$('read').onclick = async () => {
-  const b = bookById($('bk').value);
-  if (!b && state.tray.length) $('st').textContent = 'Choose a book first, or add a new one.';
+$('read-pictures').onclick = async () => {
+  const b = bookById($('scan-book').value);
+  if (!b && state.tray.length)
+    $('scan-status').textContent = 'Choose a book first, or add a new one.';
   if (!b || !state.sample || !state.tray.length || state.busy) return;
   if (state.review.length && state.reviewBook !== b.id) {
-    $('st').textContent = 'Save or discard the recipes below before starting another book.';
+    $('scan-status').textContent =
+      'Save or discard the recipes below before starting another book.';
     return;
   }
   state.reviewBook = b.id;
@@ -49,8 +51,8 @@ $('read').onclick = async () => {
     book: b.id,
     mode: W1 ? (isHandwritten(b) ? 'hand' : 'cards') : 'index',
   });
-  $('stop').hidden = false;
-  $('files').disabled = $('bk').disabled = $('per').disabled = true;
+  $('stop-reading').hidden = false;
+  $('picture-files').disabled = $('scan-book').disabled = $('sides-per-recipe').disabled = true;
   drawTray();
   drawReview();
   const total = jobs.length;
@@ -58,7 +60,7 @@ $('read').onclick = async () => {
     msg = '',
     halt = false;
   const say = () =>
-    ($('st').textContent =
+    ($('scan-status').textContent =
       `Read ${done} of ${total}. ${state.review.length} recipes found so far. Keep this page open, and you can check them once every picture is read.`);
   say();
   const addR = (r) => {
@@ -223,7 +225,7 @@ $('read').onclick = async () => {
       state.extraLooks += more.length;
       sec.sent += more.length;
       if (!more.length) continue;
-      $('st').textContent = 'Reading what the second look found';
+      $('scan-status').textContent = 'Reading what the second look found';
       await read(
         more.map((m) => [
           { id: ++state.lastPictureId, url: URL.createObjectURL(m.blob), k: a.k, fid: a.fid, ...m },
@@ -238,8 +240,8 @@ $('read').onclick = async () => {
   if (!W1) joinHeadings();
   for (const r of state.review) r.i = uniqueIngredients(r.i);
   state.busy = false;
-  $('stop').hidden = true;
-  $('files').disabled = $('bk').disabled = $('per').disabled = false;
+  $('stop-reading').hidden = true;
+  $('picture-files').disabled = $('scan-book').disabled = $('sides-per-recipe').disabled = false;
   drawReview();
   drawTray();
   const nd = needsChecking().o.length,
@@ -254,7 +256,7 @@ $('read').onclick = async () => {
     why,
   };
   saveScanLog();
-  $('st').textContent =
+  $('scan-status').textContent =
     (msg ? msg + ' ' : '') +
     (state.review.length
       ? `Found ${state.review.length} ${state.review.length === 1 ? 'recipe' : 'recipes'}${done ? ', read by ' + state.log.model : ''}. ${nd ? nd + ' to look at below, then save.' : 'Save them below.'}`
@@ -263,4 +265,4 @@ $('read').onclick = async () => {
         : 'No recipes found in those pictures.');
 };
 
-$('stop').onclick = () => state.reading?.abort();
+$('stop-reading').onclick = () => state.reading?.abort();

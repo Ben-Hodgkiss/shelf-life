@@ -34,7 +34,7 @@ export function unreadableWords(fs) {
         e = z < 0 ? v.length : z,
         x = Math.max(a, at - 45),
         y = Math.min(e, at + 45);
-      o += `<button type="button" class="sn" data-j="${id}" data-n="${n++}">${x > a ? '...' : ''}${esc(v.slice(x, at))}<mark>[?]</mark>${esc(v.slice(at + 3, y))}${y < e ? '...' : ''}</button>`;
+      o += `<button type="button" class="unread-word" data-j="${id}" data-n="${n++}">${x > a ? '...' : ''}${esc(v.slice(x, at))}<mark>[?]</mark>${esc(v.slice(at + 3, y))}${y < e ? '...' : ''}</button>`;
     }
   }
   return o;
@@ -61,7 +61,7 @@ export function jumpToWord(e) {
 }
 
 function drawIndexPages() {
-  const box = $('pgs');
+  const box = $('review-index-pages');
   box.hidden = !state.indexPages.length;
   if (!state.indexPages.length) return;
   const a = [...savedIndexPages(state.reviewBook), ...state.indexPages],
@@ -88,13 +88,13 @@ function drawIndexPages() {
     notes: notes.length,
     order: az ? az.how : 'numbers',
   };
-  box.innerHTML = `<p>${num.length ? `<b>Index ${num.length > 1 ? 'pages' : 'page'} ${pageSpan(num)} read.</b>${miss.length || un.length || jumps.length ? '' : ' None missing in between.'}` : `<b>${state.indexPages.length} index ${state.indexPages.length > 1 ? 'pictures' : 'picture'} read.</b> ${{ sorted: 'No page numbers on this index, so the pictures have been put in A to Z order.', fine: 'No page numbers on this index, but the pictures are in A to Z order.', hand: 'In the order you chose.', one: 'No page number on it.' }[az.how] || (az.how === 'film' ? 'There are no page numbers or A to Z order to go by, so the pictures are in the order you added them.' : 'No page numbers on this index.')}${notes.length || !['sorted', 'fine'].includes(az.how) ? '' : ' Nothing looks missing.'}`}</p>${az?.how === 'ask' ? '<p class="bad1">Is this the right order?</p><p>The alphabet does not settle it. Use the arrows to put the pages in book order, so ingredients that run over a page join up.</p>' : ''}${state.foundAgain.length ? `<p>Found ${pageSpan(state.foundAgain)} by looking at the video again.</p>` : ''}${miss.length && !state.busy ? `<p class="bad1">Missing ${miss.length > 1 ? 'pages' : 'page'} ${pageSpan(miss)}</p><p>Take a photo and add it here. Any order is fine, and you can save first and add it later.</p><button data-ph>Add a photo</button>` : ''}${notes.map((n) => `<p>${esc(n)}</p>`).join('')}${un.length ? `<p class="bad1">${un.length === 1 ? 'One picture has' : un.length + ' pictures have'} no page number. Type it in below if you know it.</p>` : ''}<details${un.length || az?.how === 'ask' || az?.how === 'hand' || box.querySelector('details')?.open ? ' open' : ''}><summary>${mv ? 'Page order' : 'Page numbers'}</summary><div class="pn">${cards.map((g, i) => `<div>${mv ? `<p class="sm"><b>${i + 1}.</b> ${esc(g.from && g.to ? g.from + ' to ' + g.to : 'Page ' + (i + 1))}${g.saved ? ' (saved earlier)' : ''}</p>` : ''}${thumbs([g.id])}${mv ? `<div class="mv"><button data-o="${esc(g.id)}" data-d="-1" aria-label="Move page ${i + 1} earlier"${i ? '' : ' disabled'}>←</button><button data-o="${esc(g.id)}" data-d="1" aria-label="Move page ${i + 1} later"${i < cards.length - 1 ? '' : ' disabled'}>→</button></div>` : ''}${g.saved ? '' : `<input data-pg="${g.id}" inputmode="text" aria-label="Page numbers of this picture" placeholder="${mv ? 'Page, if known' : '262-263'}" value="${esc(g.n.length ? pageSpan(g.n).replace(' and ', ', ') : '')}">`}</div>`).join('')}</div></details>`;
+  box.innerHTML = `<p>${num.length ? `<b>Index ${num.length > 1 ? 'pages' : 'page'} ${pageSpan(num)} read.</b>${miss.length || un.length || jumps.length ? '' : ' None missing in between.'}` : `<b>${state.indexPages.length} index ${state.indexPages.length > 1 ? 'pictures' : 'picture'} read.</b> ${{ sorted: 'No page numbers on this index, so the pictures have been put in A to Z order.', fine: 'No page numbers on this index, but the pictures are in A to Z order.', hand: 'In the order you chose.', one: 'No page number on it.' }[az.how] || (az.how === 'film' ? 'There are no page numbers or A to Z order to go by, so the pictures are in the order you added them.' : 'No page numbers on this index.')}${notes.length || !['sorted', 'fine'].includes(az.how) ? '' : ' Nothing looks missing.'}`}</p>${az?.how === 'ask' ? '<p class="problem">Is this the right order?</p><p>The alphabet does not settle it. Use the arrows to put the pages in book order, so ingredients that run over a page join up.</p>' : ''}${state.foundAgain.length ? `<p>Found ${pageSpan(state.foundAgain)} by looking at the video again.</p>` : ''}${miss.length && !state.busy ? `<p class="problem">Missing ${miss.length > 1 ? 'pages' : 'page'} ${pageSpan(miss)}</p><p>Take a photo and add it here. Any order is fine, and you can save first and add it later.</p><button data-ph>Add a photo</button>` : ''}${notes.map((n) => `<p>${esc(n)}</p>`).join('')}${un.length ? `<p class="problem">${un.length === 1 ? 'One picture has' : un.length + ' pictures have'} no page number. Type it in below if you know it.</p>` : ''}<details${un.length || az?.how === 'ask' || az?.how === 'hand' || box.querySelector('details')?.open ? ' open' : ''}><summary>${mv ? 'Page order' : 'Page numbers'}</summary><div class="page-cards">${cards.map((g, i) => `<div>${mv ? `<p class="small"><b>${i + 1}.</b> ${esc(g.from && g.to ? g.from + ' to ' + g.to : 'Page ' + (i + 1))}${g.saved ? ' (saved earlier)' : ''}</p>` : ''}${thumbs([g.id])}${mv ? `<div class="move-buttons"><button data-o="${esc(g.id)}" data-d="-1" aria-label="Move page ${i + 1} earlier"${i ? '' : ' disabled'}>←</button><button data-o="${esc(g.id)}" data-d="1" aria-label="Move page ${i + 1} later"${i < cards.length - 1 ? '' : ' disabled'}>→</button></div>` : ''}${g.saved ? '' : `<input data-pg="${g.id}" inputmode="text" aria-label="Page numbers of this picture" placeholder="${mv ? 'Page, if known' : '262-263'}" value="${esc(g.n.length ? pageSpan(g.n).replace(' and ', ', ') : '')}">`}</div>`).join('')}</div></details>`;
 }
 
-$('pgs').onclick = (e) => {
+$('review-index-pages').onclick = (e) => {
   if (e.target.closest('[data-ph]')) {
     state.insertNext = null;
-    $('files').click();
+    $('picture-files').click();
     return;
   }
   const o = e.target.closest('[data-o]');
@@ -107,14 +107,16 @@ $('pgs').onclick = (e) => {
       state.pageOrder = l;
       joinHeadings();
       drawReview();
-      $('pgs').querySelector(`[data-o="${o.dataset.o}"][data-d="${o.dataset.d}"]`)?.focus();
+      $('review-index-pages')
+        .querySelector(`[data-o="${o.dataset.o}"][data-d="${o.dataset.d}"]`)
+        ?.focus();
     }
     return;
   }
   peekPicture(e);
 };
 
-$('pgs').onchange = (e) => {
+$('review-index-pages').onchange = (e) => {
   const g = state.indexPages.find((x) => x.id === +e.target.dataset.pg);
   if (!g || state.busy) return;
   const m = e.target.value.match(/\d+/g)?.map(Number) || [];
@@ -128,7 +130,7 @@ $('pgs').onchange = (e) => {
 const thumbs = (ids) => {
   const l = (ids || []).filter((i) => state.pictures.has(i));
   return l.length
-    ? `<div class="th">${l.map((i) => `<button data-z="${i}" aria-label="Enlarge the picture"><img src="${state.pictures.get(i).url}" alt="The picture this came from"></button>`).join('')}</div>`
+    ? `<div class="thumbnails">${l.map((i) => `<button data-z="${i}" aria-label="Enlarge the picture"><img src="${state.pictures.get(i).url}" alt="The picture this came from"></button>`).join('')}</div>`
     : '';
 };
 
@@ -149,11 +151,11 @@ const doubtList = (r) => {
               ['s' + i, r.full.steps],
             ])
           : '')
-    : '<b class="okd">Sorted</b>';
+    : '<b class="sorted">Sorted</b>';
 };
 
 export function drawReview() {
-  $('rev').hidden = state.busy || (!state.review.length && !state.indexPages.length);
+  $('review').hidden = state.busy || (!state.review.length && !state.indexPages.length);
   if (state.busy) return;
   survey();
   drawIndexPages();
@@ -165,40 +167,40 @@ export function drawReview() {
   const dup = state.review.filter((r) =>
     findings.saved.has(recipeKey(state.reviewBook, r.t)),
   ).length;
-  $('rh').textContent =
+  $('review-heading').textContent =
     `${state.review.length} ${state.review.length === 1 ? 'recipe' : 'recipes'} from ${bookById(state.reviewBook)?.full || ''}`;
   const full = (r, i, l) =>
     r.full
-      ? `${l ? `<label for="g${i}">Ingredients in full</label>` : ''}<textarea id="g${i}" data-f="ing" data-i="${i}" rows="6" aria-label="Full ingredients"${l && /\[\?\]/.test(r.full.ing.join()) ? ' class="pr"' : ''}>${esc(r.full.ing.join('\n'))}</textarea>${l ? `<label for="s${i}">Method</label>` : ''}<textarea id="s${i}" data-f="steps" data-i="${i}" rows="8" aria-label="Method"${l && /\[\?\]/.test(r.full.steps.join()) ? ' class="pr"' : ''}>${esc(r.full.steps.join('\n'))}</textarea>`
+      ? `${l ? `<label for="g${i}">Ingredients in full</label>` : ''}<textarea id="g${i}" data-f="ing" data-i="${i}" rows="6" aria-label="Full ingredients"${l && /\[\?\]/.test(r.full.ing.join()) ? ' class="in-doubt"' : ''}>${esc(r.full.ing.join('\n'))}</textarea>${l ? `<label for="s${i}">Method</label>` : ''}<textarea id="s${i}" data-f="steps" data-i="${i}" rows="8" aria-label="Method"${l && /\[\?\]/.test(r.full.steps.join()) ? ' class="in-doubt"' : ''}>${esc(r.full.steps.join('\n'))}</textarea>`
       : '';
-  $('rows').innerHTML =
+  $('review-recipes').innerHTML =
     (dup
-      ? `<p style="margin-top:12px">${dup} of these ${dup === 1 ? 'is' : 'are'} already in the book and will be merged, not added twice.</p>`
+      ? `<p class="merge-note">${dup} of these ${dup === 1 ? 'is' : 'are'} already in the book and will be merged, not added twice.</p>`
       : '') +
     (nd.length
       ? `<h3>${nd.length} ${nd.length === 1 ? 'needs' : 'need'} a look</h3>` +
         nd
           .map(([r, i, at]) => {
             if (at.length)
-              return `<div class="card"><div class="ct">${thumbs([...new Set(at.flatMap((o) => o.rs).flatMap((x) => x.src || []))])}<div class="cd"><strong>${esc(r.t)}</strong><br>Listed on pages ${esc(pageSpan(at.map((o) => +o.p || o.p).sort((a, b) => a - b)))}</div></div><div>${pageChoices(at, state.reviewBook, r.t, `data-gr="${i}"`)}</div></div>`;
+              return `<div class="card"><div class="card-head">${thumbs([...new Set(at.flatMap((o) => o.rs).flatMap((x) => x.src || []))])}<div class="card-doubts"><strong>${esc(r.t)}</strong><br>Listed on pages ${esc(pageSpan(at.map((o) => +o.p || o.p).sort((a, b) => a - b)))}</div></div><div>${pageChoices(at, state.reviewBook, r.t, `data-group="${i}"`)}</div></div>`;
             const f = new Set(doubts(r).map((x) => x.f)),
-              c = (x) => (f.has(x) ? ' pr' : '');
-            return `<div class="card"><div class="ct">${thumbs(r.src)}<div class="cd" id="d${i}">${doubtList(r)}</div></div><label class="f1" for="t${i}">Recipe</label>${r.full ? '' : `<label class="f2" for="p${i}">Page</label>`}<input id="t${i}" class="${r.full ? '' : 'f1'}" data-f="t" data-i="${i}" value="${esc(r.t)}">${r.full ? '' : `<input id="p${i}" class="f2${c('p')}" data-f="p" data-i="${i}" value="${esc(r.p)}">`}<label for="i${i}">${r.full ? 'Ingredients to search by' : 'Ingredients'}</label><input id="i${i}" class="${c('i')}" data-f="i" data-i="${i}" value="${esc(r.i.join(', '))}">${full(r, i, true)}<div class="b"><button data-ok="${i}">Looks right</button><button class="pl" data-x="${i}">Remove this recipe</button></div></div>`;
+              c = (x) => (f.has(x) ? ' in-doubt' : '');
+            return `<div class="card"><div class="card-head">${thumbs(r.src)}<div class="card-doubts" id="d${i}">${doubtList(r)}</div></div><label class="title-field" for="t${i}">Recipe</label>${r.full ? '' : `<label class="page-field" for="p${i}">Page</label>`}<input id="t${i}" class="${r.full ? '' : 'title-field'}" data-f="t" data-i="${i}" value="${esc(r.t)}">${r.full ? '' : `<input id="p${i}" class="page-field${c('p')}" data-f="p" data-i="${i}" value="${esc(r.p)}">`}<label for="i${i}">${r.full ? 'Ingredients to search by' : 'Ingredients'}</label><input id="i${i}" class="${c('i')}" data-f="i" data-i="${i}" value="${esc(r.i.join(', '))}">${full(r, i, true)}<div class="buttons"><button data-ok="${i}">Looks right</button><button class="plain-button" data-x="${i}">Remove this recipe</button></div></div>`;
           })
           .join('')
       : '') +
     (ok.length
-      ? `<details id="fw"${state.fineOpen ? ' open' : ''}><summary>${nd.length ? ok.length + (ok.length === 1 ? ' looks' : ' look') + ' fine' : ok.length === 1 ? 'It looks fine' : 'All ' + ok.length + ' look fine'}</summary>${ok.map(([r, i]) => `<div class="row"><input id="t${i}" data-f="t" data-i="${i}" aria-label="Recipe" value="${esc(r.t)}"><input id="p${i}" data-f="p" data-i="${i}" aria-label="Page" value="${esc(r.p)}"><button data-x="${i}" aria-label="Remove ${esc(r.t)}">×</button><input id="i${i}" class="in" data-f="i" data-i="${i}" aria-label="Ingredients" placeholder="Ingredients" value="${esc(r.i.join(', '))}">${full(r, i)}</div>`).join('')}</details>`
+      ? `<details id="review-fine"${state.fineOpen ? ' open' : ''}><summary>${nd.length ? ok.length + (ok.length === 1 ? ' looks' : ' look') + ' fine' : ok.length === 1 ? 'It looks fine' : 'All ' + ok.length + ' look fine'}</summary>${ok.map(([r, i]) => `<div class="fine-row"><input id="t${i}" data-f="t" data-i="${i}" aria-label="Recipe" value="${esc(r.t)}"><input id="p${i}" data-f="p" data-i="${i}" aria-label="Page" value="${esc(r.p)}"><button data-x="${i}" aria-label="Remove ${esc(r.t)}">×</button><input id="i${i}" class="ingredients-field" data-f="i" data-i="${i}" aria-label="Ingredients" placeholder="Ingredients" value="${esc(r.i.join(', '))}">${full(r, i)}</div>`).join('')}</details>`
       : '');
-  $('save').hidden = !state.review.length;
-  $('save').textContent = nd.length
+  $('save-recipes').hidden = !state.review.length;
+  $('save-recipes').textContent = nd.length
     ? `Save all ${state.review.length}, keep ${nd.length} flagged`
     : 'Save these recipes';
-  if ($('fw')) $('fw').ontoggle = () => (state.fineOpen = $('fw').open);
+  if ($('review-fine')) $('review-fine').ontoggle = () => (state.fineOpen = $('review-fine').open);
   drawBookStatus();
 }
 
-$('rows').oninput = (e) => {
+$('review-recipes').oninput = (e) => {
   const d = e.target.dataset;
   const r = state.review[d.i];
   if (!r) return;
@@ -210,13 +212,13 @@ $('rows').oninput = (e) => {
   if (x) x.innerHTML = doubtList(r);
 };
 
-$('rows').onclick = (e) => {
+$('review-recipes').onclick = (e) => {
   if (jumpToWord(e) || peekPicture(e)) return;
-  const c = e.target.closest('[data-gr]');
+  const c = e.target.closest('[data-group]');
   if (c && !state.busy) {
-    settlePage(+c.dataset.gr, c.dataset.pg);
+    settlePage(+c.dataset.group, c.dataset.page);
     drawReview();
-    ($('rows').querySelector('.card button:not([data-z])') || $('save')).focus({
+    ($('review-recipes').querySelector('.card button:not([data-z])') || $('save-recipes')).focus({
       preventScroll: true,
     });
     return;
@@ -232,7 +234,9 @@ $('rows').onclick = (e) => {
     state.review[+ok].ok = true;
     scanLog().recipes.cleared = (state.log.recipes.cleared || 0) + 1;
     drawReview();
-    ($('rows').querySelector('.card input') || $('save')).focus({ preventScroll: true });
+    ($('review-recipes').querySelector('.card input') || $('save-recipes')).focus({
+      preventScroll: true,
+    });
   }
 };
 
@@ -245,33 +249,33 @@ const finishReview = (how) => {
   releasePictures();
 };
 
-$('bin').onclick = () => {
+$('discard-recipes').onclick = () => {
   if (state.busy) return;
   finishReview('discarded');
   state.review = [];
   state.reviewRefs = {};
   drawReview();
-  $('st').textContent = 'Discarded.';
+  $('scan-status').textContent = 'Discarded.';
 };
 
 // The recipes are already saved, so if this fails they just wait under Manage books for another go
 const tagInBackground = async (made) => {
-  const saved = $('st').textContent;
-  $('st').textContent = saved + ' Choosing tags for the new ones.';
+  const saved = $('scan-status').textContent;
+  $('scan-status').textContent = saved + ' Choosing tags for the new ones.';
   try {
     await tagBatches(made);
   } catch {}
-  if ($('st').textContent.startsWith(saved)) $('st').textContent = saved;
+  if ($('scan-status').textContent.startsWith(saved)) $('scan-status').textContent = saved;
 };
 
-$('save').onclick = async () => {
+$('save-recipes').onclick = async () => {
   if (!state.db) return;
   if (state.busy) {
-    $('st').textContent = 'Still reading. Save once it has finished.';
-    $('st').scrollIntoView({ block: 'center' });
+    $('scan-status').textContent = 'Still reading. Save once it has finished.';
+    $('scan-status').scrollIntoView({ block: 'center' });
     return;
   }
-  $('save').disabled = true;
+  $('save-recipes').disabled = true;
   state.review = state.review.filter((r) => r.t.trim());
   survey();
   const tot = state.review.length,
@@ -334,13 +338,13 @@ $('save').onclick = async () => {
     finishReview('saved');
     state.review = [];
     drawReview();
-    $('st').textContent =
+    $('scan-status').textContent =
       `Saved ${tot} ${tot === 1 ? 'recipe' : 'recipes'}. ${nd ? `${nd} still flagged, under "${NEEDS_LOOK}" at the top of this page.` : 'Ready to search.'}`;
     if (state.sample) tagInBackground(made);
   } catch (x) {
-    $('st').textContent = saveError(x);
+    $('scan-status').textContent = saveError(x);
     drawReview();
   }
-  $('save').disabled = false;
-  $('st').scrollIntoView({ block: 'center' });
+  $('save-recipes').disabled = false;
+  $('scan-status').scrollIntoView({ block: 'center' });
 };

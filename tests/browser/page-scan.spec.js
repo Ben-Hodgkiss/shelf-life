@@ -15,7 +15,7 @@ const pie = {
 
 const openCard = async (app) => {
   await app.search('feta');
-  await app.page.click('#res .r:has-text("Lighthouse feta pie")');
+  await app.page.click('#result-list .recipe-row:has-text("Lighthouse feta pie")');
 };
 const photograph = async (app, reply, files = ['page-1.png']) => {
   await app.page.evaluate((x) => (fake.answer = () => x), reply);
@@ -35,18 +35,20 @@ test('a page is read, checked and saved, and the card then shows the full recipe
   await openCard(app);
   const { page } = app;
   await photograph(app, pie, ['page-1.png', 'page-2.png']);
-  await expect(page.locator('#eh')).toHaveText('Check the recipe');
-  await expect(page.locator('#ef5')).toHaveValue('4');
-  await expect(page.locator('#ei')).toHaveValue('feta, courgette, filo pastry');
+  await expect(page.locator('#recipe-heading')).toHaveText('Check the recipe');
+  await expect(page.locator('#recipe-serves')).toHaveValue('4');
+  await expect(page.locator('#recipe-main-ingredients')).toHaveValue(
+    'feta, courgette, filo pastry',
+  );
   await expect(page.locator('#edit-shots img')).toHaveCount(2);
   expect(await saved(app)).toMatchObject([{ t: 'Lighthouse feta pie' }]);
   expect((await saved(app))[0].full).toBeUndefined();
   await page.click('#edit-shots button >> nth=0');
-  await expect(page.locator('#pd')).toBeVisible();
-  await page.click('#pc');
-  await page.fill('#ef1', '250g feta\n2 courgettes');
-  await page.click('#es');
-  await expect(page.locator('#vd')).toBeVisible();
+  await expect(page.locator('#picture-dialog')).toBeVisible();
+  await page.click('#picture-close');
+  await page.fill('#recipe-ingredients', '250g feta\n2 courgettes');
+  await page.click('#recipe-save');
+  await expect(page.locator('#recipe-card')).toBeVisible();
   await expect(page.locator('#card-body')).toContainText('250g feta');
   await expect(page.locator('#card-body')).toContainText('Serves 4, 50 minutes');
   await expect(page.locator('#card-scan')).toBeHidden();
@@ -70,7 +72,7 @@ test('cancelling saves nothing and goes back to the card', async ({ app }) => {
   await app.open();
   await openCard(app);
   await photograph(app, pie);
-  await app.page.click('#ec');
+  await app.page.click('#recipe-cancel');
   await expect(app.page.locator('#card-title')).toHaveText('Lighthouse feta pie');
   await expect(app.page.locator('#card-scan')).toBeVisible();
   expect((await saved(app))[0].full).toBeUndefined();
@@ -86,12 +88,12 @@ test('words that could not be read, and the wrong page, are pointed out', async 
     ingredients: ['[?]g feta'],
     check: 'The end of the method is cut off.',
   });
-  const note = app.page.locator('#en');
+  const note = app.page.locator('#recipe-warning');
   await expect(note).toContainText('The page says "Harbour stew"');
   await expect(note).toContainText('The end of the method is cut off.');
-  await note.locator('.sn').click();
-  await expect(app.page.locator('#ef1')).toBeFocused();
-  await app.page.click('#es');
+  await note.locator('.unread-word').click();
+  await expect(app.page.locator('#recipe-ingredients')).toBeFocused();
+  await app.page.click('#recipe-save');
   await expect(app.page.locator('#card-body')).toContainText('Some words could not be read');
   expect((await saved(app))[0].look).toEqual(['Some words could not be read']);
 });
@@ -135,8 +137,8 @@ test('a recipe read but not saved comes back after a reload', async ({ app }) =>
     },
   };
   await app.open(library(), { draft });
-  await expect(app.page.locator('#ef1')).toHaveValue('200g feta');
-  await app.page.click('#es');
+  await expect(app.page.locator('#recipe-ingredients')).toHaveValue('200g feta');
+  await app.page.click('#recipe-save');
   await expect(app.page.locator('#card-body')).toContainText('200g feta');
   expect(await app.page.evaluate(() => fake.unsaved().draft)).toBeNull();
 });
@@ -144,7 +146,7 @@ test('a recipe read but not saved comes back after a reload', async ({ app }) =>
 test('recipes already in full are not offered a scan', async ({ app }) => {
   await app.open();
   await app.search('egg');
-  await app.page.click('#res .r');
+  await app.page.click('#result-list .recipe-row');
   await expect(app.page.locator('#card-body')).toContainText('3 eggs');
   await expect(app.page.locator('#card-scan')).toBeHidden();
 });

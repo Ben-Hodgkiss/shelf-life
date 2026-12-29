@@ -8,150 +8,186 @@ import { removeRecipe, saveError } from '../services/store.js';
 import { $ } from './dom.js';
 import { jumpToWord, unreadableWords } from './review.js';
 
-// "found" is what was just read from a photo of the recipe's page, to check before saving
-export function openEditor(r, book, found) {
-  state.editing = r || null;
-  justRead = !!found;
-  const full = found?.full || r?.full;
+let justRead = false,
+  // the edited copy, so trying again reuses it
   savedCopyId = null;
-  $('eh').textContent = found ? 'Check the recipe' : r ? 'Edit recipe' : 'Add a recipe';
-  $('eb').value = r ? r.book : book || $('bk').value || state.books[0]?.id;
-  $('et').value = r ? r.t : '';
-  $('ep').value = r ? r.p : '';
-  $('ei').value = (found?.i || r?.i || []).join(', ');
-  $('ef1').value = (full?.ing || []).join('\n');
-  $('ef2').value = (full?.steps || []).join('\n');
-  $('ef3').value = full?.by || '';
-  $('ef4').value = full?.tip || '';
-  $('ef5').value = full?.serves || '';
-  $('ef6').value = full?.time || '';
+
+const say = (text) => ($('recipe-error').textContent = text);
+
+// "found" is what was just read from a photo of the recipe's page, to check before saving
+export function openEditor(recipe, bookId, found) {
+  state.editing = recipe || null;
+  savedCopyId = null;
+  justRead = !!found;
+  const full = found?.full || recipe?.full,
+    flags = recipe?.look || [];
+  $('recipe-heading').textContent = found
+    ? 'Check the recipe'
+    : recipe
+      ? 'Edit recipe'
+      : 'Add a recipe';
+  $('recipe-book').value = recipe?.book || bookId || $('scan-book').value || state.books[0]?.id;
+  $('recipe-title').value = recipe?.t || '';
+  $('recipe-page').value = recipe?.p || '';
+  $('recipe-main-ingredients').value = (found?.i || recipe?.i || []).join(', ');
+  fillFullRecipe(full);
+  $('recipe-warning').hidden = !flags.length && !found;
+  $('recipe-warning').innerHTML = warnings(recipe, flags, full, found);
+  $('recipe-fine-label').hidden = !flags.length;
+  $('recipe-fine').checked = false;
+  $('recipe-delete').hidden = !recipe || !!found;
+  $('recipe-delete').textContent = 'Delete';
+  say('');
+  $('recipe-dialog').returnValue = '';
+  $('recipe-dialog').showModal();
+  $('recipe-dialog').scrollTop = 0;
+}
+
+function fillFullRecipe(full) {
+  $('recipe-ingredients').value = (full?.ing || []).join('\n');
+  $('recipe-method').value = (full?.steps || []).join('\n');
+  $('recipe-creator').value = full?.by || '';
+  $('recipe-tips').value = full?.tip || '';
+  $('recipe-serves').value = full?.serves || '';
+  $('recipe-time').value = full?.time || '';
   // Room to read a whole recipe without scrolling inside a small box
-  for (const id of ['ef1', 'ef2']) {
-    const lines = splitLines($(id).value).reduce((n, x) => n + Math.ceil(x.length / 32), 1);
-    $(id).rows = Math.min(16, Math.max(3, lines));
+  for (const box of [$('recipe-ingredients'), $('recipe-method')]) {
+    const lines = splitLines(box.value).reduce((n, line) => n + Math.ceil(line.length / 32), 1);
+    box.rows = Math.min(16, Math.max(3, lines));
   }
-  $('em').textContent = '';
-  const lk = r?.look || [];
-  $('en').hidden = !lk.length && !found;
-  $('el').hidden = !lk.length;
-  $('el').style.display = lk.length ? 'flex' : 'none';
-  $('ek').checked = false;
-  $('en').innerHTML = [
+}
+
+// What to check, in the yellow box at the top
+const warnings = (recipe, flags, full, found) =>
+  [
     found &&
       '<p>Check this against the book, above all the amounts. Nothing is saved until you tap Save.</p>',
-    ...(found?.notes || []).map((x) => `<p><b>${esc(x)}</b></p>`),
-    lk.length && `<b>${esc(joinFlags(lk))}</b>`,
-    r?.multi && '<br>Put the right one in Page and save.',
-    (lk.length || found) &&
+    ...(found?.notes || []).map((note) => `<p><b>${esc(note)}</b></p>`),
+    flags.length && `<b>${esc(joinFlags(flags))}</b>`,
+    recipe?.multi && '<br>Put the right one in Page and save.',
+    (flags.length || found) &&
       full &&
       unreadableWords([
-        ['ef1', full.ing],
-        ['ef2', full.steps],
+        ['recipe-ingredients', full.ing],
+        ['recipe-method', full.steps],
       ]),
   ]
     .filter(Boolean)
     .join('');
-  $('ed').hidden = !r || !!found;
-  $('ed').textContent = 'Delete';
-  $('dlg').returnValue = '';
-  $('dlg').showModal();
-  $('dlg').scrollTop = 0;
+
+const typed = (id) => $(id).value.trim();
+
+// The recipe as typed in the form
+function readForm(editing) {
+  const recipe = {
+      t: typed('recipe-title'),
+      p: typed('recipe-page'),
+      i: splitList($('recipe-main-ingredients').value),
+      q: editing?.q || '',
+    },
+    ing = splitLines($('recipe-ingredients').value),
+    steps = splitLines($('recipe-method').value);
+  if (ing.length || steps.length)
+    recipe.full = {
+      ...(editing?.full || {}),
+      ing,
+      steps,
+      by: typed('recipe-creator'),
+      tip: typed('recipe-tips'),
+      serves: typed('recipe-serves'),
+      time: typed('recipe-time'),
+    };
+  if (!recipe.i.length && ing.length) recipe.i = ing;
+  const flags = flagsLeft(recipe, editing);
+  if (flags) recipe.look = flags;
+  if (editing?.ps && recipe.p === editing.p) recipe.ps = editing.ps;
+  return recipe;
 }
 
-let justRead = false;
-let savedCopyId = null; // the edited copy, so trying again reuses it
+// The reasons to look at it that this change has not settled. None at all leaves the app to work it out
+function flagsLeft(recipe, editing) {
+  const before = editing?.look || [],
+    settled = !editing || editing.clr || $('recipe-fine').checked,
+    unread = hasUnread(recipe.full || {});
+  if (!settled && !before.length) return null;
+  const samePage = recipe.p === editing?.p,
+    left = settled
+      ? []
+      : before.filter((flag) => {
+          if (flag === UNREADABLE) return unread;
+          if (flag === NO_PAGE) return !recipe.p;
+          if (flag === NO_INGREDIENTS) return !recipe.i.length;
+          if (/^Listed on pages/.test(flag)) return false;
+          return !/ (page|Page) |^Page /.test(' ' + flag) || samePage;
+        });
+  // Having been fine before does not cover words that could not be read just now
+  if (justRead && unread && !left.includes(UNREADABLE)) left.push(UNREADABLE);
+  return left;
+}
 
-$('ef').onsubmit = async (e) => {
+// Two recipes in a book cannot share a title, as they would be shown as one
+function titleTaken(editing, bookId, title) {
+  const same = state.recipes.find((r) => r.k === recipeKey(bookId, title));
+  if (!editing || !same || same.k === editing.k || (same.id && same.id === editing.id)) return '';
+  return `${bookById(same.book).full} already has "${same.t}"${same.p ? ' on page ' + pageText(same) : ''}. Give this one a different title, or cancel and delete the one you don't need.`;
+}
+
+$('recipe-form').onsubmit = async (e) => {
   e.preventDefault();
-  const r = {
-      t: $('et').value.trim(),
-      p: $('ep').value.trim(),
-      i: splitList($('ei').value),
-      q: state.editing?.q || '',
-    },
-    g = splitLines($('ef1').value),
-    st = splitLines($('ef2').value);
-  if (!r.t) return;
-  if (g.length || st.length)
-    r.full = {
-      ...(state.editing?.full || {}),
-      ing: g,
-      steps: st,
-      by: $('ef3').value.trim(),
-      tip: $('ef4').value.trim(),
-      serves: $('ef5').value.trim(),
-      time: $('ef6').value.trim(),
-    };
-  if (!r.i.length && g.length) r.i = g;
-  const lk = state.editing?.look || [];
-  if (!state.editing || state.editing.clr || $('ek').checked) r.look = [];
-  else if (lk.length)
-    r.look = lk.filter((x) =>
-      x === UNREADABLE
-        ? hasUnread(r.full || {})
-        : x === NO_PAGE
-          ? !r.p
-          : x === NO_INGREDIENTS
-            ? !r.i.length
-            : /^Listed on pages/.test(x)
-              ? false
-              : !/ (page|Page) |^Page /.test(' ' + x) || r.p === state.editing.p,
-    );
-  // Marks from before do not cover words that could not be read just now
-  if (justRead && r.look && hasUnread(r.full || {}) && !r.look.includes(UNREADABLE))
-    r.look.push(UNREADABLE);
-  if (state.editing?.ps && r.p === state.editing.p) r.ps = state.editing.ps;
+  const { editing } = state,
+    bookId = $('recipe-book').value,
+    recipe = readForm(editing);
+  if (!recipe.t) return;
   if (!state.db) {
-    $('em').textContent = 'Sign in to Claude to save.';
+    say('Sign in to Claude to save.');
     return;
   }
-  // Two recipes in a book cannot share a title, as they would be shown as one
-  const editing = state.editing,
-    same = state.recipes.find((x) => x.k === recipeKey($('eb').value, r.t));
-  if (editing && same && same.k !== editing.k && !(same.id && same.id === editing.id)) {
-    $('em').textContent =
-      `${bookById(same.book).full} already has "${same.t}"${same.p ? ' on page ' + pageText(same) : ''}. Give this one a different title, or cancel and delete the one you don't need.`;
+  const taken = titleTaken(editing, bookId, recipe.t);
+  if (taken) {
+    say(taken);
     return;
   }
-  $('es').disabled = true;
+  $('recipe-save').disabled = true;
   try {
-    const old = state.editing && state.editing.k,
-      bookId = $('eb').value,
-      nk = recipeKey(bookId, r.t),
-      was = state.editing || state.recipes.find((x) => x.k === nk),
-      d = { book: bookId, recipes: [{ ...identity(was), ...r }], added: Date.now() }; // Write the new version before removing the old one, so a dropped connection can't lose it
-    if (savedCopyId) await state.db.doc('batches/' + savedCopyId).set(d);
-    else savedCopyId = (await state.db.collection('batches').add(d)).id;
-    try {
-      if (old) await removeRecipe(old, savedCopyId);
-    } catch {
-      $('em').textContent =
-        'Your change is saved, but the old version is still there too. Tap Save again to remove it.';
-      $('es').disabled = false;
-      return;
-    }
-    $('dlg').close('saved');
-  } catch (x) {
-    $('em').textContent = saveError(x);
+    const before = editing || state.recipes.find((r) => r.k === recipeKey(bookId, recipe.t)),
+      batch = { book: bookId, recipes: [{ ...identity(before), ...recipe }], added: Date.now() };
+    // Write the new version before removing the old one, so a dropped connection can't lose it
+    if (savedCopyId) await state.db.doc('batches/' + savedCopyId).set(batch);
+    else savedCopyId = (await state.db.collection('batches').add(batch)).id;
+    if (await removeOld(editing)) $('recipe-dialog').close('saved');
+  } catch (error) {
+    say(saveError(error));
   }
-  $('es').disabled = false;
+  $('recipe-save').disabled = false;
 };
 
-$('en').onclick = (e) => jumpToWord(e);
+async function removeOld(editing) {
+  try {
+    if (editing) await removeRecipe(editing.k, savedCopyId);
+    return true;
+  } catch {
+    say(
+      'Your change is saved, but the old version is still there too. Tap Save again to remove it.',
+    );
+    return false;
+  }
+}
 
-$('ec').onclick = () => $('dlg').close();
+$('recipe-warning').onclick = (e) => jumpToWord(e);
 
-$('ed').onclick = async () => {
-  if ($('ed').textContent === 'Delete') {
-    $('ed').textContent = 'Tap again to delete';
+$('recipe-cancel').onclick = () => $('recipe-dialog').close();
+
+$('recipe-delete').onclick = async () => {
+  if ($('recipe-delete').textContent === 'Delete') {
+    $('recipe-delete').textContent = 'Tap again to delete';
     return;
   }
   try {
     await removeRecipe(state.editing.k);
-    $('dlg').close();
-  } catch (x) {
-    $('em').textContent = saveError(x);
+    $('recipe-dialog').close();
+  } catch (error) {
+    say(saveError(error));
   }
 };
 
-$('one').onclick = () => openEditor();
+$('type-recipe').onclick = () => openEditor();

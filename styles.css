@@ -32,7 +32,7 @@ body {
     sans-serif;
   overflow-x: clip;
 }
-.w {
+.page-width {
   max-width: 1160px;
   margin: auto;
   padding-inline: max(16px, 3vw);
@@ -72,7 +72,7 @@ button {
   cursor: pointer;
   background: var(--panel);
 }
-button.go {
+button.main-button {
   background: var(--yel);
   color: #10282a;
   font-weight: 700;
@@ -99,7 +99,7 @@ textarea {
 .soft {
   color: var(--soft);
 }
-.sm {
+.small {
   font-size: 14px;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -172,8 +172,8 @@ h2:focus {
   color: #4c6466;
 }
 .ask-row button,
-#ask button,
-#wf button {
+#meal-ideas-form button,
+#search-check-form button {
   flex: none;
 }
 
@@ -261,7 +261,7 @@ h2:focus {
 #shelf button:nth-child(4n + 1) {
   --tall: 134px;
 }
-#shelf button.lt {
+#shelf button.pale {
   color: #10282a;
 }
 #shelf button span {
@@ -316,22 +316,22 @@ main {
   font-size: 30px;
   margin-bottom: 14px;
 }
-#use {
+#use-up {
   background: var(--yel);
   color: #10282a;
 }
-#use .ask-row button {
+#use-up .ask-row button {
   background: #10282a;
   color: #fff;
   font-weight: 700;
 }
-#try {
+#common-ingredients {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
 }
-#try button {
+#common-ingredients button {
   background: #10282a1f;
   color: #10282a;
   font-weight: 400;
@@ -415,7 +415,7 @@ main {
   border-top: 1px solid var(--line);
   padding-block: 12px;
 }
-#show {
+#show-recipes {
   width: 100%;
   min-height: 54px;
   font-size: 18px;
@@ -448,16 +448,16 @@ main {
   color: #fff;
   border: 2px solid #fff;
 }
-#res h2,
-#head {
+#result-list h2,
+#results-heading {
   font-size: 24px;
   margin: 24px 0 4px;
 }
-#head,
-#res h2:first-child {
+#results-heading,
+#result-list h2:first-child {
   margin-top: 0;
 }
-.r {
+.recipe-row {
   display: grid;
   grid-template-columns: 8px 1fr auto;
   gap: 14px;
@@ -470,47 +470,47 @@ main {
   text-align: left;
   font-weight: 400;
 }
-.r i {
+.recipe-row i {
   align-self: stretch;
   border-radius: 4px;
 }
-.r span span {
+.recipe-row span span {
   display: block;
 }
-.r strong {
+.recipe-row strong {
   font-size: 18px;
   font-weight: 500;
   display: block;
   line-height: 1.25;
 }
-.r .uses {
+.recipe-row .uses {
   color: var(--pink);
   font-weight: 500;
 }
-.pg .heart {
+.page-number .heart {
   width: 20px;
   height: 20px;
   margin-right: 10px;
   vertical-align: -1px;
 }
-.pg {
+.page-number {
   white-space: nowrap;
   text-align: right;
   font-weight: 700;
   font-size: 26px;
   line-height: 1;
 }
-.pg small {
+.page-number small {
   font-size: 14px;
   font-weight: 400;
   color: var(--soft);
 }
-#more {
+#show-more {
   margin-top: 16px;
 }
 
 /* Recipe card */
-#vd {
+#recipe-card {
   padding: 0;
   overflow: auto;
   max-height: calc(100dvh - 32px);
@@ -519,7 +519,7 @@ main {
   color: #fff;
   padding: 8px 18px 20px;
 }
-#card-top.lt {
+#card-top.pale {
   color: #10282a;
 }
 #card-title {
@@ -573,7 +573,7 @@ main {
   }
 }
 #card-body {
-  padding: 4px 18px 28px;
+  padding: 4px 18px 0;
 }
 #card-body h3 {
   font-size: 20px;
@@ -582,7 +582,7 @@ main {
 #card-body > p {
   margin-top: 6px;
 }
-#card-body > p.nb {
+#card-body > p.warning {
   margin-top: 14px;
 }
 #card-marks {
@@ -632,9 +632,6 @@ main {
   color: var(--pink);
   font-weight: 700;
 }
-#card-body {
-  padding-bottom: 0;
-}
 .use-up {
   margin: 8px 0 12px;
 }
@@ -662,7 +659,7 @@ main {
   font-size: 20px;
   margin: 20px 0 6px;
 }
-#card-scan .b {
+#card-scan .buttons {
   margin-top: 10px;
 }
 /* The label looks like a button, and the real control sits unseen inside it */
@@ -720,7 +717,7 @@ main {
   object-fit: cover;
   border-radius: 8px;
 }
-.shots .off {
+.shots .take-off {
   position: absolute;
   top: 0;
   right: 0;
@@ -758,7 +755,7 @@ main {
   gap: 8px;
 }
 @media (max-width: 520px) {
-  #vd {
+  #recipe-card {
     width: 100%;
     max-width: none;
     height: 100dvh;
@@ -775,7 +772,7 @@ main {
   margin-top: 16px;
 }
 #idea-form,
-.idea .c {
+.idea .actions {
   display: flex;
   gap: 8px;
 }
@@ -783,7 +780,7 @@ main {
   margin: 16px 0 8px;
 }
 #idea-form button,
-.idea .c button {
+.idea .actions button {
   flex: none;
 }
 #idea-note {
@@ -826,20 +823,20 @@ main {
   color: var(--soft);
   cursor: pointer;
 }
-.idea .c {
+.idea .actions {
   padding-bottom: 10px;
 }
 #ideas .wall,
 #manage .wall {
   padding-bottom: 20px;
 }
-.acts {
+.manage-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
   padding-block: 20px;
 }
-.acts button {
+.manage-actions button {
   border-radius: 14px;
   min-height: 52px;
 }
@@ -867,11 +864,11 @@ main {
   align-items: center;
 }
 .look-top button,
-#look .fx button {
+#look .fix-options button {
   background: var(--ink);
   color: var(--bg);
 }
-#look .pk {
+#look .page-option {
   background: var(--bg);
   color: var(--ink);
 }
@@ -898,19 +895,19 @@ main {
 #your-books {
   padding-block: 24px 8px;
 }
-.bar {
+.progress {
   height: 10px;
   background: var(--panel);
   border-radius: 6px;
   overflow: hidden;
   margin: 14px 0 6px;
 }
-.bar i {
+.progress i {
   display: block;
   height: 100%;
   background: var(--wall);
 }
-.bk {
+.book-row {
   display: grid;
   grid-template-columns: 14px 1fr auto;
   gap: 12px;
@@ -918,35 +915,35 @@ main {
   padding: 9px 0;
   border-bottom: 1px solid var(--line);
 }
-.bk > i {
+.book-row > i {
   height: 42px;
   border-radius: 3px;
 }
-.bk strong {
+.book-row strong {
   display: block;
   font-weight: 500;
   line-height: 1.25;
 }
-.bk .c {
+.book-row .actions {
   grid-column: 1/-1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   padding-block: 4px 8px;
 }
-.bk .c p {
+.book-row .actions p {
   flex: 1 0 100%;
 }
-.fx {
+.fix-options {
   margin-top: 8px;
 }
-.fx .c {
+.fix-options .actions {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 8px;
 }
-.pk {
+.page-option {
   display: block;
   width: 100%;
   text-align: left;
@@ -954,21 +951,21 @@ main {
   padding: 10px 14px;
   line-height: 1.35;
 }
-.pk span {
+.page-option span {
   display: block;
   font-weight: 400;
   font-size: 14px;
 }
-.pk em {
+.page-option em {
   font-style: normal;
   font-weight: 700;
   font-size: 14px;
 }
-#add .card .pk {
+#add-recipes .card .page-option {
   background: #e4f0ee;
   color: #10282a;
 }
-#head:not([hidden]) + #none + #picks {
+#results-heading:not([hidden]) + #no-results-hint + #picks {
   margin-top: 14px;
 }
 #groups .link {
@@ -1003,52 +1000,82 @@ main {
   padding-left: 20px;
 }
 
-#add {
+#add-recipes {
   background: var(--yel);
   color: #10282a;
   padding-block: 34px;
 }
-#add .g {
+#add-recipes .columns {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 28px;
 }
-#add select,
-#add input,
-#add textarea {
+#add-recipes select,
+#add-recipes input,
+#add-recipes textarea {
   background: #fff;
   color: #10282a;
   border-color: #0000;
 }
-#add button {
+#add-recipes button {
   background: #10282a;
   color: #fff;
 }
-#add label {
+#add-recipes label {
   display: block;
   font-weight: 500;
   margin: 14px 0 6px;
 }
-#add button.pl {
+#add-recipes label[for='scan-book'] {
+  margin-top: 0;
+}
+#scan-book-note {
+  margin-top: 6px;
+}
+#odd-pictures-note,
+#missing-pages-note {
+  margin-top: 10px;
+  font-weight: 700;
+}
+#missing-pages-note {
+  margin-top: 12px;
+}
+#scan-status {
+  margin: 12px 0;
+}
+#review-heading {
+  margin: 24px 0 10px;
+}
+#review-recipes + p {
+  margin-top: 14px;
+}
+.merge-note,
+.thinking {
+  margin-top: 12px;
+}
+#meal-ideas h3 {
+  margin-top: 18px;
+}
+#add-recipes button.plain-button {
   background: none;
   color: #10282a;
   text-decoration: underline;
   padding-inline: 0;
 }
-#add .seg {
+#add-recipes .switch {
   display: flex;
   gap: 6px;
   margin: 14px 0;
 }
-#add .seg button {
+#add-recipes .switch button {
   background: #0000001a;
   color: #10282a;
 }
-#add .seg button[aria-pressed='true'] {
+#add-recipes .switch button[aria-pressed='true'] {
   background: #10282a;
   color: #fff;
 }
-#add ol {
+#add-recipes ol {
   margin: 10px 0 0;
   padding-left: 20px;
 }
@@ -1062,7 +1089,7 @@ main {
   margin: 0;
   position: relative;
 }
-#add #tray .pv {
+#add-recipes #tray .preview {
   padding: 0;
   width: 100%;
   background: none;
@@ -1075,7 +1102,7 @@ main {
   border-radius: 8px;
   display: block;
 }
-#add #tray .rm {
+#add-recipes #tray .remove {
   position: absolute;
   right: 0;
   top: 0;
@@ -1083,7 +1110,7 @@ main {
   padding: 0;
   background: none;
 }
-#tray .rm span {
+#tray .remove span {
   display: block;
   width: 28px;
   height: 28px;
@@ -1095,13 +1122,13 @@ main {
 #tray figcaption {
   font-size: 13px;
 }
-#tray .bad img {
+#tray .failed img {
   outline: 3px solid #b3202c;
 }
-#vh {
+#video-holder {
   margin-top: 10px;
 }
-#vh video {
+#video-holder video {
   width: 140px;
   border-radius: 8px;
   display: block;
@@ -1109,125 +1136,125 @@ main {
 #tray .B {
   color: #a01020;
 }
-#pd {
+#picture-dialog {
   width: min(1100px, calc(100vw - 24px));
   padding: 14px;
 }
-#pz {
+#picture-scroller {
   overflow: auto;
   max-height: 70vh;
   -webkit-overflow-scrolling: touch;
 }
-#pz img {
+#picture-scroller img {
   display: block;
   width: max(100%, 1100px);
   max-width: none;
 }
-#rev h3 {
+#review h3 {
   font-size: 20px;
   margin: 22px 0 10px;
 }
-#rev .pb,
-#rev .card {
+#review .index-check,
+#review .card {
   background: #fff;
   border-radius: 14px;
   padding: 14px;
   margin-top: 12px;
 }
-#rev .pb p + p {
+#review .index-check p + p {
   margin-top: 8px;
 }
-#rev .pb button {
+#review .index-check button {
   margin-top: 10px;
 }
-#rev .pb summary,
-#rev #fw > summary {
+#review .index-check summary,
+#review #review-fine > summary {
   font-weight: 700;
   min-height: 44px;
   cursor: pointer;
   padding-top: 10px;
 }
-#rev #fw > summary {
+#review #review-fine > summary {
   font-size: 20px;
   margin-top: 18px;
 }
-#rev .bad1 {
+#review .problem {
   color: #a01020;
   font-weight: 700;
 }
-#rev .card {
+#review .card {
   display: grid;
   grid-template-columns: 1fr 84px;
   gap: 8px;
 }
-#rev .card > * {
+#review .card > * {
   grid-column: 1/-1;
 }
-#rev .card .f1 {
+#review .card .title-field {
   grid-column: 1;
 }
-#rev .card .f2 {
+#review .card .page-field {
   grid-column: 2;
 }
-#rev .card .ct {
+#review .card .card-head {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
   align-items: flex-start;
 }
-#rev .th {
+#review .thumbnails {
   display: flex;
   gap: 6px;
   flex: none;
 }
-#add .th button {
+#add-recipes .thumbnails button {
   padding: 0;
   background: none;
   min-height: 0;
   border-radius: 8px;
   overflow: hidden;
 }
-#rev .th img {
+#review .thumbnails img {
   height: 112px;
   width: auto;
   max-width: 130px;
   object-fit: cover;
   display: block;
 }
-#rev .cd {
+#review .card-doubts {
   flex: 1 1 170px;
 }
-#rev .cd b {
+#review .card-doubts b {
   display: block;
   color: #a01020;
   line-height: 1.35;
 }
-#rev .cd b + b {
+#review .card-doubts b + b {
   margin-top: 6px;
 }
-#rev .cd .okd {
+#review .card-doubts .sorted {
   color: #0b6a45;
 }
-#add .card input,
-#add .card textarea,
-#add .pb input {
+#add-recipes .card input,
+#add-recipes .card textarea,
+#add-recipes .index-check input {
   border-color: #10282a40;
 }
-#add .card .pr {
+#add-recipes .card .in-doubt {
   border: 2px solid #a01020;
   background: #fff4f4;
 }
-#rev .card label {
+#review .card label {
   margin: 4px 0 -4px;
   font-size: 14px;
 }
-#rev .card .b {
+#review .card .buttons {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
   margin-top: 4px;
 }
-.sn {
+.unread-word {
   display: block;
   width: 100%;
   text-align: left;
@@ -1236,57 +1263,57 @@ main {
   line-height: 1.35;
   margin-top: 6px;
 }
-#add button.sn,
-#dlg button.sn {
+#add-recipes button.unread-word,
+#recipe-dialog button.unread-word {
   background: #fff4f4;
   color: #10282a;
 }
-.sn mark {
+.unread-word mark {
   background: #ffcb2e;
   color: #10282a;
   font-weight: 700;
   padding: 0 3px;
   border-radius: 3px;
 }
-#rev .pn {
+#review .page-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
   gap: 10px;
 }
-#rev .pn .th img {
+#review .page-cards .thumbnails img {
   width: 100%;
   max-width: none;
   height: 84px;
 }
-#rev .pn .th button {
+#review .page-cards .thumbnails button {
   width: 100%;
   margin: 0;
 }
-#rev .pn > div {
+#review .page-cards > div {
   align-self: end;
 }
-#rev .pn .mv {
+#review .page-cards .move-buttons {
   display: flex;
   gap: 6px;
   margin: 6px 0;
 }
-#rev .pn .mv button {
+#review .page-cards .move-buttons button {
   flex: 1;
   margin: 0;
   padding: 0;
 }
-#add #tray .mv {
+#add-recipes #tray .move-buttons {
   display: flex;
   gap: 4px;
   margin-top: 4px;
 }
-#add #tray .mv button {
+#add-recipes #tray .move-buttons button {
   flex: 1;
   padding: 0;
   background: #0000001a;
   color: #10282a;
 }
-.nl {
+.highlight {
   display: inline-block;
   background: #ffcb2e;
   color: #10282a;
@@ -1295,33 +1322,42 @@ main {
   font-size: 14px;
   margin-top: 4px;
 }
-.nb {
+.warning {
   background: #ffcb2e;
   color: #10282a;
   border-radius: 10px;
   padding: 12px;
   margin-top: 14px;
 }
-#ek {
+#recipe-fine-label {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+}
+#book-error {
+  margin-top: 10px;
+}
+#recipe-fine {
   width: 24px;
   min-height: 24px;
   height: 24px;
   flex: none;
 }
-#rev textarea {
+#review textarea {
   grid-column: 1/-1;
 }
-#rev .row {
+#review .fine-row {
   display: grid;
   grid-template-columns: 1fr 74px 44px;
   gap: 6px;
   padding: 10px 0;
   border-top: 1px solid #00000026;
 }
-#rev .row .in {
+#review .fine-row .ingredients-field {
   grid-column: 1/-1;
 }
-#rev .row button {
+#review .fine-row button {
   padding: 0;
 }
 dialog {
@@ -1335,15 +1371,15 @@ dialog {
 dialog li {
   margin: 8px 0;
 }
-#sw {
+#book-colours {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
   gap: 8px;
 }
-#sw button {
+#book-colours button {
   padding: 0;
 }
-#sw button[aria-pressed='true'] {
+#book-colours button[aria-pressed='true'] {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
@@ -1354,48 +1390,70 @@ dialog label {
   display: block;
   margin: 12px 0 4px;
 }
-dialog .b {
+dialog .buttons {
   display: flex;
   gap: 8px;
   margin-top: 18px;
   flex-wrap: wrap;
 }
 
-#wl {
+#tools {
   padding-block: 28px 48px;
 }
-#bu button {
+#backup button {
   margin-block: 0 8px;
 }
-#wl details {
+#tools details {
   margin-top: 28px;
 }
-#wl summary {
+#tools summary {
   font-weight: 700;
   font-size: 20px;
   cursor: pointer;
   min-height: 44px;
 }
-#wf {
+#search-check-form {
   display: flex;
   gap: 8px;
   margin: 12px 0;
 }
-#mt {
+#home-cooking-list {
   columns: 2 280px;
   column-gap: 32px;
   margin-top: 8px;
 }
-#mt p {
+#home-cooking-list p {
   break-inside: avoid;
   padding: 6px 0;
   font-size: 15px;
 }
-#wl a {
+#tools a {
   color: inherit;
 }
 
+#backup h2 {
+  font-size: 20px;
+}
+#backup h2 + p {
+  margin: 6px 0 12px;
+}
+#backup-status {
+  margin-top: 10px;
+}
+#backup-status + p {
+  margin-top: 14px;
+}
+#tools h3 {
+  margin-top: 24px;
+}
+#tools h3 + p {
+  margin-top: 6px;
+}
+#home-cooking-list + p {
+  margin-top: 18px;
+}
+
 /* A little smaller, so the longest hint fits on a small phone */
-#q::placeholder {
+#ingredient-search::placeholder {
   font-size: 16px;
 }

@@ -16,7 +16,7 @@ export function drawChoose() {
   $('groups').innerHTML = tagCounts(recipes, state.choices)
     .map(({ group, tags }) => {
       const all = tags.length <= few + 2 || state.openGroups.includes(group);
-      return `<h2>${esc(group)}</h2>${group === 'Diet' ? '<p class="soft sm">Worked out from titles and books, so do not rely on it for allergies.</p>' : ''}<div class="tiles">${tags
+      return `<h2>${esc(group)}</h2>${group === 'Diet' ? '<p class="soft small">Worked out from titles and books, so do not rely on it for allergies.</p>' : ''}<div class="tiles">${tags
         .filter((t, i) => all || i < few || state.choices.includes(t.choice))
         .map(({ tag, choice, n }) => {
           const on = state.choices.includes(choice);
@@ -28,14 +28,16 @@ export function drawChoose() {
     })
     .join('');
   const n = searching() ? findRecipes().length : 0;
-  $('show').disabled = !n;
-  $('show').textContent = !searching()
+  $('show-recipes').disabled = !n;
+  $('show-recipes').textContent = !searching()
     ? 'Tap something you fancy'
     : n
       ? `Show ${n} ${n === 1 ? 'recipe' : 'recipes'}`
       : 'Nothing matches all of that';
-  $('with').hidden = !state.chips.length;
-  $('with').textContent = state.chips.length ? 'Using up ' + state.chips.join(', ') + '.' : '';
+  $('also-using').hidden = !state.chips.length;
+  $('also-using').textContent = state.chips.length
+    ? 'Using up ' + state.chips.join(', ') + '.'
+    : '';
 }
 
 $('groups').onclick = (e) => {
@@ -49,12 +51,12 @@ $('groups').onclick = (e) => {
     ? state.choices.filter((c) => c !== pick)
     : [...state.choices, pick];
   state.limit = 40;
-  $('out').textContent = '';
+  $('meal-ideas').textContent = '';
   drawChoose();
   $('groups')
     .querySelector(`[data-pick="${CSS.escape(pick)}"]`)
     ?.focus({ preventScroll: true });
 };
 
-$('show').onclick = () => show('results');
+$('show-recipes').onclick = () => show('results');
 $('choose-back').onclick = () => show(searching() ? 'results' : 'home');

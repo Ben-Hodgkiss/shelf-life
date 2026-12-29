@@ -34,8 +34,8 @@ export const test = base.extend({
       // Look for ingredients from the home page, starting afresh
       async search(ingredients) {
         await app.home();
-        await page.fill('#q', ingredients);
-        await page.press('#q', 'Enter');
+        await page.fill('#ingredient-search', ingredients);
+        await page.press('#ingredient-search', 'Enter');
         await expect(page.locator('#results')).toBeVisible();
       },
       async home() {
@@ -50,13 +50,13 @@ export const test = base.extend({
       async scan(book) {
         await app.manage();
         await page.click('#scan');
-        await page.selectOption('#bk', book);
+        await page.selectOption('#scan-book', book);
       },
       async edit(title) {
-        await page.click(`#res .r:has-text("${title}")`);
+        await page.click(`#result-list .recipe-row:has-text("${title}")`);
         await page.click('#card-edit');
       },
-      titles: () => page.locator('#res .r strong').allTextContents(),
+      titles: () => page.locator('#result-list .recipe-row strong').allTextContents(),
       // Claude's replies, one for each picture in turn
       replies: (list) =>
         page.evaluate((l) => {
@@ -65,9 +65,11 @@ export const test = base.extend({
         }, list),
       async read(files, replies) {
         await app.replies(replies);
-        await page.setInputFiles('#files', files.map(fixture));
-        await page.click('#read');
-        await expect(page.locator('#st')).toContainText(/^Found|could not/, { timeout: 60000 });
+        await page.setInputFiles('#picture-files', files.map(fixture));
+        await page.click('#read-pictures');
+        await expect(page.locator('#scan-status')).toContainText(/^Found|could not/, {
+          timeout: 60000,
+        });
       },
       stored: () =>
         page.evaluate(() =>

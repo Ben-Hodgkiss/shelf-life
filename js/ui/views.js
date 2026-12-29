@@ -21,7 +21,7 @@ export const searching = () => !!(state.chips.length || state.choices.length || 
 
 export function clearSearch() {
   Object.assign(state, { chips: [], choices: [], pickedBook: '', limit: 40 });
-  $('out').textContent = '';
+  $('meal-ideas').textContent = '';
 }
 
 // Redraw what is on screen. The others are drawn when they are opened
@@ -45,8 +45,9 @@ const fromAddress = () => {
 export function show(name) {
   if (state.busy && name !== 'manage') {
     // Leaving would hide the video while it is being read, which stops it
-    $('st').textContent = 'Still reading. Wait for it to finish, or tap Stop, before leaving.';
-    $('st').scrollIntoView({ block: 'center' });
+    $('scan-status').textContent =
+      'Still reading. Wait for it to finish, or tap Stop, before leaving.';
+    $('scan-status').scrollIntoView({ block: 'center' });
     if (fromAddress() !== 'manage') location.hash = 'manage';
     return;
   }

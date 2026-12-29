@@ -13,29 +13,31 @@ test('the home page offers both ways in, and the shelf', async ({ app }) => {
 test('searching shows recipes with the book and page', async ({ app }) => {
   await app.open();
   await app.search('cheese');
-  await expect(app.page.locator('#res h2')).toHaveText('2 use cheese');
+  await expect(app.page.locator('#result-list h2')).toHaveText('2 use cheese');
   expect(await app.titles()).toEqual(['Lighthouse feta pie', 'Postman’s cheddar toast']);
-  await expect(app.page.locator('#res .r').first()).toContainText('The Pond Street Cookbook');
-  await expect(app.page.locator('#res .pg').first()).toContainText('12');
+  await expect(app.page.locator('#result-list .recipe-row').first()).toContainText(
+    'The Pond Street Cookbook',
+  );
+  await expect(app.page.locator('#result-list .page-number').first()).toContainText('12');
 });
 
 test('several ingredients put the best match first, and can be removed', async ({ app }) => {
   await app.open();
   await app.search('feta, courgette');
-  await expect(app.page.locator('#res h2')).toHaveText([
+  await expect(app.page.locator('#result-list h2')).toHaveText([
     '1 uses feta and courgette',
     '1 uses one of them',
   ]);
   expect((await app.titles())[0]).toBe('Lighthouse feta pie');
   await app.page.click('#chips button:has-text("feta")');
-  await expect(app.page.locator('#res h2')).toHaveText('2 use courgette');
+  await expect(app.page.locator('#result-list h2')).toHaveText('2 use courgette');
 });
 
 test('more can be added from the results', async ({ app }) => {
   await app.open();
   await app.search('feta');
-  await app.page.fill('#q2', 'courgette');
-  await app.page.press('#q2', 'Enter');
+  await app.page.fill('#ingredient-search-more', 'courgette');
+  await app.page.press('#ingredient-search-more', 'Enter');
   await expect(app.page.locator('#chips button')).toHaveText([
     'feta ×',
     'courgette ×',
@@ -53,7 +55,7 @@ test('plurals find the same recipes', async ({ app }) => {
 test('tapping something you fancy goes straight to it', async ({ app }) => {
   await app.open();
   await app.page.click('#quick >> text=Thai');
-  await expect(app.page.locator('#head')).toHaveText('1 recipe');
+  await expect(app.page.locator('#results-heading')).toHaveText('1 recipe');
   expect(await app.titles()).toEqual(['Umbrella noodles']);
 });
 
@@ -61,7 +63,7 @@ test('filters add up, and work with something to use up', async ({ app }) => {
   await app.open();
   await app.search('courgette');
   await app.page.click('text=Filters');
-  await expect(app.page.locator('#with')).toHaveText('Using up courgette.');
+  await expect(app.page.locator('#also-using')).toHaveText('Using up courgette.');
   await expect(app.page.locator('[data-pick="Cuisine:Thai"]:visible')).toBeDisabled();
   await app.page.click('#groups [data-pick="Dish:Pie or pastry"]');
   await app.page.click('text=Show 1 recipe');
@@ -72,15 +74,15 @@ test('filters add up, and work with something to use up', async ({ app }) => {
 
 test('tapping a book shows what is in it', async ({ app }) => {
   await app.open();
-  await app.page.click('[data-b="attic"]');
+  await app.page.click('[data-book="attic"]');
   expect((await app.titles()).sort()).toEqual(['Button soup', 'Umbrella noodles']);
 });
 
 test('a recipe opens as a card, with its tags', async ({ app }) => {
   await app.open();
   await app.search('feta');
-  await app.page.click('#res .r');
-  const card = app.page.locator('#vd');
+  await app.page.click('#result-list .recipe-row');
+  const card = app.page.locator('#recipe-card');
   await expect(card).toContainText('page 12');
   await expect(card.locator('.use-up > *')).toHaveText(['feta', 'courgette']);
   await expect(card.locator('#tag-list')).toHaveText('Pie or pastry ×');
@@ -91,9 +93,9 @@ test('a recipe opens as a card, with its tags', async ({ app }) => {
 test('a whole recipe opens in full', async ({ app }) => {
   await app.open();
   await app.search('egg');
-  await app.page.click('#res .r');
-  await expect(app.page.locator('#vd')).toContainText('By Grandad');
-  await expect(app.page.locator('#vd ol li')).toHaveText(['Stir', 'Bake']);
+  await app.page.click('#result-list .recipe-row');
+  await expect(app.page.locator('#recipe-card')).toContainText('By Grandad');
+  await expect(app.page.locator('#recipe-card ol li')).toHaveText(['Stir', 'Bake']);
 });
 
 test('the back button moves between screens, and home starts afresh', async ({ app }) => {
@@ -120,8 +122,8 @@ test('removing the last thing asked for goes home', async ({ app }) => {
 test('a search with no matches says so', async ({ app }) => {
   await app.open();
   await app.search('moon rock');
-  const head = app.page.locator('#head');
-  await visible(app, 'none');
+  const head = app.page.locator('#results-heading');
+  await visible(app, 'no-results-hint');
   const first = await head.textContent();
   expect(first).not.toBe('');
   await app.search('unicorn');
@@ -146,9 +148,9 @@ test('meal ideas only name recipes from the list', async ({ app }) => {
     },
   ]);
   await app.page.click('#picks summary');
-  await app.page.click('#askb');
-  await expect(app.page.locator('#out')).toContainText('Uses the lot.');
-  await expect(app.page.locator('#out')).not.toContainText('Not real.');
+  await app.page.click('#meal-ideas-ask');
+  await expect(app.page.locator('#meal-ideas')).toContainText('Uses the lot.');
+  await expect(app.page.locator('#meal-ideas')).not.toContainText('Not real.');
   expect(await app.page.evaluate(() => fake.asked[0].prompt)).toContain(
     'want to use up: courgette',
   );
@@ -170,7 +172,7 @@ test('text in the database is never treated as markup', async ({ app }) => {
   };
   await app.open(seed);
   await app.search('noodles');
-  await app.page.click('#res .r');
+  await app.page.click('#result-list .recipe-row');
   await expect(app.page.locator('#card-title')).toContainText('<img');
   await app.page.click('#card-back');
   await app.page.click('text=Filters');
@@ -179,7 +181,7 @@ test('text in the database is never treated as markup', async ({ app }) => {
   await app.page.click('#look-open');
   await app.page.click('[data-open="attic"]');
   await expect(app.page.locator('#fixes')).toContainText('<img');
-  expect(await app.page.locator('img:not(#pi)').count()).toBe(0);
+  expect(await app.page.locator('img:not(#picture-enlarged)').count()).toBe(0);
   expect(await app.page.evaluate(() => window.hacked)).toBeUndefined();
 });
 
@@ -209,7 +211,7 @@ test('no screen is wider than a phone, and no button is narrower than its words'
   await app.page.click('text=Filters');
   await check();
   await app.scan('attic');
-  await app.page.click('#wl summary');
+  await app.page.click('#tools summary');
   await check();
 });
 
@@ -233,7 +235,7 @@ test('the stamp shows the date, tells a joke when tapped, then goes back', async
   await opened;
   const stamp = app.page.locator('#stamp');
   await expect(stamp).toHaveText('Best before10 Feb');
-  await expect(app.page.locator('#q')).toHaveAttribute('placeholder', /\w/);
+  await expect(app.page.locator('#ingredient-search')).toHaveAttribute('placeholder', /\w/);
   await stamp.click();
   await expect(stamp).not.toContainText('Feb');
   await app.page.clock.runFor(3000);
@@ -271,7 +273,7 @@ test('recipes that only come close are counted apart, below the rest', async ({ 
   pie.t = 'Lighthouse pie';
   await app.open(seed);
   await app.search('feta');
-  await expect(app.page.locator('#res h2')).toHaveText([
+  await expect(app.page.locator('#result-list h2')).toHaveText([
     '1 uses feta',
     '1 uses something close to feta',
   ]);
