@@ -5,6 +5,7 @@
   "license": "MIT",
   "scripts": {
     "start": "node tests/serve.js",
+    "screenshots": "node tests/screenshots/take.js",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -15,6 +16,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@fontsource/caprasimo": "^6.0.0",
+    "@fontsource/rubik": "^6.0.0",
     "@playwright/test": "^1.66.1",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
