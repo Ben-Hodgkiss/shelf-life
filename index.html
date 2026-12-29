@@ -311,9 +311,7 @@
           <div class="look-top">
             <b id="untagged-count"></b><button id="tag-now">Add tags</button>
           </div>
-          <p id="untagged-note" class="soft small" role="status">
-            Without tags, filters may miss them.
-          </p>
+          <p class="soft small">Without tags, filters may miss them.</p>
         </div>
         <details id="hidden" hidden>
           <summary></summary>
@@ -366,6 +364,17 @@
           </p>
         </details>
       </section>
+    </div>
+    <div id="tagging" role="status" hidden>
+      <div class="page-width">
+        <b id="tagging-heading"></b>
+        <p id="tagging-more" class="small"></p>
+        <progress id="tagging-bar" aria-label="Recipes tagged" hidden></progress>
+        <div class="buttons">
+          <button id="tagging-again" class="main-button" hidden>Carry on</button
+          ><button id="tagging-close" hidden>Not now</button>
+        </div>
+      </div>
     </div>
     <dialog id="recipe-dialog">
       <form id="recipe-form" method="dialog">

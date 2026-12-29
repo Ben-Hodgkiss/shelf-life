@@ -10,14 +10,14 @@ import {
   joinFlags,
 } from '../lib/flags.js';
 import { bookById, isWholeRecipes } from '../lib/library.js';
-import { claudeErrors } from '../services/claude.js';
 import { saveError, saveMark, settleFlag } from '../services/store.js';
-import { batchesWithoutTags, tagBatches } from '../services/tagger.js';
+import { batchesWithoutTags, needsTags } from '../services/tagger.js';
 import { $ } from './dom.js';
 import { drawBookOptions, drawBookStatus, setMode } from './add.js';
 import { openBookDialog } from './book-dialog.js';
 import { pageChoices } from './page-choice.js';
 import { openEditor } from './recipe-dialogs.js';
+import { tagEverything } from './tagging.js';
 import { clearSearch, show } from './views.js';
 
 const shortList = 8;
@@ -66,7 +66,7 @@ function bookRow(b, n) {
 }
 
 function drawExtras() {
-  const bare = batchesWithoutTags().flatMap((b) => b.recipes.filter((r) => r?.t && !r.tags)).length,
+  const bare = batchesWithoutTags().flatMap((b) => b.recipes.filter(needsTags)).length,
     hidden = state.recipes.filter((r) => r.hidden);
   $('untagged').hidden = !bare || !state.sample;
   $('untagged-count').textContent = `${bare} ${bare === 1 ? 'recipe has' : 'recipes have'} no tags`;
@@ -210,13 +210,6 @@ $('hidden-list').onclick = async (e) => {
 
 $('tag-now').onclick = async () => {
   $('tag-now').disabled = true;
-  $('untagged-note').textContent = 'Choosing tags. This can take a minute.';
-  try {
-    await tagBatches(batchesWithoutTags().map((b) => b.id));
-    $('untagged-note').textContent = 'Without tags, filters may miss them.';
-  } catch (x) {
-    $('untagged-note').textContent = claudeErrors[x?.code] || 'That did not work. Try again.';
-  }
+  await tagEverything();
   $('tag-now').disabled = false;
-  drawExtras();
 };

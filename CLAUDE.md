@@ -43,6 +43,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 - **Edits:** write the new version before removing the old one, so a dropped connection cannot lose a recipe.
 - **Index headings:** an ingredient's list can run on to the next page. Pages must be in the right order before headings are joined.
 - **Ingredient words:** one new rule can change dozens of searches. See "How ingredients are matched" in `README.md`, and compare every ingredient before and after.
+- **Tidying on save** (`js/lib/tidy.js`) may change how a scanned ingredient is written, but never so that a search stops finding it. Anything typed by hand is left alone.
 - **Neighbouring index pages** share many recipes. That does not make them duplicates.
 - **iPhone video** is unreliable, so `withVideo()` tries several ways to open a file. Keep them all.
 - **Text from scans, the database or Claude** is never markup. Escape it with `esc()`.
@@ -67,7 +68,7 @@ Names say what things are. The exceptions are the short field names in the datab
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry).
 - "Surprise me" gives every recipe the same chance and repeats none until all have been seen. Without a search it leaves out sauces, dips and drinks. It never shows one marked not for us.
 - "Photograph the page" on a recipe card fills in the edit form and never saves by itself, as amounts can be misread. It is only offered when the full recipe is not there yet. Photos of finished dishes are a separate idea, for later.
-- Cheaper models for simple jobs. See the `models` table in `js/services/claude.js`.
+- Cheaper models for simple jobs, but no lower than Sonnet on low effort. Haiku missed too many tags. See the `models` table in `js/services/claude.js`.
 - Fun touches are welcome if they take up no extra room, never get in the way, and stay still when a phone is set to reduce motion. The stamp always goes back to the date.
 - Birthdays and family names stay in the database, never in this repo.
 - Plain UK English in the app.

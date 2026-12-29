@@ -2,6 +2,7 @@
 // edit form. The photos are only ever in memory. What is saved is the text, once it has been checked.
 import { state } from '../lib/state.js';
 import { esc, phrase, uniqueIngredients } from '../lib/text.js';
+import { tidyIngredients, usualWording } from '../lib/tidy.js';
 import { bookById, isHandwritten, isWholeRecipes, pageText } from '../lib/library.js';
 import { askClaude, claudeErrors } from '../services/claude.js';
 import { pagePrompt } from '../services/prompts.js';
@@ -168,7 +169,9 @@ function check(r, found, kept = []) {
     // Adds what the index missed, and leaves what is there as it is
     i: [
       ...r.i,
-      ...uniqueIngredients(found.key).filter((x) => !r.i.some((y) => phrase(y) === phrase(x))),
+      ...tidyIngredients(uniqueIngredients(found.key), r.t, usualWording()).filter(
+        (x) => !r.i.some((y) => phrase(y) === phrase(x)),
+      ),
     ],
   });
   $('edit-shots').innerHTML = thumbnails(kept);
