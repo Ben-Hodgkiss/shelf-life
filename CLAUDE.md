@@ -19,11 +19,11 @@ Say in a sentence what the change does and how risky it is, so he can choose. Hi
 
 If a bug stops the app being used, the live app can be fixed first. Still ask how he wants the same fix to go into the repo.
 
-### Screenshots in pull requests
+### Screenshots for review
 
-- If a change can be seen in the app, put screenshots of it in the pull request, with before and after where that helps. Leave them out for changes nobody can see.
+- If a change can be seen in the app, send Ben screenshots of it in the chat with the link to the pull request, with before and after where that helps. Leave them out for changes nobody can see.
 - Take them at 390px wide with made-up recipes, never from the live app.
-- Claude's sessions cannot upload images to GitHub, by `gh --attach` or any other way (tried on 29 December 2026). An image that is already in the repo can be shown in a description by linking to it at its commit.
+- They cannot go in the pull request itself. Claude's sessions and GitHub Actions cannot upload images to GitHub, and the GitHub phone app does not show ones linked from a private repo. Both were checked on 29 December 2026.
 - If a change alters a page shown in `README.md`, run `npm run screenshots` and include the new pictures in the same change.
 
 ### Updating the live app
