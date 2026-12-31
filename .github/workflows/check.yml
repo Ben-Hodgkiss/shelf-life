@@ -8,8 +8,12 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
-    # Installing the browsers can be slow when the download servers are busy
-    timeout-minutes: 30
+    # Has the test browsers already in it, as installing them here could take over 10 minutes.
+    # The version must match @playwright/test in package-lock.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+      options: --ipc=host
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -20,5 +24,4 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run test:unit
-      - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:browser
