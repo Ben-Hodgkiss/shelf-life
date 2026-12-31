@@ -39,9 +39,15 @@ export const test = base.extend({
         await expect(page.locator('#results')).toBeVisible();
       },
       async home() {
-        const back = page.locator('.back[data-view="home"]:visible');
-        if (await back.count()) await back.click();
+        // The first tap goes back to a search in hand, and the next one starts afresh
+        for (let taps = 0; taps < 2 && (await page.locator('#home').isHidden()); taps++)
+          await page.click('#menu [data-find]');
         await expect(page.locator('#home')).toBeVisible();
+      },
+      // To the Shortlist or Favourites page
+      async go(view) {
+        await page.click(`#menu [data-view="${view}"]`);
+        await expect(page.locator('#' + view)).toBeVisible();
       },
       async manage() {
         await page.click('[data-view="manage"]:visible');

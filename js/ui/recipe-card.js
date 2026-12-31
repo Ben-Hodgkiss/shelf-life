@@ -176,7 +176,7 @@ $('card-shortlist').onclick = () => {
   else if (shortlist().length < shortlistLimit) mark({ shortlist: stamp(), hide: null });
   else
     $('card-note').textContent =
-      `The shortlist is full, at ${shortlistLimit}. Take one off on the home page first.`;
+      `The shortlist is full, at ${shortlistLimit}. Take one off on the Shortlist page first.`;
 };
 
 $('card-fav').onclick = () => mark(current().fav ? { fav: null } : { fav: stamp(), hide: null });

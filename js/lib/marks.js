@@ -28,6 +28,10 @@ export const shortlist = () =>
     .filter((r) => r.shortlisted && !r.hidden)
     .sort((a, b) => b.shortlisted.at - a.shortlisted.at);
 
+// The ones to make again, newest first
+export const favourites = () =>
+  state.recipes.filter((r) => r.fav && !r.hidden).sort((a, b) => b.fav.at - a.fav.at);
+
 export const ownTags = () =>
   [...new Set(state.recipes.flatMap((r) => r.shown.filter((t) => !isKnownTag(t))))].sort((a, b) =>
     a.localeCompare(b),

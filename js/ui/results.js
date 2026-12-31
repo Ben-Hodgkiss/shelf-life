@@ -90,7 +90,7 @@ export function drawResults() {
     (state.pickedBook && bookById(state.pickedBook)
       ? chip('data-book', bookById(state.pickedBook).short, 'book')
       : '') +
-    '<button data-view="choose" class="more">Filters</button>';
+    '<button data-view="home" class="link">Clear</button><button data-view="choose" class="more">Filters</button>';
   if (!state.loaded) return;
   const all = findRecipes(),
     { chips } = state,
@@ -115,7 +115,7 @@ export function addIngredients(text) {
     .map((x) => x.trim().toLowerCase())
     .filter(Boolean))
     if (!state.chips.includes(c)) state.chips.push(c);
-  state.limit = 40;
+  Object.assign(state, { limit: 40, resultsPlace: 0 });
   $('meal-ideas').textContent = '';
   if (state.chips.length) show('results');
 }

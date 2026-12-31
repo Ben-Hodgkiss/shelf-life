@@ -8,7 +8,7 @@ It runs as a Claude artifact: a single web page with a small database, both host
 
 | Find something to cook | See what uses it | Open a recipe | Look after the books |
 | --- | --- | --- | --- |
-| ![Home page, with a shelf of books, a box for what needs using up, and kinds of food to pick from](docs/home.png) | ![Five recipes that use feta, each with its book and page number](docs/results.png) | ![A recipe card, showing its page, main ingredients and tags](docs/recipe.png) | ![Manage books, with buttons to scan or type in recipes and a list of books](docs/manage.png) |
+| ![Home page, with a shelf of books, a box for what needs using up, and kinds of food to pick from](docs/home.png) | ![Recipes that use feta, each with its book and page number](docs/results.png) | ![A recipe card, showing its page, main ingredients and tags](docs/recipe.png) | ![Manage books, with buttons to scan or type in recipes and a list of books](docs/manage.png) |
 
 The books and recipes in these pictures are made up.
 

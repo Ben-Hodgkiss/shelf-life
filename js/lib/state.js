@@ -19,6 +19,8 @@ export const state = {
   choices: [],
   pickedBook: '',
   limit: 40,
+  // How far down the results someone was when they went to look at another page
+  resultsPlace: 0,
   review: [],
   reviewRefs: {},
   reviewBook: '',

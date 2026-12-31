@@ -27,7 +27,58 @@
           stroke-linejoin="round"
         />
       </symbol>
+      <symbol id="logo" viewBox="0 0 64 64">
+        <path d="M5 17h11v37H5z" fill="#e0447f" />
+        <path d="M5 22h11v3H5zM5 46h11v3H5z" fill="#fff" opacity=".55" />
+        <path d="M17 11h11v43H17z" fill="#ffcb2e" />
+        <path d="M20 17h5v20h-5z" fill="#0b4d4d" />
+        <path
+          d="M38 21C36 13 32 10 30 9c1 4 3 9 6 12zM39 20c-1-8 0-13 2-17 3 5 3 11 0 17zM41 21c2-6 6-9 10-10-1 5-4 9-8 11z"
+          fill="#8fd16a"
+        />
+        <path d="M31 24c0-4 4-5 9-5s9 1 9 5c0 9-5 23-9 30-4-7-9-21-9-30z" fill="#ff8a2b" />
+        <path d="M40 19c5 0 9 1 9 5 0 9-5 23-9 30 2-10 3-24 0-35z" fill="#e96f14" />
+        <path
+          d="M32 29h6M43 35h4M35 41h4"
+          stroke="#b9500a"
+          stroke-width="1.6"
+          stroke-linecap="round"
+        />
+        <path d="m50.500 19.500 8.700 1.800-6.900 32.700h-8.800z" fill="#cfe9e4" />
+        <path d="m49.700 25 8.600 1.800-.6 2.900-8.600-1.800z" fill="#0b4d4d" opacity=".6" />
+        <path d="M1 54h62v6H1z" fill="#a96a35" />
+        <path d="M1 54h62v2H1z" fill="#d59a5e" />
+      </symbol>
     </svg>
+    <nav id="menu" aria-label="Main">
+      <div class="page-width">
+        <button class="brand" data-view="home">
+          <svg aria-hidden="true"><use href="#logo" /></svg><b>Shelf Life</b>
+        </button>
+        <button data-find>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="11" cy="11" r="6.5" />
+            <path d="m16 16 5 5" /></svg
+          ><span class="wide">Find a recipe</span><span class="narrow">Find</span>
+        </button>
+        <button data-view="shortlist">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-5-6 5z" /></svg
+          ><span>Shortlist</span><b id="shortlist-count" hidden></b>
+        </button>
+        <button data-view="favourites">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              d="M12 20S4 15 4 9.200A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.200C20 15 12 20 12 20z"
+            /></svg
+          ><span>Favourites</span>
+        </button>
+        <button data-view="manage">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 4h5v16H4zM9 4h5v16H9zM15 5l4-1 3.500 15-4 1z" /></svg
+          ><span class="wide">Manage books</span><span class="narrow">Books</span>
+        </button>
+      </div>
+    </nav>
     <div id="notice" class="page-width" role="status">
       <p id="notice-head">Loading your books</p>
       <p id="notice-more" class="soft"></p>
@@ -35,36 +86,8 @@
     <div id="home">
       <header class="wall">
         <div class="page-width">
-          <div class="nav">
-            <div id="brand">
-              <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-                <path d="M5 17h11v37H5z" fill="#e0447f" />
-                <path d="M5 22h11v3H5zM5 46h11v3H5z" fill="#fff" opacity=".55" />
-                <path d="M17 11h11v43H17z" fill="#ffcb2e" />
-                <path d="M20 17h5v20h-5z" fill="#0b4d4d" />
-                <path
-                  d="M38 21C36 13 32 10 30 9c1 4 3 9 6 12zM39 20c-1-8 0-13 2-17 3 5 3 11 0 17zM41 21c2-6 6-9 10-10-1 5-4 9-8 11z"
-                  fill="#8fd16a"
-                />
-                <path d="M31 24c0-4 4-5 9-5s9 1 9 5c0 9-5 23-9 30-4-7-9-21-9-30z" fill="#ff8a2b" />
-                <path d="M40 19c5 0 9 1 9 5 0 9-5 23-9 30 2-10 3-24 0-35z" fill="#e96f14" />
-                <path
-                  d="M32 29h6M43 35h4M35 41h4"
-                  stroke="#b9500a"
-                  stroke-width="1.6"
-                  stroke-linecap="round"
-                />
-                <path d="m50.500 19.500 8.700 1.800-6.900 32.700h-8.800z" fill="#cfe9e4" />
-                <path
-                  d="m49.700 25 8.600 1.800-.6 2.900-8.600-1.800z"
-                  fill="#0b4d4d"
-                  opacity=".6"
-                />
-                <path d="M1 54h62v6H1z" fill="#a96a35" />
-                <path d="M1 54h62v2H1z" fill="#d59a5e" /></svg
-              ><b>Shelf Life</b>
-            </div>
-            <button class="link" data-view="manage">Manage books</button>
+          <div class="brand">
+            <svg aria-hidden="true"><use href="#logo" /></svg><b>Shelf Life</b>
           </div>
           <div class="under">
             <p id="count" class="small"></p>
@@ -98,27 +121,6 @@
             ><button class="link" data-surprise>Surprise me</button>
           </div>
         </section>
-        <section id="kept" aria-label="Recipes you have kept" hidden>
-          <div class="kept-tabs">
-            <button id="tab-shortlist">Shortlist <span id="count-shortlist"></span></button
-            ><button id="tab-favourites">Favourites <span id="count-favourites"></span></button>
-          </div>
-          <div id="kept-shortlist" hidden>
-            <p id="shortlist-note" role="status" hidden>
-              <span id="shortlist-said"></span>
-              <button class="link" id="shortlist-undo">Undo</button>
-            </p>
-            <div id="shortlist-list"></div>
-            <div class="ends">
-              <button class="link" id="shortlist-more" hidden></button
-              ><button class="link" id="shortlist-clear" hidden>Clear all</button>
-            </div>
-          </div>
-          <div id="kept-favourites" hidden>
-            <div id="fav-list"></div>
-            <button class="link" id="fav-all" data-pick="Favourites:Favourites" hidden></button>
-          </div>
-        </section>
         <button class="link" id="to-ideas" data-view="ideas">Got an idea for the app?</button>
       </main>
     </div>
@@ -127,9 +129,8 @@
         <div class="page-width">
           <div class="nav">
             <button class="link back" id="choose-back">
-              <svg width="12" height="20" aria-hidden="true"><use href="#back-arrow" /></svg
-              >Back</button
-            ><button class="link" data-view="manage">Manage books</button>
+              <svg width="12" height="20" aria-hidden="true"><use href="#back-arrow" /></svg>Back
+            </button>
           </div>
           <h1 tabindex="-1">I really fancy…</h1>
           <p>Tap as many as you like. <span id="also-using" hidden></span></p>
@@ -143,12 +144,6 @@
     <div id="results" hidden>
       <header class="wall">
         <div class="page-width">
-          <div class="nav">
-            <button class="link back" data-view="home">
-              <svg width="12" height="20" aria-hidden="true"><use href="#back-arrow" /></svg>Start
-              again</button
-            ><button class="link" data-view="manage">Manage books</button>
-          </div>
           <form id="search-more-form" class="ask-row">
             <input
               id="ingredient-search-more"
@@ -184,15 +179,42 @@
         <button id="show-more" hidden>Show more</button>
       </main>
     </div>
+    <div id="shortlist" hidden>
+      <header class="wall">
+        <div class="page-width">
+          <h1 tabindex="-1">Shortlist</h1>
+          <p id="shortlist-size"></p>
+        </div>
+      </header>
+      <main class="page-width">
+        <p id="shortlist-note" role="status" hidden>
+          <span id="shortlist-said"></span>
+          <button class="link" id="shortlist-undo">Undo</button>
+        </p>
+        <div id="shortlist-list" class="side-by-side"></div>
+        <button class="link" id="shortlist-clear" hidden>Clear all</button>
+      </main>
+    </div>
+    <div id="favourites" hidden>
+      <header class="wall">
+        <div class="page-width">
+          <h1 tabindex="-1">Favourites</h1>
+          <p id="favourites-size"></p>
+        </div>
+      </header>
+      <main class="page-width">
+        <div class="ends">
+          <div id="favourite-kinds" role="group" aria-label="Kinds of favourite"></div>
+          <button class="link" id="favourites-surprise" data-surprise="favourites">
+            Surprise me
+          </button>
+        </div>
+        <div id="fav-list" class="side-by-side"></div>
+      </main>
+    </div>
     <div id="ideas" hidden>
       <header class="wall">
         <div class="page-width">
-          <div class="nav">
-            <button class="link back" data-view="home">
-              <svg width="12" height="20" aria-hidden="true"><use href="#back-arrow" /></svg>Find a
-              recipe
-            </button>
-          </div>
           <h1 tabindex="-1">Ideas</h1>
         </div>
       </header>
@@ -218,13 +240,9 @@
       <header class="wall">
         <div class="page-width">
           <div class="nav">
-            <button class="link back" data-view="home">
-              <svg width="12" height="20" aria-hidden="true"><use href="#back-arrow" /></svg>Find a
-              recipe
-            </button>
+            <h1 tabindex="-1">Manage books</h1>
             <claude-share hidden><button class="link">Share</button></claude-share>
           </div>
-          <h1 tabindex="-1">Manage books</h1>
         </div>
       </header>
       <div class="page-width manage-actions">
