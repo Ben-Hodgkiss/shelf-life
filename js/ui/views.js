@@ -8,6 +8,7 @@ import { drawManage } from './manage.js';
 import { drawIdeas } from './ideas-page.js';
 import { drawBookOptions } from './add.js';
 import { buildRecipes } from '../lib/library.js';
+import { shuffleAgain } from '../lib/shuffle.js';
 
 const views = {
   home: { draw: drawHome, title: 'Shelf Life' },
@@ -22,6 +23,7 @@ export const searching = () => !!(state.chips.length || state.choices.length || 
 export function clearSearch() {
   Object.assign(state, { chips: [], choices: [], pickedBook: '', limit: 40 });
   $('meal-ideas').textContent = '';
+  shuffleAgain();
 }
 
 // Redraw what is on screen. The others are drawn when they are opened

@@ -10,7 +10,8 @@ import {
   notThese,
   searchPlan,
 } from './foods.js';
-import { bookById, visibleRecipes } from './library.js';
+import { visibleRecipes } from './library.js';
+import { placeInShuffle } from './shuffle.js';
 import { choicesMet, suits } from './tags.js';
 
 export const searchable = (t, title) => {
@@ -111,6 +112,12 @@ export const matchRecipes = (recipes) =>
 
 const withChoicesMet = (x) => ({ ...x, met: choicesMet(x.r, state.choices) });
 
+// One book is read in page order, as it may be open on the table. Otherwise every book gets its turn at the top
+const inTurn = (a, b) =>
+  state.pickedBook
+    ? (parseInt(a.p) || 0) - (parseInt(b.p) || 0)
+    : placeInShuffle(a.id) - placeInShuffle(b.id);
+
 export const findRecipes = () =>
   matchRecipes(
     visibleRecipes().filter(
@@ -125,6 +132,5 @@ export const findRecipes = () =>
         !!a.near.length - !!b.near.length ||
         b.met - a.met ||
         !!b.r.fav - !!a.r.fav ||
-        bookById(a.r.book).order - bookById(b.r.book).order ||
-        (parseInt(a.r.p) || 0) - (parseInt(b.r.p) || 0),
+        inTurn(a.r, b.r),
     );
