@@ -29,12 +29,13 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 
 ### Updating the live app
 
-- Before the first change in a session, compare the live app files with `main`. If they differ, tell Ben before overwriting anything.
+- Keep it quick. When Ben says a pull request is merged, pull `main` and send the files that changed, in one go. Do not wait for the check on `main`, look for open scans or compare every file afterwards.
+- The update is refused if the live app has changed since the version it is based on. Only then compare the files, and tell Ben before overwriting anything.
 - Update the existing artifact. Never create a new one, because the recipes belong to the existing one.
 - Only app files go to the artifact: `index.html`, `styles.css`, `words.json`, `thumb.png` and everything in `js/`. Leave out this file, the README, the demo, tests and settings.
 - Send every changed file in one update, and remove any the app no longer uses, so old and new code never mix.
 - The page uses `db`, `sample` (with images), `downloads`, `user` (with names) and `ui` (`claims: "all"`). `ui` hides Claude's own row of buttons, so the Share button on Manage books is the only one. Keep it. Declare a new one before updating to code that needs it.
-- An update reloads the page for anyone who has it open. Pictures not yet read are lost, so check nobody is part way through a scan.
+- An update reloads the page for anyone who has it open. Pictures not yet read are lost, but scans are rare now, so there is no need to check.
 
 ## Recipe data
 
@@ -61,7 +62,9 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 
 ## Testing
 
-Run `npm test` before pushing. It covers search, scanning, review, save, edit, and backup and restore, at 390px wide with a stand-in for `window.claude`. Add a test for anything new and for any bug fixed. The tests cannot cover a real iPhone or Claude's real replies.
+Before pushing, run the linter, the unit tests and the browser tests for what changed. GitHub runs the rest on the pull request. Do not wait for it: share the link straight away, and Ben will say if anything fails. Wait only when a change goes straight to `main`, or touches how recipes are saved.
+
+`npm test` runs everything. It covers search, scanning, review, save, edit, and backup and restore, at 390px wide with a stand-in for `window.claude`. Add a test for anything new and for any bug fixed. The tests cannot cover a real iPhone or Claude's real replies.
 
 The linter limits how long and how tangled a function can be. If one fails, split it up. Do not raise the limit or switch it off.
 
