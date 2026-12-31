@@ -244,6 +244,15 @@ body {
   .side-by-side {
     grid-template-columns: 1fr 1fr;
   }
+  #results main:has(#side-filters:not([hidden])) {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    column-gap: 44px;
+    align-items: start;
+  }
+  #chips .to-filters {
+    display: none;
+  }
 }
 
 /* Shared by every screen */
@@ -667,6 +676,56 @@ main {
   background: none;
   color: #fff;
   border: 2px solid #fff;
+}
+/* Stays put while the recipes scroll past. The menu above it is 60px tall */
+#side-filters {
+  position: sticky;
+  top: 80px;
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding: 4px 8px 8px 4px;
+  margin: -4px 0 0 -4px;
+}
+#side-filters h3 {
+  font-size: 18px;
+  margin: 20px 0 4px;
+}
+#side-filters h3:first-child {
+  margin-top: 0;
+}
+#side-filters button:not(.link) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px 4px 4px;
+  border-radius: 8px;
+  background: none;
+  text-align: left;
+  font-weight: 400;
+}
+#side-filters button:not(.link):enabled:hover {
+  background: var(--panel);
+}
+#side-filters button span {
+  flex: 1;
+}
+#side-filters button i {
+  width: 20px;
+  height: 20px;
+  border: 2px solid currentcolor;
+  border-radius: 5px;
+}
+#side-filters [aria-pressed='true'] {
+  font-weight: 500;
+}
+#side-filters [aria-pressed='true'] i {
+  border-color: #10282a;
+  background: var(--yel)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2310282a' stroke-width='2.500'%3E%3Cpath d='m3 8.500 3 3 7-7'/%3E%3C/svg%3E");
 }
 #result-list h2,
 #results-heading {

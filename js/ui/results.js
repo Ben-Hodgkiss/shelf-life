@@ -6,6 +6,7 @@ import { findRecipes } from '../lib/search.js';
 import { eitherOr, tagOf } from '../lib/tags.js';
 import { $ } from './dom.js';
 import { openRecipe } from './recipe-card.js';
+import { drawSideFilters } from './side-filters.js';
 import { draw, searching, show } from './views.js';
 
 export const heart =
@@ -90,7 +91,7 @@ export function drawResults() {
     (state.pickedBook && bookById(state.pickedBook)
       ? chip('data-book', bookById(state.pickedBook).short, 'book')
       : '') +
-    '<button data-view="home" class="link">Clear</button><button data-view="choose" class="more">Filters</button>';
+    '<button data-view="home" class="link">Clear</button><button data-view="choose" class="more to-filters">Filters</button>';
   if (!state.loaded) return;
   const all = findRecipes(),
     { chips } = state,
@@ -107,6 +108,7 @@ export function drawResults() {
       : `${all.length.toLocaleString('en-GB')} ${all.length === 1 ? 'recipe' : 'recipes'}`;
   $('results-heading').hidden = !$('results-heading').textContent;
   $('result-list').innerHTML = listOf(all, groups);
+  drawSideFilters();
 }
 
 export function addIngredients(text) {
