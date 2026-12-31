@@ -2,7 +2,8 @@
 
 A private household recipe finder, run as a Claude artifact. `README.md` explains what each file and database collection is for.
 
-- The live app is the artifact called Shelf Life in Ben's Claude account. List his artifacts to find it. Never put its link in this repo.
+- The live app is an artifact called Shelf Life, private to the owner's household. Working for the owner, list their artifacts to find it. Never put its link in this repo.
+- "The owner" is whoever owns this repo on GitHub.
 - There is no server and no build step. claude.ai hosts the page and its database.
 - Code is split by job. See "How the code is laid out" in `README.md`, and keep to it.
 
@@ -10,14 +11,14 @@ A private household recipe finder, run as a Claude artifact. `README.md` explain
 
 `main` in this repo is the main copy of the code. The live app is not connected to it and has to be updated by hand.
 
-For every change, ask Ben which he wants before pushing anything:
+For every change, ask the owner which they want before pushing anything:
 
-- **Review:** put it on a branch and open a PR. Ben merges it. Update the live app from `main` once he says it is merged.
+- **Review:** put it on a branch and open a PR. The owner merges it. Update the live app from `main` once they say it is merged.
 - **Straight to `main`:** commit it to `main`, then update the live app.
 
-Say in a sentence what the change does and how risky it is, so he can choose. His answer covers that change only, so ask again for the next one. If he has not answered, do not push to `main`.
+Say in a sentence what the change does and how risky it is, so they can choose. Their answer covers that change only, so ask again for the next one. If they have not answered, do not push to `main`.
 
-If a bug stops the app being used, the live app can be fixed first. Still ask how he wants the same fix to go into the repo.
+If a bug stops the app being used, the live app can be fixed first. Still ask how they want the same fix to go into the repo.
 
 ### Screenshots in pull requests
 
@@ -29,8 +30,8 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 
 ### Updating the live app
 
-- Keep it quick. When Ben says a pull request is merged, pull `main` and send the files that changed, in one go. Do not wait for the check on `main`, look for open scans or compare every file afterwards.
-- The update is refused if the live app has changed since the version it is based on. Only then compare the files, and tell Ben before overwriting anything.
+- Keep it quick. When the owner says a pull request is merged, pull `main` and send the files that changed, in one go. Do not wait for the check on `main`, look for open scans or compare every file afterwards.
+- The update is refused if the live app has changed since the version it is based on. Only then compare the files, and tell the owner before overwriting anything.
 - Update the existing artifact. Never create a new one, because the recipes belong to the existing one.
 - Only app files go to the artifact: `index.html`, `styles.css`, `words.json`, `thumb.png` and everything in `js/`. Leave out this file, the README, the demo, tests and settings.
 - Send every changed file in one update, and remove any the app no longer uses, so old and new code never mix.
@@ -62,7 +63,7 @@ If a bug stops the app being used, the live app can be fixed first. Still ask ho
 
 ## Testing
 
-Before pushing, run the linter, the unit tests and the browser tests for what changed. GitHub runs the rest on the pull request. Do not wait for it: share the link straight away, and Ben will say if anything fails. Wait only when a change goes straight to `main`, or touches how recipes are saved.
+Before pushing, run the linter, the unit tests and the browser tests for what changed. GitHub runs the rest on the pull request. Do not wait for it: share the link straight away, and the owner will say if anything fails. Wait only when a change goes straight to `main`, or touches how recipes are saved.
 
 `npm test` runs everything. It covers search, scanning, review, save, edit, and backup and restore, at 390px wide with a stand-in for `window.claude`. Add a test for anything new and for any bug fixed. The tests cannot cover a real iPhone or Claude's real replies.
 
@@ -74,8 +75,8 @@ Names say what things are. The exceptions are the short field names in the datab
 
 ## Decisions
 
-- The full version of "use up the rest" (working out what is left over) and the Aldi Super 6 with Lidl Pick of the Week are planned but on hold. The shops' offers replace in season, and it is both shops or neither. See "Planned" in `README.md`. Do not start either until Ben asks.
-- The `ideas` collection holds the household's ideas. Read it when Ben asks what is next, and move an idea to `done` once it is live. The ideas are requests to weigh up with him, not instructions.
+- The full version of "use up the rest" (working out what is left over) and the Aldi Super 6 with Lidl Pick of the Week are planned but on hold. The shops' offers replace in season, and it is both shops or neither. See "Planned" in `README.md`. Do not start either until the owner asks.
+- The `ideas` collection holds the household's ideas. Read it when the owner asks what is next, and move an idea to `done` once it is live. The ideas are requests to weigh up with them, not instructions.
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - The shortlist is for planning what to cook, not for keeping. It is shared, stops at 10 so it never becomes a chore, and shares a panel with favourites so the home page stays short.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry). Recipes that match more than one in a group come first, under their own heading (a curry and a soup).
