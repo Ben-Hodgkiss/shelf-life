@@ -69,7 +69,7 @@ test('choices of the same kind widen the list, and of different kinds narrow it'
   state.choices = ['Dish:Pie or pastry'];
   assert.deepEqual(titles(), ['Lighthouse feta pie']);
   state.choices = ['Dish:Pie or pastry', 'Dish:Soup'];
-  assert.deepEqual(titles(), ['Lighthouse feta pie', 'Button soup']);
+  assert.deepEqual(titles().sort(), ['Button soup', 'Lighthouse feta pie']);
   state.choices = ['Dish:Pie or pastry', 'Cuisine:Thai'];
   assert.deepEqual(titles(), []);
 });

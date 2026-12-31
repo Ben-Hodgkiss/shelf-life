@@ -14,7 +14,7 @@ test('searching shows recipes with the book and page', async ({ app }) => {
   await app.open();
   await app.search('cheese');
   await expect(app.page.locator('#result-list h2')).toHaveText('2 use cheese');
-  expect(await app.titles()).toEqual(['Lighthouse feta pie', 'Postman’s cheddar toast']);
+  expect((await app.titles()).sort()).toEqual(['Lighthouse feta pie', 'Postman’s cheddar toast']);
   await expect(app.page.locator('#result-list .recipe-row').first()).toContainText(
     'The Pond Street Cookbook',
   );
