@@ -80,6 +80,7 @@ Names say what things are. The exceptions are the short field names in the datab
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - The shortlist is for planning what to cook, not for keeping. It is shared, stops at 10 so it never becomes a chore, and shares a panel with favourites so the home page stays short.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry). Recipes that match more than one in a group come first, under their own heading (a curry and a soup).
+- Results put the best matches first, then favourites, then everything else shuffled, so no book is always at the bottom. The order holds still until the next new search. One book on its own stays in page order.
 - "Ask Claude to pick" can only choose from what it is sent. `js/lib/idea-list.js` sends the best fits first and shuffles the rest, so no book is always left out. Never send the first few in shelf order.
 - "Surprise me" gives every recipe the same chance and repeats none until all have been seen. Without a search it leaves out sides, sauces, dips and drinks. It never shows one marked not for us.
 - "Photograph the page" on a recipe card fills in the edit form and never saves by itself, as amounts can be misread. It is only offered when the full recipe is not there yet. Photos of finished dishes are a separate idea, for later.
