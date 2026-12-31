@@ -3,7 +3,7 @@ import { state } from '../lib/state.js';
 import { esc } from '../lib/text.js';
 import { bookById, pageText } from '../lib/library.js';
 import { findRecipes } from '../lib/search.js';
-import { tagOf } from '../lib/tags.js';
+import { eitherOr, tagOf } from '../lib/tags.js';
 import { $ } from './dom.js';
 import { openRecipe } from './recipe-card.js';
 import { draw, searching, show } from './views.js';
@@ -28,6 +28,39 @@ function heading(n, uses, chips, close) {
   if (uses === chips.length)
     return chips.length < 3 ? `${n} ${verb} ${chips.join(' and ')}` : `${n} ${verb} all ${uses}`;
   return `${n} ${verb} ${uses === 1 ? 'one' : uses} of them`;
+}
+
+// "3 match Curry and Soup", then "433 match one of them"
+function choicesHeading(n, met, choices) {
+  const verb = n === 1 ? 'matches' : 'match';
+  if (met < choices.length) return `${n} ${verb} ${met === 1 ? 'one' : met} of them`;
+  return `${n} ${verb} ${choices.length < 3 ? choices.map(tagOf).join(' and ') : 'all ' + met}`;
+}
+
+// What sets each recipe apart from the next lot down the list, and what to say above each lot
+function groupsIn(all) {
+  if (state.chips.length)
+    return {
+      kind: (x) => x.h.length + (x.near.length ? ' close' : ''),
+      say: (n, x) => heading(n, x.h.length, state.chips, !!x.near.length),
+    };
+  const several = eitherOr(state.choices);
+  if (new Set(all.map((x) => x.met)).size < 2) return null;
+  return { kind: (x) => String(x.met), say: (n, x) => choicesHeading(n, x.met, several) };
+}
+
+function listOf(all, groups) {
+  let last = '',
+    html = '';
+  for (const x of all.slice(0, state.limit)) {
+    if (groups && groups.kind(x) !== last) {
+      last = groups.kind(x);
+      const n = all.filter((y) => groups.kind(y) === last).length;
+      html += `<h2>${esc(groups.say(n, x))}</h2>`;
+    }
+    html += recipeRow(x);
+  }
+  return html;
 }
 
 // A different line for each search that finds nothing, the same one while that search is showing
@@ -60,7 +93,8 @@ export function drawResults() {
     '<button data-view="choose" class="more">Filters</button>';
   if (!state.loaded) return;
   const all = findRecipes(),
-    { chips } = state;
+    { chips } = state,
+    groups = groupsIn(all);
   if (all.length > 1)
     $('chips').innerHTML += '<button data-surprise class="more">Surprise me</button>';
   $('picks').hidden = !state.sample || !all.length || !(chips.length || state.choices.length);
@@ -68,22 +102,11 @@ export function drawResults() {
   $('no-results-hint').hidden = !!all.length;
   $('results-heading').textContent = !all.length
     ? deadEnd()
-    : chips.length
+    : groups
       ? ''
       : `${all.length.toLocaleString('en-GB')} ${all.length === 1 ? 'recipe' : 'recipes'}`;
   $('results-heading').hidden = !$('results-heading').textContent;
-  let last = '',
-    html = '';
-  const kind = (x) => x.h.length + (x.near.length ? ' close' : '');
-  for (const x of all.slice(0, state.limit)) {
-    if (chips.length && kind(x) !== last) {
-      last = kind(x);
-      const n = all.filter((y) => kind(y) === last).length;
-      html += `<h2>${esc(heading(n, x.h.length, chips, !!x.near.length))}</h2>`;
-    }
-    html += recipeRow(x);
-  }
-  $('result-list').innerHTML = html;
+  $('result-list').innerHTML = listOf(all, groups);
 }
 
 export function addIngredients(text) {

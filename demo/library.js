@@ -106,7 +106,7 @@ Last stop tomato soup | 9 | tomatoes | Soup
 Top deck leek and potato | 14 | leek, potatoes, cream | Soup, British
 Ticket machine minestrone | 18 | pasta, kidney beans, carrot | Soup, Italian
 Request stop ramen | 24 | noodles, mushrooms, spring onions | Soup, Noodles, Japanese
-Depot dal soup | 30 | lentils, carrot, cumin | Soup, Beans and pulses, Indian
+Depot dal soup | 30 | lentils, carrot, cumin | Soup, Curry, Beans and pulses, Indian
 Night fare broccoli and stilton | 35 | broccoli, stilton | Soup, British
 Bell cord borscht | 42 | beetroot, cabbage | Soup, Eastern European
 Window seat pho | 43 | rice noodles, beef, lime | Soup, Noodles, Beef, Vietnamese`,
