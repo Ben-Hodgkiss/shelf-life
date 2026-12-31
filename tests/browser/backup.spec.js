@@ -51,7 +51,7 @@ test('favourites and own tags are backed up, and come back', async ({ app }) => 
   await expect(app.page.locator('#backup-status')).toHaveText(
     'Restored. Everything missing is back.',
   );
-  await app.home();
+  await app.go('favourites');
   await expect(app.page.locator('#fav-list')).toContainText('Lighthouse feta pie');
 });
 

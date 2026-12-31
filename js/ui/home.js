@@ -1,4 +1,4 @@
-// The home page: use something up, choose what you fancy, take a book off the shelf, or go back to one we have kept.
+// The home page: use something up, choose what you fancy or take a book off the shelf.
 import { state } from '../lib/state.js';
 import { esc } from '../lib/text.js';
 import { visibleRecipes } from '../lib/library.js';
@@ -7,7 +7,6 @@ import { $ } from './dom.js';
 import { hintFor } from '../lib/hints.js';
 import { shelfFrom } from '../lib/stamp.js';
 import { drawStamp } from './stamp.js';
-import { drawKept } from './kept.js';
 import { addIngredients } from './results.js';
 import { show } from './views.js';
 
@@ -36,7 +35,7 @@ export function drawHome() {
     ? ''
     : recipes.length
       ? `${count(recipes.length)} recipes in ${state.books.length} books`
-      : 'Your shelf is empty. Tap Manage books to add your first book.';
+      : 'Your shelf is empty. Open Books in the menu to add your first one.';
   drawStamp();
   $('ingredient-search').placeholder = hintFor(new Date(), state.settings.birthdays?.list, turn);
   const left = $('shelf').scrollLeft;
@@ -59,7 +58,6 @@ export function drawHome() {
     .filter((c) => recipes.some((r) => suits(r, [c])))
     .map((c) => `<button data-pick="${esc(c)}">${esc(tagOf(c))}</button>`)
     .join('');
-  drawKept();
 }
 
 $('search-form').onsubmit = (e) => {

@@ -24,4 +24,4 @@ A recipe that is "not for us" is never a favourite or on the shortlist.
 | Field | Type | Needed | What it is |
 | --- | --- | --- | --- |
 | `by` | person or blank | yes | Who did it |
-| `at` | date | yes | When. The newest come first on the home page |
+| `at` | date | yes | When. The newest come first on the Favourites page |

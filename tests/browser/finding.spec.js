@@ -15,10 +15,9 @@ test('searching shows recipes with the book and page', async ({ app }) => {
   await app.search('cheese');
   await expect(app.page.locator('#result-list h2')).toHaveText('2 use cheese');
   expect((await app.titles()).sort()).toEqual(['Lighthouse feta pie', 'Postman’s cheddar toast']);
-  await expect(app.page.locator('#result-list .recipe-row').first()).toContainText(
-    'The Pond Street Cookbook',
-  );
-  await expect(app.page.locator('#result-list .page-number').first()).toContainText('12');
+  const pie = app.page.locator('#result-list .recipe-row', { hasText: 'Lighthouse feta pie' });
+  await expect(pie).toContainText('The Pond Street Cookbook');
+  await expect(pie.locator('.page-number')).toContainText('12');
 });
 
 test('several ingredients put the best match first, and can be removed', async ({ app }) => {
@@ -41,6 +40,7 @@ test('more can be added from the results', async ({ app }) => {
   await expect(app.page.locator('#chips button')).toHaveText([
     'feta ×',
     'courgette ×',
+    'Clear',
     'Filters',
     'Surprise me',
   ]);
@@ -109,7 +109,7 @@ test('the back button moves between screens, and home starts afresh', async ({ a
   await app.page.goBack();
   await visible(app, 'home');
   await app.page.click('#quick >> text=Soup');
-  await expect(app.page.locator('#chips button')).toHaveText(['Soup ×', 'Filters']);
+  await expect(app.page.locator('#chips button')).toHaveText(['Soup ×', 'Clear', 'Filters']);
 });
 
 test('removing the last thing asked for goes home', async ({ app }) => {
@@ -132,7 +132,7 @@ test('a search with no matches says so', async ({ app }) => {
 
 test('an empty shelf points to where to start', async ({ app }) => {
   await app.open({ books: {}, batches: {} });
-  await expect(app.page.locator('#count')).toContainText('Tap Manage books');
+  await expect(app.page.locator('#count')).toContainText('Open Books in the menu');
 });
 
 test('meal ideas only name recipes from the list', async ({ app }) => {

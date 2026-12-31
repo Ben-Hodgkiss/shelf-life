@@ -49,8 +49,7 @@ await page.locator('#recipe-card').waitFor();
 await picture('recipe');
 
 await page.click('#card-back');
-await page.click('.back[data-view="home"]:visible');
-await page.click('[data-view="manage"]:visible');
+await page.click('#menu [data-view="manage"]');
 await page.locator('#manage').waitFor();
 await picture('manage');
 await browser.close();

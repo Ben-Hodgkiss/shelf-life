@@ -161,7 +161,7 @@ test('leaving while pictures are being read is held back', async ({ app }) => {
   await app.page.setInputFiles('#picture-files', fixture('page-1.png'));
   await app.page.click('#read-pictures');
   await app.page.waitForFunction(() => window.finish);
-  await app.page.click('#manage .back');
+  await app.page.click('#menu [data-find]');
   await expect(app.page.locator('#manage')).toBeVisible();
   await expect(app.page.locator('#scan-status')).toContainText('Still reading');
   await app.page.goBack();
