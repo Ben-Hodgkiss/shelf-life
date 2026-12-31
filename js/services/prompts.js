@@ -1,5 +1,7 @@
-// What Claude is asked to do with each kind of picture.
-import { tagGroups } from '../lib/tags.js';
+// What Claude is asked to do: read each kind of picture, choose tags and suggest meals.
+import { state } from '../lib/state.js';
+import { bookById } from '../lib/library.js';
+import { tagGroups, tagOf } from '../lib/tags.js';
 
 export const cardPrompt = (
   b,
@@ -61,3 +63,22 @@ ${Object.entries(tagGroups)
 Recipes:
 ${recipes.map((r, i) => `${i + 1}. ${r.t}${r.i?.length ? ` (${r.i.join(', ')})` : ''}`).join('\n')}
 Reply with only JSON, with every number once: {"1":["Thai","Curry","Chicken"],"2":[]}`;
+
+const asLine = (r, i) =>
+  `${i + 1}. ${r.t} (${bookById(r.book).full}; tags: ${r.shown.join(', ') || 'none'}; known ingredients: ${r.i.join(', ') || 'not listed'})`;
+
+// Picking from what a search found, which ideaList() has put in order
+export function ideasPrompt(recipes, mood) {
+  const { chips, choices } = state,
+    want = [
+      chips.length && 'want to use up: ' + chips.join(', '),
+      choices.length && 'fancy: ' + choices.map(tagOf).join(', '),
+    ]
+      .filter(Boolean)
+      .join('. They ');
+  return `Two people at home ${want}. ${mood ? 'They also said: ' + mood + '. ' : ''}UK kitchen.
+Recipes from their own cookbooks that match, numbered. The order says nothing about which is best:
+${recipes.map(asLine).join('\n') || 'none'}
+Pick up to 3 that suit best, using only the numbers above, and suggest 1 or 2 simple ideas of your own not from the books. You only know the titles, tags and listed ingredients, so don't claim details of a recipe. A tag such as Soup can be relied on, even when the title does not say so.
+Reply with only JSON: {"picks":[{"n":1,"why":"one short sentence"}],"own":[{"title":"","how":"one or two sentences"}]}`;
+}

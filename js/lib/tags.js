@@ -119,6 +119,13 @@ export function suits(r, choices) {
   return [...groups.values()].every(Boolean);
 }
 
+// Choices with another from the same group, where a recipe can have some of them and not the rest
+export const eitherOr = (choices) =>
+  choices.filter((c) => choices.some((other) => other !== c && groupOf(other) === groupOf(c)));
+
+// How many of those this recipe has. One that is both a curry and a soup beats one that is either
+export const choicesMet = (r, choices) => eitherOr(choices).filter((c) => has(r, c)).length;
+
 // Every group with something in it: each tag, and how many of these recipes have it
 export function tagCounts(recipes, choices = []) {
   const types = [...new Set(state.books.map((b) => b.theme))].filter(

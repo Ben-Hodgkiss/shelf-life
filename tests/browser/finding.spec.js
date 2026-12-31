@@ -279,3 +279,32 @@ test('recipes that only come close are counted apart, below the rest', async ({ 
   ]);
   expect(await app.titles()).toEqual(['Postman’s cheddar toast', 'Lighthouse pie']);
 });
+
+test('recipes that match both choices come first, under their own heading', async ({ app }) => {
+  const seed = library();
+  seed.batches.b1.recipes[0].tags = ['Curry'];
+  seed.batches.b1.recipes[1].tags = ['Soup', 'Curry'];
+  await app.open(seed);
+  await app.page.click('[data-pick="Dish:Curry"]');
+  await expect(app.page.locator('#results-heading')).toHaveText('2 recipes');
+  await expect(app.page.locator('#result-list h2')).toHaveCount(0);
+  await app.page.click('#chips >> text=Filters');
+  await app.page.click('#groups button:has-text("Soup")');
+  await app.page.click('#show-recipes');
+  await expect(app.page.locator('#result-list h2').first()).toHaveText('1 matches Curry and Soup');
+  await expect(app.page.locator('#result-list h2').nth(1)).toContainText('of them');
+  expect((await app.titles())[0]).toBe(seed.batches.b1.recipes[1].t);
+});
+
+test('Claude is told the tags, and what was typed', async ({ app }) => {
+  await app.open();
+  await app.search('courgette');
+  await app.replies([{ picks: [], own: [] }]);
+  await app.page.click('#picks summary');
+  await app.page.fill('#meal-ideas-mood', 'soupy');
+  await app.page.click('#meal-ideas-ask');
+  await expect.poll(() => app.page.evaluate(() => fake.asked.length)).toBe(1);
+  const prompt = await app.page.evaluate(() => fake.asked[0].prompt);
+  expect(prompt).toContain('They also said: soupy');
+  expect(prompt).toContain('; tags: ');
+});

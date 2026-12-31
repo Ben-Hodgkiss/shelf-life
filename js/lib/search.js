@@ -11,7 +11,7 @@ import {
   searchPlan,
 } from './foods.js';
 import { bookById, visibleRecipes } from './library.js';
-import { suits } from './tags.js';
+import { choicesMet, suits } from './tags.js';
 
 export const searchable = (t, title) => {
   const w = words(t);
@@ -109,6 +109,8 @@ export const matchRecipes = (recipes) =>
     })
     .filter((x) => !state.chips.length || x.h.length);
 
+const withChoicesMet = (x) => ({ ...x, met: choicesMet(x.r, state.choices) });
+
 export const findRecipes = () =>
   matchRecipes(
     visibleRecipes().filter(
@@ -116,10 +118,12 @@ export const findRecipes = () =>
     ),
   )
     .reduce(foldSides, [])
+    .map(withChoicesMet)
     .sort(
       (a, b) =>
         b.h.length - a.h.length ||
         !!a.near.length - !!b.near.length ||
+        b.met - a.met ||
         !!b.r.fav - !!a.r.fav ||
         bookById(a.r.book).order - bookById(b.r.book).order ||
         (parseInt(a.r.p) || 0) - (parseInt(b.r.p) || 0),
