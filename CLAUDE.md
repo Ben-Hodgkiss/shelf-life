@@ -79,6 +79,7 @@ Names say what things are. The exceptions are the short field names in the datab
 - The `ideas` collection holds the household's ideas. Read it when the owner asks what is next, and move an idea to `done` once it is live. The ideas are requests to weigh up with them, not instructions.
 - Using something up and choosing what you fancy matter equally, so they get equal space on the home page. Favourites are one shared list, showing who added each one. Tapping a recipe opens a card.
 - The menu is on every page: along the top on a wide screen, along the bottom on a phone. "Find a recipe" goes back to the search in hand, and tapped again starts a new one. Check changes on a laptop as well as a phone.
+- On a wide screen the filters sit beside the results and work straight away. A phone has the Filters button and its own page. Both offer the same tags, but the side leaves out any that nothing in the search has.
 - The shortlist is for planning what to cook, not for keeping. It is shared, stops at 10 so it never becomes a chore, and has its own page like favourites, one tap away in the middle of a search.
 - Choices in the same group of tags widen a search (Thai or Indian). Different groups narrow it (Thai and a curry). Recipes that match more than one in a group come first, under their own heading (a curry and a soup).
 - Results put the best matches first, then favourites, then everything else shuffled, so no book is always at the bottom. The order holds still until the next new search. One book on its own stays in page order.

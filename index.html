@@ -157,26 +157,29 @@
         </div>
       </header>
       <main class="page-width">
-        <h2 id="results-heading" tabindex="-1"></h2>
-        <p id="no-results-hint" class="soft" hidden>
-          Take something off above, or try a simpler word.
-        </p>
-        <details id="picks" hidden>
-          <summary>Not sure? Ask Claude to pick</summary>
-          <p class="soft small">
-            Claude chooses from the matches below, and can suggest something off-book.
+        <aside id="side-filters" aria-label="Filters" hidden></aside>
+        <div id="matches">
+          <h2 id="results-heading" tabindex="-1"></h2>
+          <p id="no-results-hint" class="soft" hidden>
+            Take something off above, or try a simpler word.
           </p>
-          <form id="meal-ideas-form">
-            <input
-              id="meal-ideas-mood"
-              aria-label="Anything else to know"
-              placeholder="Something quick, no oven, feeds two"
-            /><button class="main-button" id="meal-ideas-ask">Get ideas</button>
-          </form>
-          <div id="meal-ideas" aria-live="polite"></div>
-        </details>
-        <div id="result-list"></div>
-        <button id="show-more" hidden>Show more</button>
+          <details id="picks" hidden>
+            <summary>Not sure? Ask Claude to pick</summary>
+            <p class="soft small">
+              Claude chooses from the matches below, and can suggest something off-book.
+            </p>
+            <form id="meal-ideas-form">
+              <input
+                id="meal-ideas-mood"
+                aria-label="Anything else to know"
+                placeholder="Something quick, no oven, feeds two"
+              /><button class="main-button" id="meal-ideas-ask">Get ideas</button>
+            </form>
+            <div id="meal-ideas" aria-live="polite"></div>
+          </details>
+          <div id="result-list"></div>
+          <button id="show-more" hidden>Show more</button>
+        </div>
       </main>
     </div>
     <div id="shortlist" hidden>

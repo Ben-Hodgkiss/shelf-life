@@ -9,14 +9,29 @@ import { searching, show } from './views.js';
 
 const few = 8;
 
-export function drawChoose() {
-  const recipes = matchRecipes(
+export const dietWarning =
+  '<p class="soft small">Worked out from titles and books, so do not rely on it for allergies.</p>';
+
+// What fits the ingredients and the book, whatever tags are chosen
+export const matchesBeforeFilters = () =>
+  matchRecipes(
     visibleRecipes().filter((r) => !state.pickedBook || r.book === state.pickedBook),
   ).map((x) => x.r);
+
+export function toggleChoice(choice) {
+  state.choices = state.choices.includes(choice)
+    ? state.choices.filter((c) => c !== choice)
+    : [...state.choices, choice];
+  state.limit = 40;
+  $('meal-ideas').textContent = '';
+}
+
+export function drawChoose() {
+  const recipes = matchesBeforeFilters();
   $('groups').innerHTML = tagCounts(recipes, state.choices)
     .map(({ group, tags }) => {
       const all = tags.length <= few + 2 || state.openGroups.includes(group);
-      return `<h2>${esc(group)}</h2>${group === 'Diet' ? '<p class="soft small">Worked out from titles and books, so do not rely on it for allergies.</p>' : ''}<div class="tiles">${tags
+      return `<h2>${esc(group)}</h2>${group === 'Diet' ? dietWarning : ''}<div class="tiles">${tags
         .filter((t, i) => all || i < few || state.choices.includes(t.choice))
         .map(({ tag, choice, n }) => {
           const on = state.choices.includes(choice);
@@ -47,11 +62,7 @@ $('groups').onclick = (e) => {
     drawChoose();
   }
   if (!pick) return;
-  state.choices = state.choices.includes(pick)
-    ? state.choices.filter((c) => c !== pick)
-    : [...state.choices, pick];
-  state.limit = 40;
-  $('meal-ideas').textContent = '';
+  toggleChoice(pick);
   drawChoose();
   $('groups')
     .querySelector(`[data-pick="${CSS.escape(pick)}"]`)
