@@ -7,6 +7,8 @@
   --panel: light-dark(#eef6f4, #143032);
   --wall: light-dark(#0e6b6b, #0a4648);
   --yel: #ffcb2e;
+  /* Round whatever has the keyboard. Each coloured area below sets one that shows on it */
+  --ring: light-dark(#0e6b6b, #ffcb2e);
   --pink: light-dark(#c4175c, #ff7fae);
 }
 :root[data-theme='light'] {
@@ -93,8 +95,17 @@ textarea {
   background: var(--bg);
   font-size: 16px;
 }
+.wall,
+#fancy,
+.fancy-top {
+  --ring: var(--yel);
+}
+#use-up,
+.ask-row button {
+  --ring: #10282a;
+}
 :focus-visible {
-  outline: 3px solid var(--yel);
+  outline: 3px solid var(--ring);
   outline-offset: 2px;
 }
 .soft {
@@ -185,6 +196,7 @@ body {
     --menu-height: 0px;
   }
   #menu {
+    --ring: var(--yel);
     position: sticky;
     inset: 0 0 auto;
     height: auto;
@@ -311,6 +323,14 @@ h2:focus {
   color: #10282a;
   min-height: 46px;
   font-size: 18px;
+}
+/* The ring goes round the whole box, not just the part that is typed in */
+.ask-row input:focus-visible {
+  outline: none;
+}
+.ask-row:has(input:focus-visible) {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
 }
 .ask-row input::placeholder {
   color: #4c6466;
@@ -795,10 +815,12 @@ main {
   max-height: calc(100dvh - 32px);
 }
 #card-top {
+  --ring: #fff;
   color: #fff;
   padding: 8px 18px 20px;
 }
 #card-top.pale {
+  --ring: #10282a;
   color: #10282a;
 }
 #card-title {

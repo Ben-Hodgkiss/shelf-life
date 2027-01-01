@@ -308,3 +308,26 @@ test('Claude is told the tags, and what was typed', async ({ app }) => {
   expect(prompt).toContain('They also said: soupy');
   expect(prompt).toContain('; tags: ');
 });
+
+test('the ring for typing goes round the whole search box, in a colour that shows', async ({
+  app,
+}) => {
+  await app.open();
+  const ring = (part) =>
+    app.page.locator(part).evaluate((el) => {
+      const { outlineStyle, outlineColor } = getComputedStyle(el);
+      return outlineStyle === 'none' ? 'none' : outlineColor;
+    });
+  await app.page.click('#ingredient-search');
+  expect(await ring('#ingredient-search')).toBe('none');
+  expect(await ring('#search-form')).toBe('rgb(16, 40, 42)');
+  await app.search('feta');
+  await app.page.click('#ingredient-search-more');
+  expect(await ring('#ingredient-search-more')).toBe('none');
+  expect(await ring('#search-more-form')).toBe('rgb(255, 203, 46)');
+  // Yellow shows on the dark header, but not on a white page
+  await app.page.locator('#result-list .recipe-row').focus();
+  await app.page.keyboard.press('Shift+Tab');
+  await app.page.keyboard.press('Tab');
+  expect(await ring('#result-list .recipe-row')).toBe('rgb(14, 107, 107)');
+});
